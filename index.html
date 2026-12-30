@@ -290,6 +290,10 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 .kpi-hero .card{display:flex;flex-direction:column}
 .kpi-hero .kpi-top{order:0;flex-direction:row-reverse}
 @media(max-width:900px){.login-split{grid-template-columns:1fr}.login-brand h3{margin-top:170px}.login-form{padding:28px 22px}}
+/* ضبط طباعة النماذج المعتمدة: A4 بلا قصّ للشريط الكحلي أو التذييل */
+.pdoc .doc-body{padding:0}
+@page{size:A4;margin:10mm}
+@media print{html,body{background:#fff!important}body>*:not(#printArea):not(.tf-sprite){display:none!important}#printArea{display:block!important}.tf-sprite{position:absolute;width:0;height:0;overflow:hidden}.doc{border:0!important;box-shadow:none!important;border-radius:0!important}.pdoc{padding:0!important}.pdoc-banner,.pdoc-foot{margin-inline:0!important}.pdoc,.pdoc *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.pdoc tr{break-inside:avoid}.pdoc thead{display:table-header-group}.pdoc-sign,.pdoc-strip,.pdoc-rows{break-inside:avoid}button,input,select,textarea,.entry-actions{display:none!important}}
 </style><script>
 window.TF_LAUNCH_CONFIG={
   orderEndpoint:"",
@@ -1224,13 +1228,13 @@ function clearData(){if(!requireManager())return;if(!confirm('مسح البيا�
 db={sales:[],purchases:[],returns:[],vouchers:[],items:[],customers:[],suppliers:[],employees:[],accounts:defaultAccounts(),journals:[],assets:[],payroll:[],bankRec:{},costCenters:['عام','المبيعات','التشغيل','الإدارة','التسويق'],closedMonths:[],users:db.users,currentUser:db.currentUser,audit:[],vatRate:15,vatInclusive:true,vatPosted:{output:0,input:0},bankPosted:{charges:0,interest:0},company:db.company,logo:db.logo,seq:1000,ownData:true};editingAccountCode='';
 cart={sales:[],purchases:[],returns:[]};journalCart=[];logAudit('مسح البيانات والبداية ببيانات المستخدم','');save();show('customers');alert('تم مسح البيانات. ابدأ الآن ببياناتك أنت: أضف عملاءك من موديول العملاء ومورديك من موديول الموردين وأصنافك من موديول المخزون، وعدّل «شجرة الحسابات» أو أضف حساباتك إليها.')}
 function status(due){if(!due)return'—';const d=(new Date(due)-Date.now())/86400000;return d<0?badge('مستحق/متأخر','bad'):d<=7?badge('قريب الاستحقاق','warn'):badge('غير مستحق','ok')}
-function tbl(rows,heads){return '<table><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows+'</table>'}
-function docHead(title){const co=db.company?esc(db.company)+'<span> | TechFinance</span>':'Tech<span>Finance</span>';
-const logo=db.logo?`<img class="doc-logo" src="${db.logo}" alt="شعار الشركة">`:'<div class="doc-logo-ph">شعار<br>الشركة</div>';
-const docIcon={'التقارير المالية':'reports','ميزان المراجعة':'trial','كشف حساب':'customers'}[title]||(title.includes('فاتورة')?'invoices':title.includes('سند')?'vouchers':title.includes('قيد')?'journal':'reports');
-const en={'فاتورة بيع':'SALES INVOICE','فاتورة شراء':'PURCHASE INVOICE','فاتورة':'INVOICE','قيد يومية':'JOURNAL ENTRY','التقارير المالية':'FINANCIAL REPORTS','قائمة الدخل':'INCOME STATEMENT','المركز المالي':'BALANCE SHEET','ميزان المراجعة':'TRIAL BALANCE'}[title]||'TECHFINANCE REPORT';
-return `<div class="pdoc"><div class="pdoc-top"><div class="pdoc-brand"><div class="co">${co}</div><small>حلول محاسبية ذكية | Smart Accounting Solutions</small></div><div class="pdoc-meta-box">${logo}</div></div><div class="pdoc-banner"><div><h3>${title}</h3><div class="en">${en}</div></div><div class="doc-ico">${icon(docIcon)}</div></div>`}
-const docFoot='<div class="pdoc-foot"><span>صفحة 1 من 1</span><span><a href="https://www.techfinance-ar.com">www.techfinance-ar.com</a></span><span>TechFinance — المال والمحاسبة ببساطة</span></div></div>';
+function tbl(rows,heads){return '<table><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'}
+function docHead(title,metaHtml,enOverride,iconOverride){const en=enOverride||{'فاتورة بيع':'SALES INVOICE','فاتورة شراء':'PURCHASE INVOICE','فاتورة':'INVOICE','قيد يومية':'JOURNAL ENTRY','التقارير المالية':'FINANCIAL REPORTS','قائمة الدخل':'INCOME STATEMENT','المركز المالي':'BALANCE SHEET','ميزان المراجعة':'TRIAL BALANCE','إذن تحويل مخزني':'WAREHOUSE TRANSFER','الرسوم البيانية':'CHARTS','مقارنة الشهور':'MONTH COMPARISON','أرصدة وربحية العملاء':'CUSTOMER BALANCES & PROFITABILITY','أرصدة الموردين':'SUPPLIER BALANCES','ربحية ومخزون الأصناف':'ITEM PROFITABILITY & STOCK','الاستحقاقات':'DUE ITEMS','ضريبة القيمة المضافة':'VAT','سندات القبض والصرف':'RECEIPTS & PAYMENTS','الشيكات الآجلة':'POST-DATED CHEQUES','التقارير المتقدمة':'ADVANCED REPORTS'}[title]||'TECHFINANCE REPORT';
+const docIcon=iconOverride||({'التقارير المالية':'reports','ميزان المراجعة':'trial','كشف حساب':'customers'}[title]||(title.includes('فاتورة')?'invoices':title.includes('سند')?'vouchers':title.includes('قيد')?'journal':'reports'));
+const d=(document.getElementById('fDate')||{}).value||today();
+const meta=metaHtml||('تاريخ الإصدار: <b>'+hijri(d)+'</b><br>التاريخ: <b>'+d+' م</b><br>العملة: <b>'+curName()+' ('+curSym()+')</b>'+barcodeHtml('FIN-RP-'+String(d).slice(0,4)));
+return pdocHead(title,en,meta,docIcon)}
+const docFoot='<div class="pdoc-foot"><span>نموذج: FIN-RP-01 | صفحة 1 من 1</span><span><a href="https://www.techfinance-ar.com">www.techfinance-ar.com</a></span><span>TechFinance — المال والمحاسبة ببساطة</span></div></div>';
 const vn={receipt:'سند قبض من عميل',receiptEmployee:'سند قبض من موظف',receiptSupplier:'سند قبض من مورد',payment:'سند صرف لمورد',paymentCustody:'سند صرف عهدة',paymentPetty:'سند صرف نثريات',paymentCustomer:'سند صرف استرجاع لعميل',paymentOther:'سند صرف أخرى',receiptOther:'سند قبض أخرى',chequeIn:'شيك وارد',chequeOut:'شيك صادر'};
 function cartHtml(kind){if(!cart[kind].length)return '<p class="lbl">لا سطور بعد — أضف صنفًا ثم سطرًا آخر إن أردت فاتورة متعددة الأصناف.</p>';
 return tbl(cart[kind].map((l,i)=>`<tr><td>${esc(l.item)}</td><td>${fmt(l.qty)}</td><td>${fmt(l.price)}</td><td>${fmt(l.qty*l.price)}</td><td><button class="btn-danger" onclick="removeLine('${kind}',${i})">حذف سطر</button></td></tr>`).join('')+
@@ -1366,7 +1370,7 @@ if(tho)parts.push(tho===1?'ألف':tho===2?'ألفان':tho<=10?under1000(tho)+'
 if(rest)parts.push(under1000(rest));return parts.join(' و')}
 function pdocHead(titleAr,titleEn,metaHtml,iconName){
 const co=db.company?esc(db.company)+'<span> | TechFinance</span>':'Tech<span>Finance</span>';
-return `<div class="pdoc"><div class="pdoc-top"><div class="pdoc-brand"><div class="co">${co}</div><small>حلول محاسبية ذكية | Smart Accounting Solutions</small></div><div class="pdoc-meta-box">${metaHtml}</div></div>
+return `<div class="pdoc"><div class="pdoc-top"><div class="pdoc-brand">${db.logo?`<img class="doc-logo" src="${db.logo}" alt="شعار الشركة">`:''}<div class="co">${co}</div><small>حلول محاسبية ذكية | Smart Accounting Solutions</small></div><div class="pdoc-meta-box">${metaHtml}</div></div>
 <div class="pdoc-banner"><div><h3>${titleAr}</h3><div class="en">${titleEn}</div></div><div class="doc-ico">${icon(iconName)}</div></div>`}
 function pdocFoot(formCode){return `<div class="pdoc-foot"><span>نموذج: ${formCode} | صفحة 1 من 1</span><span><a href="https://www.techfinance-ar.com">www.techfinance-ar.com</a></span><span>TechFinance — المال والمحاسبة ببساطة</span></div></div>`}
 function barcodeHtml(code){return `<div class="barcode" aria-hidden="true"></div><div class="barcode-code">${esc(code)}</div>`}
@@ -1393,21 +1397,21 @@ return pdocHead(title,receipt?'RECEIPT VOUCHER':'PAYMENT VOUCHER',
 tbl(`<tr><td>${esc(debitLine)}</td><td>${fmt(amt)}</td><td>—</td></tr><tr><td>${esc(creditLine)}</td><td>—</td><td>${fmt(amt)}</td></tr><tr class="total"><td>الإجمالي</td><td>${fmt(amt)}</td><td>${fmt(amt)}</td></tr>`,['البيان','مدين','دائن'])+
 `<div class="pdoc-sign"><div><b>أمين الصندوق</b></div><div><b>المحاسب</b></div><div><b>المراجع المالي</b></div><div><b>المستلم</b></div></div>`+
 pdocFoot(receipt?'FIN-RV-01':'FIN-PV-01')}
-function invoiceDoc(kind,x){const sale=kind==='sales';
-return docHead(sale?'فاتورة بيع':'فاتورة شراء')+`<div class="doc-body">
-<div class="pdoc-strip"><div>رقم الفاتورة:<b>${sale?'INV-':'PUR-'}${x.no||x.id}</b></div><div>التاريخ:<b>${x.date||''} م</b></div><div>${sale?'العميل':'المورد'}:<b>${esc(x.name)}</b></div><div>الاستحقاق:<b>${x.due||'—'}</b></div></div>`+
+function invoiceDoc(kind,x){const sale=kind==='sales';const no=(sale?'INV-':'PUR-')+(x.no||x.id);
+return pdocHead(sale?'فاتورة بيع':'فاتورة شراء',sale?'SALES INVOICE':'PURCHASE INVOICE',
+`رقم الفاتورة: <b>${no}</b><br>التاريخ: <b>${hijri(x.date)}</b><br>التاريخ: <b>${x.date||''} م</b>${barcodeHtml(no)}`,'invoices')+
+`<div class="pdoc-strip"><div>الفرع:<b>الفرع الرئيسي</b></div><div>رقم الفاتورة:<b>${no}</b></div><div>${sale?'العميل':'المورد'}:<b>${esc(x.name)}</b></div><div>الاستحقاق:<b>${x.due||'—'}</b></div></div>`+
 tbl(linesOf(x).map(l=>`<tr><td>${esc(l.item)}</td><td>${l.qty}</td><td>${fmt(l.price)}</td><td>${fmt(l.qty*l.price)}</td></tr>`).join('')+
 `<tr class="total"><td colspan="3">الإجمالي</td><td>${fmt(x.total)}</td></tr>`,['الصنف','الكمية','السعر','الإجمالي'])+
 `<div class="pdoc-rows"><div class="r"><span class="k">المبلغ وقدره</span><span>${tafqeet(x.total)} ${curName()} فقط &nbsp; <span class="pdoc-amt">${money(x.total)}</span></span></div></div>
-<div class="sign"><div>المحاسب</div><div>المدير المالي</div><div>${sale?'العميل':'المورد'}</div></div></div>`+docFoot}
+<div class="pdoc-sign"><div><b>المحاسب</b></div><div><b>المدير المالي</b></div><div><b>${sale?'العميل':'المورد'}</b></div></div>`+pdocFoot(sale?'FIN-INV-01':'FIN-PUR-01')}
 function selectedInvoice(){const v=document.getElementById('fInvoice').value;
 if(v){const[kind,id]=v.split(':');const x=db[kind].find(y=>String(y.id)===id);if(x)return{kind,x}}
 const x=db.sales[db.sales.length-1];return x?{kind:'sales',x}:null}
 function printInvoice(kind,id){const x=db[kind].find(y=>y.id===id);if(!x)return;
 document.getElementById('printArea').innerHTML='<div class="doc">'+invoiceDoc(kind,x)+'</div>';window.print()}
 function downloadInvoice(){const sel=selectedInvoice();if(!sel)return alert('رحّل فاتورة أولًا');
-const css=document.querySelector('style').innerHTML;
-const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+(sel.x.no||sel.x.id)+'</title><style>'+css+'</style></head><body><div class="doc">'+invoiceDoc(sel.kind,sel.x)+'</div></body></html>';
+const html=docFileHtml('فاتورة '+(sel.x.no||sel.x.id),invoiceDoc(sel.kind,sel.x));
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
 a.download='TechFinance-invoice-'+(sel.x.no||sel.x.id)+'.html';a.click()}
 
@@ -1433,10 +1437,12 @@ tbl((st.opening?`<tr><td>${from||''}</td><td>—</td><td>رصيد مرحل من 
 <p class="lbl">ملاحظة: هذا الكشف صادر آليًا من نظام TechFinance ولا يحتاج إلى ختم، وفي حال وجود أي ملاحظات يرجى التواصل خلال 7 أيام.</p>
 <div class="pdoc-sign"><div><b>إعداد: المحاسب</b></div><div><div class="pdoc-stamp">TechFinance<br>معتمد<br>إلكترونيًا ✓</div></div><div><b>اعتماد: المدير المالي</b></div></div>`+
 pdocFoot('FIN-CS-01')}
-function printHtml(inner){document.getElementById('printArea').innerHTML='<div class="doc">'+inner+'</div>';
+function printHtml(inner){const pa=document.getElementById('printArea');pa.innerHTML='<div class="doc">'+inner+'</div>';pa.querySelectorAll('button,input,select,textarea,.entry-actions').forEach(e=>e.remove());
 toast('تم تجهيز المستند للطباعة — اختر طابعتك أو «حفظ كـ PDF» من نافذة الطباعة.','success');window.print()}
-function downloadDocHtml(title,inner,filename){const css=document.querySelector('style').innerHTML;
-const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body><div class="doc">'+inner+'</div></body></html>';
+function docFileHtml(title,inner){const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
+const sprite=(document.querySelector('.tf-sprite')||{}).outerHTML||'';
+return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'body{margin:24px;background:#fff}.doc{max-width:900px;margin:auto}</style></head><body>'+sprite+'<div class="doc">'+inner+'</div></body></html>'}
+function downloadDocHtml(title,inner,filename){const html=docFileHtml(title,inner);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
 a.download=filename+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function downloadDocById(id,filename){const el=document.getElementById(id);if(!el)return;
@@ -1448,13 +1454,13 @@ receiptTypes.includes(v.type)?'استلمنا من السيد / الشركة':'�
 function printVoucher(id){const v=db.vouchers.find(x=>x.id===id);if(v)printHtml(voucherDocFor(v))}
 function downloadVoucher(id){const v=db.vouchers.find(x=>x.id===id);if(v)
 downloadDocHtml(vn[v.type]+' '+v.id,voucherDocFor(v),'TechFinance-voucher-'+v.id)}
-function journalDoc(j){const td=j.lines.reduce((a,l)=>a+(+l.debit||0),0),tc=j.lines.reduce((a,l)=>a+(+l.credit||0),0);
-return docHead('قيد يومية')+'<div class="doc-body">'+
-`<div class="doc-meta"><span>رقم القيد: <b>${j.id}</b></span><span>التاريخ: <b>${j.date}</b></span><span>مركز التكلفة: <b>${esc(j.costCenter||'عام')}</b></span></div>`+
-`<p>البيان: <b>${esc(j.note)}</b></p>`+
+function journalDoc(j){const td=j.lines.reduce((a,l)=>a+(+l.debit||0),0),tc=j.lines.reduce((a,l)=>a+(+l.credit||0),0);const no='JV-'+String(j.id).padStart(4,'0');
+return pdocHead('قيد يومية','JOURNAL ENTRY',`رقم القيد: <b>${no}</b><br>التاريخ: <b>${hijri(j.date)}</b><br>التاريخ: <b>${j.date} م</b>${barcodeHtml(no)}`,'journal')+
+`<div class="pdoc-strip"><div>الفرع:<b>الفرع الرئيسي</b></div><div>رقم القيد:<b>${no}</b></div><div>التاريخ:<b>${j.date} م</b></div><div>مركز التكلفة:<b>${esc(j.costCenter||'عام')}</b></div></div>
+<div class="pdoc-rows"><div class="r"><span class="k">البيان</span><span><b>${esc(j.note)}</b></span></div></div>`+
 tbl(j.lines.map(l=>{const a=findAccount(l.accountCode);return `<tr><td>${esc(l.accountCode)}</td><td>${esc(a?a.name:'')}</td><td>${l.debit?fmt(l.debit):'—'}</td><td>${l.credit?fmt(l.credit):'—'}</td></tr>`}).join('')+
-`<tr class="total"><td colspan="2">الإجمالي ${Math.abs(td-tc)<0.01?'— متوازن ✓':'— غير متوازن ⚠'}</td><td>${fmt(td)}</td><td>${fmt(tc)}</td></tr>`,['رقم الحساب','اسم الحساب','مدين','دائن'])+
-'<div class="sign"><div>المحاسب</div><div>المدير المالي</div></div></div>'+docFoot}
+`<tr class="total"><td colspan="2">الإجمالي ${Math.abs(td-tc)<0.01?'— متوازن ✓ BALANCED':'— غير متوازن ⚠'}</td><td>${fmt(td)}</td><td>${fmt(tc)}</td></tr>`,['رقم الحساب','اسم الحساب','مدين','دائن'])+
+'<div class="pdoc-sign"><div><b>المحاسب</b></div><div><b>المدير المالي</b></div></div>'+pdocFoot('FIN-JV-01')}
 function printJournal(id){const j=db.journals.find(x=>x.id===id);if(j)printHtml(journalDoc(j))}
 function downloadJournal(id){const j=db.journals.find(x=>x.id===id);if(j)
 downloadDocHtml('قيد يومية '+j.id,journalDoc(j),'TechFinance-journal-'+j.id)}
@@ -1520,15 +1526,15 @@ document.getElementById('entryPreview').innerHTML='<div class="doc">'+inner+'</d
 '<button class="btn2" onclick="closeEntry()">إغلاق</button></div>';
 document.getElementById('entryBack').classList.add('open')}
 function openReport(title){render();
-const body=document.querySelector('#docReports .doc-body');if(!body)return;
+const body=document.querySelector('#docReports .pdoc');if(!body)return;
 const nodes=[...body.children];let picked=[];
 if(title==='الرسوم البيانية'){picked=nodes.filter(n=>n.classList&&(n.classList.contains('chart-grid')||n.classList.contains('orn-divider')))}
 else{let on=false;for(const n of nodes){if(n.tagName==='H3'){on=n.textContent.trim().startsWith(title);if(on){picked.push(n);continue}}
-if(on){if(n.classList&&n.classList.contains('sign'))break;picked.push(n)}}}
+if(on){if(n.classList&&(n.classList.contains('sign')||n.classList.contains('pdoc-sign')||n.classList.contains('pdoc-foot')))break;picked.push(n)}}}
 if(!picked.length)return alert('التقرير غير متاح بعد — رحّل حركات أولًا');
-const meta='<div class="doc-meta"><span>تاريخ الإصدار: <b>'+(document.getElementById('fDate').value||today())+'</b></span></div>';
-const inner=docHead(title)+'<div class="doc-body">'+meta+picked.map(n=>n.outerHTML).join('')+
-'<div class="sign"><div>المحاسب</div><div>المدير المالي</div></div></div>'+docFoot;
+picked.forEach(n=>n.querySelectorAll&&n.querySelectorAll('button,input,select,textarea').forEach(e=>e.remove()));
+const inner=docHead(title)+picked.map(n=>n.outerHTML).join('')+
+'<div class="pdoc-sign"><div><b>المحاسب</b></div><div><b>المدير المالي</b></div></div>'+docFoot;
 openDocPreview(title,inner,'TechFinance-report-'+title.replace(/\s+/g,'-'))}
 function openTrialReport(){render();openDocPreview('ميزان المراجعة',
 document.getElementById('docTrial').innerHTML,'TechFinance-trial-balance')}
@@ -1545,7 +1551,7 @@ db.purchases.map(x=>`<option value="purchases:${x.id}">فاتورة شراء ${x
 isel.value=[...isel.options].some(o=>o.value===icur)?icur:'';
 const selInv=selectedInvoice();
 document.getElementById('docInvoice').innerHTML=selInv?invoiceDoc(selInv.kind,selInv.x):
-docHead('فاتورة')+'<div class="doc-body"><p>لا فاتورة مرحّلة بعد — رحّل فاتورة بيع أو شراء وستظهر هنا تلقائيًا للطباعة والتحميل.</p></div>'+docFoot;
+docHead('فاتورة')+'<div><p>لا فاتورة مرحّلة بعد — رحّل فاتورة بيع أو شراء وستظهر هنا تلقائيًا للطباعة والتحميل.</p></div>'+pdocFoot('FIN-INV-01');
 document.getElementById('docReceipt').innerHTML=voucherDoc('سند قبض','استلمنا من السيد / الشركة',v&&receiptTypes.includes(v.type)?v:null);
 document.getElementById('docPayment').innerHTML=voucherDoc('سند صرف','اصرفوا للسيد / الشركة',v&&paymentTypes.includes(v.type)?v:null);
 const party=document.getElementById('fParty').value.trim()||(v?v.name:'')||db.customers[0]||'';
@@ -1604,7 +1610,7 @@ const totAssets=assetAcc.reduce((a,x)=>a+accBal(x),0),totLiab=liabAcc.reduce((a,
 const mc=monthComparison();
 const mcRows=mc.map((r,i)=>{const prev=mc[i-1];const d=prev&&prev.sales?((r.sales-prev.sales)/Math.abs(prev.sales)*100):null;
 return `<tr><td>${r.month}</td><td>${fmt(r.sales)}</td><td>${d==null?'—':(d>=0?'+':'')+fmt(d)+'%'}</td><td>${fmt(r.purch)}</td><td>${fmt(r.gross)}</td><td>${fmt(r.exp)}</td><td>${fmt(r.net)}</td><td>${fmt(r.rec)}</td><td>${fmt(r.pay)}</td></tr>`}).join('');
-document.getElementById('docReports').innerHTML=docHead('التقارير المالية')+`<div class="doc-body"><div class="doc-meta"><span>تاريخ الإصدار: <b>${document.getElementById('fDate').value}</b></span></div>`+
+document.getElementById('docReports').innerHTML=docHead('التقارير المالية')+
 '<div class="chart-grid">'+monthChart(mc)+itemProfitChart(allItemNames().filter(n=>!ri||norm(n).includes(norm(ri))))+'</div>'+ORN+`
 <h3>قائمة الدخل (من أرصدة الحسابات — تشمل الرواتب والإهلاك والقيود والضريبة المرحّلة)</h3>`+
 tbl(revAcc.map(a=>`<tr><td>${esc(a.code)} — ${esc(a.name)}</td><td>${fmt(-accBal(a))}</td></tr>`).join('')+
@@ -1626,7 +1632,7 @@ tbl(mcRows||'<tr><td colspan="9">لا حركات بعد</td></tr>',['الشهر'
 `<h3>ربحية ومخزون الأصناف</h3>`+tbl(itemRows||'<tr><td colspan="5">لا أصناف مطابقة</td></tr>',['الصنف','الكمية','صافي المبيعات','مجمل الربح','قيمة المخزون'])+
 `<h3>الاستحقاقات</h3>`+tbl(dueRows||'<tr><td colspan="4">لا استحقاقات</td></tr>',['الطرف','المبلغ','الاستحقاق','الحالة'])+
 `<h3>ضريبة القيمة المضافة والأصول والرواتب والبنك ومراكز التكلفة</h3>`+tbl(`<tr><td>صافي ضريبة القيمة المضافة</td><td>${fmt(vatCalc(t).net)}</td></tr><tr><td>القيمة الدفترية للأصول</td><td>${fmt(db.assets.reduce((a,x)=>a+x.cost-assetAccum(x),0))}</td></tr><tr><td>صافي الرواتب المسجلة</td><td>${fmt(db.payroll.reduce((a,x)=>a+x.net,0))}</td></tr><tr><td>فرق تسوية البنك</td><td>${fmt(bankCalc(t).diff)}</td></tr><tr><td>الأشهر المقفلة</td><td>${db.closedMonths.length?db.closedMonths.map(esc).join('، '):'لا شيء'}</td></tr>`,['البند','المبلغ'])+tbl(costCenterRows().map(r=>`<tr><td>${esc(r.center)}</td><td>${fmt(r.revenue)}</td><td>${fmt(r.expense)}</td><td>${fmt(r.net)}</td></tr>`).join(''),['مركز التكلفة','الإيرادات','المصروفات','الصافي'])+`<h3>سندات القبض والصرف بكل أنواعها</h3>`+tbl(db.vouchers.map(v=>`<tr><td>${v.date||''}</td><td>${vn[v.type]}</td><td>${esc(v.name)}</td><td>${esc(voucherAccountName(v))}</td><td>${fmt(v.amt)}</td></tr>`).join('')||'<tr><td colspan="5">لا سندات</td></tr>',['التاريخ','النوع','الطرف','الحساب المقابل','المبلغ'])+`<h3>الشيكات الآجلة</h3>`+tbl(chequeRows||'<tr><td colspan="5">لا شيكات</td></tr>',['النوع','الطرف','المبلغ','الاستحقاق','الحالة'])+
-`<div class="sign"><div>المحاسب</div><div>المدير المالي</div></div></div>`+docFoot;
+`<div class="pdoc-sign"><div><b>المحاسب</b></div><div><b>المدير المالي</b></div></div>`+docFoot;
 }
 function uniq(a){return [...new Set(a.map(x=>String(x||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'))}
 function acSource(kind){
@@ -1658,7 +1664,7 @@ else if(e.key==='Escape')close();});
 function printBarcodeLabels(){const items=allItemNames().map(n=>itemStats(n)).filter(i=>i.code);
 if(!items.length)return alert('لا أصناف لها باركود بعد — أضف الكود من البيانات الأساسية');
 document.getElementById('printArea').innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">'+items.map(i=>`<div style="border:2px solid #0a1f44;border-radius:10px;padding:14px;text-align:center"><div style="font-weight:bold;color:#0a1f44">${esc(db.company)||'TechFinance'}</div><div>${esc(i.name)}</div><div style="font-family:monospace;font-size:26px;letter-spacing:4px">||| ${esc(i.code)} |||</div><div>${money(i.price)}</div></div>`).join('')+'</div>';window.print()}
-function printDoc(id){document.getElementById('printArea').innerHTML=document.getElementById(id).outerHTML.replace(' id="'+id+'"','');
+function printDoc(id){const src=document.getElementById(id);if(!src)return;const pa=document.getElementById('printArea');pa.innerHTML='<div class="doc">'+src.innerHTML+'</div>';pa.querySelectorAll('button,input,select,textarea,.entry-actions').forEach(e=>e.remove());
 toast('تم تجهيز المستند للطباعة — اختر طابعتك أو «حفظ كـ PDF» من نافذة الطباعة.','success');window.print()}
 function exportExcel(){const t=totals();
 const sec=(title,heads,rows)=>`<h2>${title}</h2><table border="1"><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr>${rows}</table>`;
@@ -2728,9 +2734,9 @@ function tfAPrintTransfer(id) {
     (rec.approvedAt ? ' — اعتماد ' + esc(rec.approvedAt) : '') +
     (rec.dispatchedAt ? ' — صرف ' + esc(rec.dispatchedAt) : '') +
     (rec.receivedAt ? ' — استلام ' + esc(rec.receivedAt) : '') + '</p>' +
-    '<div class="sign"><div>أمين مخزن المصدر</div><div>الناقل</div><div>أمين مخزن الوجهة</div></div></div>';
+    '<div class="pdoc-sign"><div><b>أمين مخزن المصدر</b></div><div><b>الناقل</b></div><div><b>أمين مخزن الوجهة</b></div></div>';
   var inner = (typeof docHead === 'function' ? docHead('إذن تحويل مخزني') : '<h3>إذن تحويل مخزني</h3>') +
-    body + (typeof docFoot !== 'undefined' ? docFoot : '');
+    body + (typeof pdocFoot === 'function' ? pdocFoot('FIN-WH-01') : (typeof docFoot !== 'undefined' ? docFoot : ''));
   if (typeof printHtml === 'function') printHtml(inner);
   else toast('الطباعة غير متاحة في هذه النسخة.', 'warn');
 }
@@ -4274,7 +4280,7 @@ function tfCClearPeriod() { tfCState.from = ''; tfCState.to = ''; tfCEnhance(); 
 function tfCPrintPanel() {
   var box = document.getElementById('tfC-results');
   if (!box) return;
-  if (typeof printHtml === 'function') printHtml('<h2>التقارير المتقدمة — TechFinance</h2>' + box.innerHTML);
+  if (typeof printHtml === 'function') { var clone = box.cloneNode(true); clone.querySelectorAll('button,input,select,textarea').forEach(function(e){e.remove()}); printHtml(docHead('التقارير المتقدمة') + clone.innerHTML + '<div class="pdoc-sign"><div><b>المحاسب</b></div><div><b>المدير المالي</b></div></div>' + docFoot); }
   else toast('الطباعة غير متاحة في هذه النسخة.', 'warn');
 }
 function tfCReportsPanelHtml() {
