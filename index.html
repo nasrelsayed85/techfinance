@@ -157,7 +157,111 @@ th{background-image:repeating-linear-gradient(45deg,rgba(232,199,102,.09) 0 1px,
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{body>*:not(#printArea):not(.tf-sprite){display:none!important}.chart-card,.card{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}section:before,section:after{display:none}}
 
-.order-form{margin:16px 0;background:linear-gradient(180deg,#fff,#f7f9fd);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:18px;line-height:1.8}.order-form h3{color:var(--navy);margin:0 0 6px}.order-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.order-grid label{display:block;margin:0;font-weight:bold;color:var(--navy)}.order-grid input,.order-grid select{box-sizing:border-box;width:100%;margin:4px 0 0}.order-status{display:none;margin-top:12px;background:#fff8e1;border:1px solid var(--gold);border-radius:10px;padding:12px;line-height:1.9}.order-status.show{display:block}.order-note{background:#fff8e1;border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;margin:10px 0}.order-consent{display:block;margin:10px 0}</style><script>
+.quick-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin:14px 0}
+.quick-actions button{font-size:16px;padding:15px 12px;border-radius:13px}
+.entry-back{position:fixed;inset:0;background:rgba(10,31,68,.66);z-index:180;display:none;place-items:start center;padding:16px;overflow:auto}
+.entry-back.open{display:grid}
+.entry-modal{background:#fff;width:min(920px,100%);border-radius:17px;border:2px solid var(--navy);overflow:hidden;box-shadow:0 22px 55px rgba(0,0,0,.38);margin:auto}
+.entry-head{background-image:repeating-linear-gradient(45deg,rgba(232,199,102,.07) 0 1px,transparent 1px 22px),linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:4px solid var(--gold)}
+.entry-head .t{color:var(--gold2);font-size:21px;font-weight:bold;display:flex;align-items:center;gap:9px}
+.entry-head .x{background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--gold);border-radius:9px;min-width:44px;min-height:44px;font-size:19px;cursor:pointer}
+.entry-body{padding:19px 20px;line-height:1.9;background-image:repeating-linear-gradient(45deg,rgba(10,31,68,.028) 0 1px,transparent 1px 20px)}
+.entry-body label{display:inline-block;margin:4px;font-weight:bold;color:var(--navy)}
+.entry-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.entry-preview{margin-top:14px}
+@media(max-width:760px){.entry-back{padding:8px}.entry-body{padding:14px 12px}.entry-actions button{width:100%}}
+.order-form{margin:16px 0;background:linear-gradient(180deg,#fff,#f7f9fd);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;padding:18px;line-height:1.8}.order-form h3{color:var(--navy);margin:0 0 6px}.order-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.order-grid label{display:block;margin:0;font-weight:bold;color:var(--navy)}.order-grid input,.order-grid select{box-sizing:border-box;width:100%;margin:4px 0 0}.order-status{display:none;margin-top:12px;background:#fff8e1;border:1px solid var(--gold);border-radius:10px;padding:12px;line-height:1.9}.order-status.show{display:block}.order-note{background:#fff8e1;border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;margin:10px 0}.order-consent{display:block;margin:10px 0}
+/* ===== التصاميم المعتمدة المرفقة: دخول + لوحة + طباعة ===== */
+.login{max-width:980px;margin:18px auto;padding:0;overflow:hidden;border:0}
+.login-split{display:grid;grid-template-columns:1.05fr .95fr;min-height:560px}
+.login-brand{background:radial-gradient(520px 300px at 80% 0,rgba(201,162,39,.35),transparent 60%),repeating-linear-gradient(45deg,rgba(232,199,102,.06) 0 1px,transparent 1px 22px),linear-gradient(160deg,#071633,var(--navy) 55%,#12305f);color:#fff;padding:34px 30px;position:relative;overflow:hidden}
+.login-brand:after{content:"";position:absolute;inset:auto -70px -110px auto;width:300px;height:300px;border:2px solid rgba(232,199,102,.4);transform:rotate(45deg)}
+.login-brand .tf-logo{font-size:30px;font-weight:bold}.login-brand .tf-logo span{color:var(--gold2)}
+.login-brand .tf-tag{color:#cfd9ee;font-size:13px;margin-top:2px}
+.login-brand h3{color:#fff;font-size:34px;line-height:1.35;margin:64px 0 10px}.login-brand h3 b{color:var(--gold2)}
+.login-brand p{color:#dbe4f5;line-height:1.9;max-width:340px}
+.login-feats{margin-top:30px;display:grid;gap:16px;position:relative;z-index:1}
+.login-feats div{display:flex;gap:12px;align-items:center;color:#eef3ff;font-size:14px}
+.login-feats .h-ico{background:rgba(255,255,255,.08);border:1px solid rgba(232,199,102,.55);color:var(--gold2)}
+.login-form{padding:38px 40px;background:#fff}
+.login-form .tf-logo{font-size:26px;font-weight:bold;color:var(--navy);text-align:center}.login-form .tf-logo span{color:var(--gold)}
+.login-form .tf-tag{text-align:center;color:var(--mut);font-size:13px}
+.login-form h2{border:0;text-align:center;font-size:30px;margin:26px 0 4px;padding:0}
+.login-form .welcome{text-align:center;color:var(--mut);margin:0 0 24px}
+.login-form label{font-weight:bold;color:var(--navy);font-size:14px}
+.login-form input{width:100%;margin:6px 0 16px;padding:13px 14px;border-radius:10px;background:#fff}
+.login-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin-bottom:16px}
+.login-row label{font-weight:normal;display:flex;gap:6px;align-items:center}.login-row input{width:auto;margin:0}
+.login-btn{width:100%;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:0;border-bottom:3px solid var(--gold);padding:15px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+.login-or{display:flex;align-items:center;gap:12px;color:var(--mut);margin:18px 0}.login-or:before,.login-or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.login-excel{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px;font-weight:bold;color:var(--navy);cursor:pointer}
+.login-foot{display:flex;justify-content:space-around;text-align:center;color:var(--mut);font-size:12px;margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+#app:not(.hidden){display:grid;grid-template-columns:228px minmax(0,1fr);gap:16px;align-items:start}
+#app>nav{grid-column:1;grid-row:1/span 30;position:sticky;top:12px;display:flex;flex-direction:column;gap:5px;background:linear-gradient(180deg,#071633,var(--navy) 60%,#12305f);border-radius:16px;padding:18px 12px;border-bottom:4px solid var(--gold);max-height:calc(100vh - 24px);overflow:auto}
+#app>nav:before{content:"TechFinance\A نظام المحاسبة الذكي";white-space:pre-line;color:#fff;font-weight:bold;font-size:19px;line-height:1.5;padding:4px 10px 14px;border-bottom:1px solid rgba(232,199,102,.4);margin-bottom:10px}
+#app>nav button{background:transparent;color:#dbe4f5;border:0;border-radius:10px;text-align:right;padding:11px 12px;font-size:14px}
+#app>nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+#app>nav button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#111}
+#app>section{grid-column:2;min-width:0}
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dash-top h2{border:0;margin:0;padding:0;font-size:27px}.dash-top .hello{color:var(--mut);font-size:13px;margin-top:4px}
+.dash-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.dash-search{min-width:250px;border-radius:11px;background:#fff}
+.dash-user{display:flex;gap:10px;align-items:center}.dash-user .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy2));color:var(--gold2);display:grid;place-items:center;font-weight:bold;border:2px solid var(--gold)}
+.kpi-hero{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+.kpi-hero .card{border-top:0;border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+.kpi-hero .kpi-ico{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:#eef4ff;color:var(--navy)}
+.kpi-hero .kpi{font-size:29px;margin:8px 0 2px}.kpi-hero .delta{font-size:12px;font-weight:bold}
+.delta.up{color:var(--grn)}.delta.down{color:var(--red)}
+.dash-panels{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin:14px 0}
+.dash-panels .chart-card{height:100%}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 2px 10px rgba(10,31,68,.07)}
+.panel h4{margin:0 0 4px;color:var(--navy);font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.panel .chart-note{margin-bottom:10px}
+.st-badge{border-radius:7px;padding:3px 10px;font-size:12px;font-weight:bold}
+.st-paid{background:#e2f4e8;color:#14713e}.st-wait{background:#fdf0d3;color:#8a6500}.st-late{background:#fbe3e0;color:#b02a1e}
+.inv-status{display:grid;gap:13px;margin-top:8px}.inv-status .row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:13px}
+.inv-status .track{grid-column:1/-1;height:8px;background:#edf1f8;border-radius:99px;overflow:hidden}
+.inv-status .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--navy),var(--navy2))}
+.inv-status .fill.low{background:linear-gradient(90deg,#e0a100,#c0392b)}
+.quick-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:10px}
+.quick-tiles button{background:#fbfcfe;border:1px solid var(--line);border-radius:13px;padding:16px 8px;cursor:pointer;font-weight:bold;color:var(--navy);font-size:14px}
+.quick-tiles button:hover{border-color:var(--gold);background:#fff8e1}
+.month-perf{background:radial-gradient(360px 200px at 85% 0,rgba(201,162,39,.4),transparent 60%),linear-gradient(150deg,#071633,var(--navy) 60%,#12305f);color:#fff;border-radius:16px;padding:20px}
+.month-perf h4{color:#fff}.month-perf .big{font-size:32px;font-weight:bold;margin:8px 0}.month-perf .lbl{color:#cfd9ee}
+.month-perf .btn{width:100%;margin-top:14px;padding:13px}
+/* نماذج الطباعة المعتمدة */
+.doc{border:1px solid #cfd9ee;border-radius:6px;background:#fff}
+.pdoc{padding:26px 30px 0;color:#17233b}
+.pdoc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.pdoc-brand{text-align:right}.pdoc-brand .co{font-size:23px;font-weight:bold;color:var(--navy)}.pdoc-brand .co span{color:var(--gold)}
+.pdoc-brand small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.pdoc-meta-box{border:1px solid #cfd9ee;border-radius:8px;padding:9px 14px;font-size:12.5px;line-height:1.9;min-width:190px;background:#fbfcfe}
+.pdoc-meta-box b{color:var(--navy)}
+.barcode{height:34px;margin-top:6px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 5px,#111 5px 6px,transparent 6px 10px,#111 10px 13px,transparent 13px 16px)}
+.barcode-code{text-align:center;font-size:11px;letter-spacing:1px}
+.pdoc-banner{margin:18px -30px 0;background:linear-gradient(135deg,#071633,var(--navy) 60%,#12305f);color:#fff;padding:20px 30px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid var(--gold);border-radius:0 0 0 44px}
+.pdoc-banner h3{color:#fff;margin:0;font-size:30px}.pdoc-banner .en{color:var(--gold2);letter-spacing:2px;font-size:13px;font-weight:bold;margin-top:3px}
+.pdoc-banner .doc-ico{width:66px;height:66px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2)}
+.pdoc-banner .doc-ico .tf-ico{width:32px;height:32px}
+.pdoc-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:10px;margin:18px 0;overflow:hidden}
+.pdoc-strip div{padding:11px 14px;border-inline-end:1px solid var(--line);font-size:13px}.pdoc-strip div:last-child{border-inline-end:0}
+.pdoc-strip b{display:block;color:var(--navy);margin-top:3px}
+.pdoc-rows{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}
+.pdoc-rows .r{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center}
+.pdoc-rows .r:last-child{border-bottom:0}.pdoc-rows .k{color:var(--navy);font-weight:bold;font-size:13.5px}
+.pdoc-amt{background:linear-gradient(135deg,#071633,var(--navy));color:#fff;border-radius:9px;padding:10px 18px;font-weight:bold;font-size:20px;display:inline-block;border-bottom:3px solid var(--gold)}
+.pdoc table{margin-top:16px}.pdoc th{background:var(--navy);color:#fff;padding:11px}
+.pdoc td{padding:10px}.pdoc tr.total td{background:#f7ecd0}
+.pdoc-sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:26px 0 20px}
+.pdoc-sign div{border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--mut);min-height:86px}
+.pdoc-sign b{color:var(--navy);display:block;margin-bottom:26px}
+.pdoc-stamp{width:104px;height:104px;border:2.5px solid var(--navy);border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--navy);font-weight:bold;font-size:12px;transform:rotate(-8deg);margin:auto}
+.pdoc-foot{margin:0 -30px;background:linear-gradient(135deg,#071633,var(--navy));color:#cfd9ee;padding:13px 30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;border-top:3px solid var(--gold)}
+.pdoc-foot a{color:var(--gold2)}
+@media(max-width:900px){.login-split{grid-template-columns:1fr}.login-brand h3{margin-top:26px}#app:not(.hidden){grid-template-columns:1fr}#app>nav{grid-column:1;grid-row:auto;position:static;flex-direction:row;flex-wrap:wrap;max-height:none}#app>section{grid-column:1}.kpi-hero{grid-template-columns:repeat(2,1fr)}.dash-panels{grid-template-columns:1fr}.pdoc{padding:18px 16px 0}.pdoc-banner,.pdoc-foot{margin-inline:-16px;padding-inline:16px}.pdoc-rows .r{grid-template-columns:1fr}}
+@media print{.pdoc{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style><script>
 window.TF_LAUNCH_CONFIG={
   orderEndpoint:"",
   transferDetailsText:"",
@@ -186,23 +290,49 @@ window.TF_LAUNCH_CONFIG={
 </div>
 <div class="orn-divider" aria-hidden="true"><span class="dia sm"></span><span class="dia"></span><span class="dia sm"></span></div><div class="about-feats"><div class="about-feat"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-dash"></use></svg></span><br><b>لوحة تحكم بالرسوم</b><br>مؤشرات ومقارنة شهور وربحية أصناف مرسومة من حركاتك فورًا.</div><div class="about-feat"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-vouchers"></use></svg></span><br><b>سندات بكل أنواعها</b><br>قبض وصرف وعهد ونثريات واسترجاع، وشيكات آجلة بشارات حالة واضحة.</div><div class="about-feat"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-tax"></use></svg></span><br><b>ضريبة وأصول ورواتب</b><br>قيود وإقفال شهري وتسوية بنك وصلاحيات في قسم واحد متكامل.</div><div class="about-feat"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-permissions"></use></svg></span><br><b>تجربة آمنة بجلسة واحدة</b><br>بيانات التجربة تُمحى بعد الجلسة، فحمّل Excel أو PDF قبل الخروج.</div></div><p>للطلب أو الاستفسار: <a style="color:var(--navy);font-weight:bold" href="https://www.techfinance-ar.com" target="_blank" rel="noopener">www.techfinance-ar.com</a></p><div class="order-form-slot" data-prefix="pre"></div></section>
 
-<section class="on login" id="loginScreen"><h2 style="text-align:center"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-login"></use></svg></span>شاشة الدخول</h2><div class="orn-divider" aria-hidden="true"><span class="dia sm"></span><span class="dia"></span><span class="dia sm"></span></div>
+<section class="on login" id="loginScreen"><div class="login-split">
+<aside class="login-brand"><div class="tf-logo">Tech<span>Finance</span></div><div class="tf-tag">نظام المحاسبة الذكي</div>
+<h3>إدارة أعمالك<br><b>بكفاءة واحترافية</b></h3>
+<p>نظام محاسبي متكامل لإدارة المبيعات والمشتريات والمخزون والتقارير.</p>
+<div class="login-feats">
+<div><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-check"></use></svg></span>دقة وسرعة في إدخال البيانات</div>
+<div><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-reports"></use></svg></span>تقارير مالية لحظية ودقيقة</div>
+<div><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-forms"></use></svg></span>متوافق مع Microsoft Excel</div>
+</div></aside>
+<div class="login-form"><div class="tf-logo">Tech<span>Finance</span></div><div class="tf-tag">نظام محاسبي متكامل</div>
+<h2>تسجيل الدخول</h2><p class="welcome">مرحبًا بعودتك، سجّل دخولك للمتابعة</p>
 <label>اسم المستخدم<input id="loginUser" autocomplete="username" inputmode="numeric" placeholder="0" aria-describedby="loginError"></label>
-<label>كلمة السر<input id="loginPass" type="password" autocomplete="current-password" inputmode="numeric" placeholder="0" aria-describedby="loginError"></label>
+<label>كلمة المرور<input id="loginPass" type="password" autocomplete="current-password" inputmode="numeric" placeholder="0" aria-describedby="loginError"></label>
 <div class="field-error" id="loginError" role="alert"></div>
-<button class="btn" onclick="login()"><svg class="tf-ico" aria-hidden="true"><use href="#i-login"></use></svg>دخول الشاشة الرئيسية</button><p class="lbl" style="text-align:center">أو اضغط Enter بعد كتابة 0 و 0</p>
-<div class="notice" style="text-align:center;line-height:2"><b>تعليمات الدخول للتجربة</b><br>اسم المستخدم: <b dir="ltr">0</b><br>كلمة السر: <b dir="ltr">0</b><br>اكتبهما كما هما ثم اضغط «دخول الشاشة الرئيسية». هذا حساب تجريبي عام للتجربة فقط، فلا تستخدم اسمك أو كلمة سرك الشخصية، ولا تظهر أي أقسام إلا بعد الدخول.</div>
-<p style="text-align:center"><a style="color:var(--navy)" href="https://www.techfinance-ar.com" target="_blank" rel="noopener">www.techfinance-ar.com</a></p></section>
+<div class="login-row"><label><input type="checkbox" checked> تذكّرني</label><span>نسيت كلمة المرور؟</span></div>
+<button class="login-btn" onclick="login()">تسجيل الدخول ←</button>
+<div class="login-or">أو</div>
+<button class="login-excel" onclick="toast('نسخة Excel الكاملة تُسلَّم بعد طلب النسخة الكاملة من قسم «من نحن وكيفية الطلب» — جرّب الآن بدخول 0 / 0.','success')">فتح بواسطة Excel</button>
+<div class="notice" style="text-align:center;line-height:2;margin-top:18px"><b>تعليمات الدخول للتجربة</b><br>اسم المستخدم: <b dir="ltr">0</b> &nbsp;|&nbsp; كلمة السر: <b dir="ltr">0</b><br>حساب تجريبي عام للتجربة فقط، فلا تستخدم اسمك أو كلمة سرك الشخصية، ولا تظهر أي أقسام إلا بعد الدخول.</div>
+<div class="login-foot"><span>دعم فني</span><span>سهل الاستخدام</span><span>آمن 100%</span></div>
+<p style="text-align:center"><a style="color:var(--navy)" href="https://www.techfinance-ar.com" target="_blank" rel="noopener">www.techfinance-ar.com</a></p>
+</div></div></section>
 </div>
 
 <div id="app" class="hidden">
 <nav id="nav"></nav>
 
-<section id="dash"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-dash"></use></svg></span>الشاشة الرئيسية — لوحة التحكم</h2>
+<section id="dash"><div class="dash-top"><div><h2>لوحة التحكم الرئيسية</h2><div class="hello" id="dashHello">مرحبًا بك</div></div>
+<div class="dash-tools"><input class="dash-search" id="dashSearch" placeholder="ابحث عن فاتورة، منتج، عميل..." onkeydown="if(event.key==='Enter')dashSearchGo()">
+<div class="dash-user"><div class="avatar">TF</div><div><b>مدير النظام</b><div class="lbl">TechFinance</div></div></div></div></div>
 <div class="guide" id="dashGuide"></div>
+<div class="quick-actions" aria-label="إدخال سريع">
+<button class="btn" onclick="openEntry('sales')">🧾 فاتورة مبيعات جديدة</button>
+<button class="btn" onclick="openEntry('purchases')">🧾 فاتورة مشتريات جديدة</button>
+<button class="btn" onclick="openEntry('vouchers')">💸 سند قبض / صرف جديد</button>
+<button class="btn" onclick="openEntry('statement')">📄 كشف حساب</button>
+<button class="btn" onclick="openEntry('journal')">📒 إدخال قيد يومية جديد</button>
+</div>
 <div class="flow"><span><svg class="tf-ico" aria-hidden="true"><use href="#i-customers"></use></svg>العملاء والموردون والأصناف</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-invoices"></use></svg>الفواتير والمرتجعات</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-items"></use></svg>المخزون والسندات والشيكات</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-accounts"></use></svg>شجرة الحسابات</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-trial"></use></svg>كشف الحساب وميزان المراجعة</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-reports"></use></svg>التقارير</span></div>
 <div class="hint">💡 كل حركة تُدخل مرة واحدة فقط: الفاتورة تحدّث المخزون ورصيد العميل أو المورد والتقارير وميزان المراجعة، والسند يحدّث الرصيد والنقدية وكشف الحساب. البيانات الظاهرة الآن افتراضية للتجربة عند الدخول؛ جرّب كل الأقسام، وعندما تريد البدء ببياناتك أنت اضغط زر المسح الأحمر.</div>
 <p><button class="btn-danger" onclick="clearData()">🧹 مسح البيانات والبداية ببياناتي أنا</button> <button class="btn2" onclick="show('masters')">البيانات الأساسية</button> <button class="btn" onclick="loadSample()">↩ استعادة البيانات الافتراضية</button></p>
+<div class="kpi-hero" id="kpiHero"></div>
+<div class="dash-panels" id="dashPanels"></div>
 <div class="grid" id="kpis"></div>
 <div class="chart-grid" id="dashCharts"></div><div class="orn-divider" aria-hidden="true"><span class="dia sm"></span><span class="dia"></span><span class="dia sm"></span></div><h3><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-check"></use></svg></span>فحص التكامل التلقائي</h3><div id="integrationChecks"></div>
 <h3><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-alert"></use></svg></span>تنبيهات الاستحقاق والمخزون</h3><div id="alerts"></div></section>
@@ -240,18 +370,22 @@ window.TF_LAUNCH_CONFIG={
 <div id="accountsTbl"></div></section>
 
 <section id="sales"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-invoices"></use></svg></span>فاتورة بيع متعددة الأصناف</h2><div class="hint">💡 اختر العميل بالأحرف، أضف سطور الأصناف واحدًا واحدًا، ثم «ترحيل الفاتورة» — فينقص المخزون ويزيد رصيد العميل وتتحدث التقارير وميزان المراجعة تلقائيًا، وتُصفَّر مدخلات الفاتورة فورًا بعد الحفظ والترحيل لتكون جاهزة لفاتورة جديدة.</div>
+<p><button class="btn" onclick="openEntry('sales')">🧾 فتح نموذج إدخال فاتورة مبيعات</button></p>
+<div class="entry-form" id="salesEntry">
 <span class="ac-wrap"><input id="sCust" class="ac" data-ac="customers" placeholder="العميل — اكتب أحرفًا واختر" autocomplete="off"></span>
 <label>التاريخ <input id="sDate" type="date"></label><label>الاستحقاق <input id="sDue" type="date"></label><label>مركز التكلفة <select id="sCost" class="costSel"></select></label><br>
 <span class="ac-wrap"><input id="sItem" class="ac" data-ac="items" placeholder="الصنف أو الباركود — اكتب أحرفًا أو كودًا واختر" autocomplete="off" onchange="fillPrice('s')"></span><input id="sQty" type="number" value="1" min="1"><input id="sPrice" type="number" placeholder="سعر البيع">
 <button class="btn2" onclick="addLine('sales')">+ إضافة سطر</button><div id="salesCart"></div>
-<p><button class="btn" onclick="postTx('sales')">ترحيل فاتورة البيع</button></p><div id="salesTbl"></div></section>
+<p><button class="btn" onclick="postTx('sales')">حفظ وترحيل فاتورة البيع</button></p></div><div id="salesTbl"></div></section>
 
 <section id="purchases"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-invoices"></use></svg></span>فاتورة شراء متعددة الأصناف</h2><div class="hint">💡 اختر المورد بالأحرف، أضف سطور الأصناف، ثم «ترحيل الفاتورة» — فيزيد المخزون ورصيد المورد وتتحدث التكلفة والتقارير وميزان المراجعة تلقائيًا، وتُصفَّر مدخلات الفاتورة فورًا بعد الحفظ والترحيل لتكون جاهزة لفاتورة جديدة.</div>
+<p><button class="btn" onclick="openEntry('purchases')">🧾 فتح نموذج إدخال فاتورة مشتريات</button></p>
+<div class="entry-form" id="purchasesEntry">
 <span class="ac-wrap"><input id="pSup" class="ac" data-ac="suppliers" placeholder="المورد — اكتب أحرفًا واختر" autocomplete="off"></span>
 <label>التاريخ <input id="pDate" type="date"></label><label>الاستحقاق <input id="pDue" type="date"></label><label>مركز التكلفة <select id="pCost" class="costSel"></select></label><br>
 <span class="ac-wrap"><input id="pItem" class="ac" data-ac="items" placeholder="الصنف أو الباركود — اكتب أحرفًا أو كودًا واختر" autocomplete="off" onchange="fillPrice('p')"></span><input id="pQty" type="number" value="1" min="1"><input id="pPrice" type="number" placeholder="تكلفة الوحدة">
 <button class="btn2" onclick="addLine('purchases')">+ إضافة سطر</button><div id="purchasesCart"></div>
-<p><button class="btn" onclick="postTx('purchases')">ترحيل فاتورة الشراء</button></p><div id="purchasesTbl"></div></section>
+<p><button class="btn" onclick="postTx('purchases')">حفظ وترحيل فاتورة الشراء</button></p></div><div id="purchasesTbl"></div></section>
 
 <section id="returns"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-returns"></use></svg></span>المرتجعات</h2><div class="hint">💡 مرتجع البيع يعيد الصنف للمخزون وينقص رصيد العميل، ومرتجع الشراء ينقص المخزون ورصيد المورد — وكلاهما ينعكس على كشف الحساب والتقارير وميزان المراجعة، وتُصفَّر مدخلات المرتجع فورًا بعد الحفظ والترحيل.</div>
 <select id="rKind"><option value="sales">مرتجع بيع (من عميل)</option><option value="purchases">مرتجع شراء (إلى مورد)</option></select>
@@ -262,6 +396,8 @@ window.TF_LAUNCH_CONFIG={
 <p><button class="btn" onclick="postReturn()">ترحيل المرتجع</button></p><div id="returnsTbl"></div></section>
 
 <section id="vouchers"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-vouchers"></use></svg></span>سندات القبض والصرف والشيكات الآجلة</h2><div class="hint">💡 القبض ليس من عميل فقط: يمكن أن يكون من <b>موظف</b> (رد عهدة/تسوية) أو <b>مورد</b> (استرجاع مبلغ/تسوية). والصرف ليس لمورد فقط: يمكن أن يكون <b>عهدة</b> أو <b>نثريات</b> أو <b>استرجاع/رد مبلغ لعميل</b> أو <b>أخرى</b> على حساب تختاره من شجرة الحسابات. كل سند يحدّث النقدية والحساب المقابل وكشف الحساب والتقارير وميزان المراجعة. الشيك الآجل لا يؤثر حتى التحصيل/الصرف. وبعد الحفظ والترحيل تُصفَّر مدخلات السند فورًا لتكون جاهزة لسند جديد.</div>
+<p><button class="btn" onclick="openEntry('vouchers')">💸 فتح نموذج إدخال سند قبض / صرف</button> <button class="btn2" onclick="openEntry('statement')">📄 فتح كشف حساب</button></p>
+<div class="entry-form" id="vouchersEntry">
 <select id="vType" onchange="voucherTypeChanged()">
 <option value="receipt">سند قبض من عميل</option>
 <option value="receiptEmployee">سند قبض من موظف (رد عهدة / تسوية)</option>
@@ -278,7 +414,7 @@ window.TF_LAUNCH_CONFIG={
 <label id="vAccountWrap" class="hidden">الحساب المقابل <select id="vAccount"></select></label>
 <label>التاريخ <input id="vDate" type="date"></label><label>الاستحقاق <input id="vDue" type="date"></label>
 <select id="vMethod"><option>نقدًا</option><option>تحويل بنكي</option><option>شيك</option></select><label>مركز التكلفة <select id="vCost" class="costSel"></select></label><input id="vNote" placeholder="البيان">
-<button class="btn" onclick="addVoucher()">إضافة وترحيل</button><div id="vouchersTbl"></div>
+<button class="btn" onclick="addVoucher()">حفظ وترحيل السند</button></div><div id="vouchersTbl"></div>
 <p><button class="btn2" onclick="show('forms')">معاينة وطباعة نموذج السند بالتصميم المعتمد</button></p></section>
 
 
@@ -286,10 +422,13 @@ window.TF_LAUNCH_CONFIG={
 <div class="hint">💡 كل ما هنا مربوط بالتكامل: القيد اليدوي يحدّث شجرة الحسابات وميزان المراجعة وقائمة الدخل والمركز المالي، وترحيل الإهلاك والرواتب والضريبة وتسوية البنك ينشئ قيودًا تلقائية، والإقفال الشهري يمنع إدخال حركات في شهر مقفل، وكل إجراء مهم يُسجل في سجل التعديلات بالمستخدم الحالي وصلاحيته.</div>
 
 <h3><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-journal"></use></svg></span>قيود يومية يدوية</h3>
+<p><button class="btn" onclick="openEntry('journal')">📒 فتح نموذج إدخال قيد يومية</button></p>
+<div class="entry-form" id="journalEntry">
+<div class="hint">💡 اكتب جزءًا من <b>اسم الحساب أو رقمه</b> واختر من التطابقات السريعة، ضع المبلغ مدينًا أو دائنًا، وكرر للسطر المقابل حتى يتوازن القيد، ثم رحّله — فتتحدث شجرة الحسابات وميزان المراجعة وقائمة الدخل والمركز المالي تلقائيًا، وتظهر معاينة القيد بالتصميم المعتمد للطباعة أو التحميل، وتُصفَّر المدخلات لقيد جديد.</div>
 <label>التاريخ <input id="jDate" type="date"></label><label>مركز التكلفة <select id="jCost" class="costSel"></select></label><input id="jNote" placeholder="بيان القيد">
-<br><label>الحساب <select id="jAccount"></select></label><input id="jDebit" type="number" placeholder="مدين"><input id="jCredit" type="number" placeholder="دائن">
+<br><label>الحساب <span class="ac-wrap"><input id="jAccount" class="ac" data-ac="accounts" placeholder="اكتب جزءًا من اسم الحساب أو رقمه واختر" autocomplete="off"></span></label><input id="jDebit" type="number" placeholder="مدين"><input id="jCredit" type="number" placeholder="دائن">
 <button class="btn2" onclick="addJournalLine()">+ إضافة سطر قيد</button><div id="journalCart"></div>
-<p><button class="btn" onclick="postJournal()">ترحيل القيد اليدوي</button></p><div id="journalsTbl"></div>
+<p><button class="btn" onclick="postJournal()">ترحيل القيد اليدوي</button></p></div><div id="journalsTbl"></div>
 
 <h3><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-tax"></use></svg></span>ضريبة القيمة المضافة</h3>
 <label>نسبة الضريبة % <input id="vatRate" type="number" step="0.01" value="15" onchange="saveVat()"></label>
@@ -350,16 +489,16 @@ window.TF_LAUNCH_CONFIG={
 <label>المبلغ (يدوي عند عدم اختيار سند) <input id="fAmt" type="number" placeholder="0" oninput="render()"></label>
 <label>طريقة الدفع <select id="fMethod" onchange="render()"><option>نقدًا</option><option>تحويل بنكي</option><option>شيك</option></select></label>
 <label>البيان <input id="fNote" placeholder="بيان السند" oninput="render()"></label>
-<button class="btn" onclick="render()">تحديث النماذج</button>
+<button class="btn" onclick="render()">تحديث النماذج</button> <button class="btn2" onclick="openEntry('statement')">📄 فتح نموذج كشف حساب</button>
 
 <div class="doc" id="docInvoice"></div>
 <p><button class="btn" onclick="printDoc('docInvoice')">🖨 طباعة / تحميل PDF — الفاتورة المختارة</button> <button class="btn2" onclick="downloadInvoice()">⬇ تحميل الفاتورة ملفًا</button></p>
 <div class="doc" id="docReceipt"></div>
-<p><button class="btn" onclick="printDoc('docReceipt')">طباعة / PDF — سند قبض</button></p>
+<p><button class="btn" onclick="printDoc('docReceipt')">🖨 طباعة / PDF — سند قبض</button> <button class="btn2" onclick="downloadDocById('docReceipt','TechFinance-receipt')">⬇ تحميل سند القبض ملفًا</button></p>
 <div class="doc" id="docPayment"></div>
-<p><button class="btn" onclick="printDoc('docPayment')">طباعة / PDF — سند صرف</button></p>
+<p><button class="btn" onclick="printDoc('docPayment')">🖨 طباعة / PDF — سند صرف</button> <button class="btn2" onclick="downloadDocById('docPayment','TechFinance-payment')">⬇ تحميل سند الصرف ملفًا</button></p>
 <div class="doc" id="docStatement"></div>
-<p><button class="btn" onclick="printDoc('docStatement')">طباعة / PDF — كشف حساب</button></p>
+<p><button class="btn" onclick="printDoc('docStatement')">🖨 طباعة / PDF — كشف حساب</button> <button class="btn2" onclick="downloadDocById('docStatement','TechFinance-statement')">⬇ تحميل كشف الحساب ملفًا</button></p>
 <div class="doc" id="docTrial"></div>
 <p><button class="btn" onclick="printDoc('docTrial')">طباعة / PDF — ميزان مراجعة</button></p>
 </section>
@@ -369,6 +508,22 @@ window.TF_LAUNCH_CONFIG={
 <label>مورد <span class="ac-wrap"><input id="rSup" class="ac" data-ac="suppliers" placeholder="كل الموردين" autocomplete="off" oninput="render()"></span></label>
 <label>صنف <span class="ac-wrap"><input id="repItem" class="ac" data-ac="items" placeholder="كل الأصناف" autocomplete="off" oninput="render()"></span></label>
 <button class="btn2" onclick="clearReportFilters()">عرض الكل</button>
+<p class="lbl">افتح نموذج كل تقرير وحده بالتصميم المعتمد، ثم اطبعه أو حمّله:</p>
+<div class="quick-actions">
+<button class="btn2" onclick="openReport('الرسوم البيانية')">📊 الرسوم البيانية</button>
+<button class="btn2" onclick="openReport('قائمة الدخل')">📈 قائمة الدخل</button>
+<button class="btn2" onclick="openReport('المركز المالي')">⚖️ المركز المالي</button>
+<button class="btn2" onclick="openReport('مقارنة الشهور')">🗓 مقارنة الشهور</button>
+<button class="btn2" onclick="openReport('أرصدة وربحية العملاء')">👥 أرصدة وربحية العملاء</button>
+<button class="btn2" onclick="openReport('أرصدة الموردين')">🚚 أرصدة الموردين</button>
+<button class="btn2" onclick="openReport('ربحية ومخزون الأصناف')">📦 ربحية ومخزون الأصناف</button>
+<button class="btn2" onclick="openReport('الاستحقاقات')">⏰ الاستحقاقات</button>
+<button class="btn2" onclick="openReport('ضريبة القيمة المضافة')">🧮 الضريبة والأصول والرواتب والبنك</button>
+<button class="btn2" onclick="openReport('سندات القبض والصرف')">💸 سندات القبض والصرف</button>
+<button class="btn2" onclick="openReport('الشيكات الآجلة')">🧾 الشيكات الآجلة</button>
+<button class="btn2" onclick="openTrialReport()">⚖️ ميزان المراجعة</button>
+<button class="btn2" onclick="openEntry('statement')">📄 كشف حساب</button>
+</div>
 <div class="doc" id="docReports"></div>
 <p><button class="btn" onclick="exportExcel()">تصدير Sheet / Excel</button> <button class="btn2" onclick="printDoc('docReports')">تصدير PDF</button></p></section>
 
@@ -384,6 +539,18 @@ window.TF_LAUNCH_CONFIG={
 </div>
 <div id="toastBox" aria-live="polite" aria-atomic="false"></div>
 <div id="logoutModal" class="modal-back hidden" role="dialog" aria-modal="true" aria-labelledby="logoutTitle"><div class="modal"><h3 id="logoutTitle"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-exit"></use></svg></span>قبل الخروج — حمّل نسختك أولًا</h3><p>هذه تجربة <b>جلسة واحدة</b>: عند الخروج ستُمـحى كل بيانات الجلسة نهائيًا ولا يمكن استرجاعها. حمّل Excel أو PDF الآن إن أردت الاحتفاظ بها، أو ارجع وأكمل التجربة.</p><div class="row"><button class="btn" onclick="exportExcel()"><svg class="tf-ico" aria-hidden="true"><use href="#i-download"></use></svg>تحميل Excel قبل الخروج</button><button class="btn2" onclick="printDoc('docReports')"><svg class="tf-ico" aria-hidden="true"><use href="#i-print"></use></svg>طباعة / تحميل PDF للتقارير</button><button class="btn2" onclick="closeLogout()"><svg class="tf-ico" aria-hidden="true"><use href="#i-check"></use></svg>رجوع — أكمل التجربة</button><button class="btn-danger" onclick="confirmLogout()"><svg class="tf-ico" aria-hidden="true"><use href="#i-exit"></use></svg>خروج ومحو بيانات الجلسة نهائيًا</button></div></div></div>
+<div id="entryBack" class="entry-back" role="dialog" aria-modal="true" aria-labelledby="entryTitle" onclick="if(event.target===this)closeEntry()">
+<div class="entry-modal">
+<div class="entry-head"><div class="t" id="entryTitle">نموذج إدخال</div><button class="x" onclick="closeEntry()" aria-label="إغلاق">✕</button></div>
+<div class="entry-body">
+<div id="entrySlot"></div>
+<div id="statementEntry" class="hidden">
+<label>الطرف <span class="ac-wrap"><input id="stParty" class="ac" data-ac="parties" placeholder="اكتب أحرفًا من اسم العميل / المورد / الموظف واختر" autocomplete="off"></span></label>
+<label>من <input id="stFrom" type="date"></label><label>إلى <input id="stTo" type="date"></label>
+<div class="entry-actions"><button class="btn" onclick="previewStatement()">عرض كشف الحساب</button></div>
+</div>
+<div id="entryPreview" class="entry-preview"></div>
+</div></div></div>
 <div id="printArea"></div>
 <script>
 const KEY='tf_trial_session_v2';
@@ -432,17 +599,18 @@ off+=len;return seg}).join(''):`<circle cx="75" cy="75" r="${R}" fill="none" str
 return `<div class="chart-card"><h4>${icon(iconName)}${title}</h4><p class="chart-note">${note}</p><div class="donut-wrap">`+
 `<svg viewBox="0 0 150 150" role="img" aria-label="${esc(title)}">${segs}<circle cx="75" cy="75" r="40" fill="#fff"/><text x="75" y="72" text-anchor="middle" font-size="13" font-weight="bold" fill="#0a1f44">${fmt(total)}</text><text x="75" y="88" text-anchor="middle" font-size="10" fill="#66738c">إجمالي القيم المطلقة</text></svg>`+
 '<div class="donut-legend">'+parts.map((p,i)=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${colors[i%colors.length]};margin-inline-end:6px"></i>${esc(p.label)}: <b>${fmt(p.value)}</b>${total?' ('+fmt(vals[i]/total*100)+'%)':''}</span>`).join('')+'</div></div></div>'}
-function monthChart(mc){
+let tfChartSeq=0;
+function monthChart(mc){const gid='tfGold'+(++tfChartSeq);
 if(!mc||!mc.length)return `<div class="chart-card"><h4>${icon('reports')}مقارنة الشهور</h4><p class="chart-note">لا حركات بعد — ستظهر الأعمدة هنا فور ترحيل أول فاتورة أو سند.</p></div>`;
 const W=560,H=230,base=185,top=22,max=Math.max(1,...mc.flatMap(r=>[Math.abs(r.sales),Math.abs(r.net)]));
 const slot=(W-30)/mc.length,bw=Math.min(26,slot/3.4),y=v=>base-(Math.abs(v)/max)*(base-top);
 const bars=mc.map((r,i)=>{const cx=20+slot*i+slot/2;
-return `<rect x="${(cx-bw-2).toFixed(1)}" y="${y(r.sales).toFixed(1)}" width="${bw}" height="${(base-y(r.sales)).toFixed(1)}" rx="3" fill="url(#tfGold)"><title>${esc(r.month)} — صافي المبيعات: ${fmt(r.sales)}</title></rect>`+
+return `<rect x="${(cx-bw-2).toFixed(1)}" y="${y(r.sales).toFixed(1)}" width="${bw}" height="${(base-y(r.sales)).toFixed(1)}" rx="3" fill="url(#${gid})"><title>${esc(r.month)} — صافي المبيعات: ${fmt(r.sales)}</title></rect>`+
 `<rect x="${(cx+2).toFixed(1)}" y="${y(r.net).toFixed(1)}" width="${bw}" height="${(base-y(r.net)).toFixed(1)}" rx="3" fill="${r.net<0?'#c0392b':'#0a1f44'}"><title>${esc(r.month)} — صافي الربح: ${fmt(r.net)}</title></rect>`+
 `<text x="${cx}" y="${base+17}" text-anchor="middle">${esc(r.month)}</text>`+
 `<text x="${(cx-bw/2-2).toFixed(1)}" y="${(y(r.sales)-4).toFixed(1)}" text-anchor="middle">${fmt(r.sales)}</text>`}).join('');
 return `<div class="chart-card"><h4>${icon('reports')}مقارنة الشهور — المبيعات وصافي الربح</h4><p class="chart-note">آخر ${mc.length} شهر بها حركات، محسوبة من الفواتير والسندات والقيود المرحّلة.</p>`+
-`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="رسم مقارنة الشهور"><defs><linearGradient id="tfGold" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c9a227"/><stop offset="1" stop-color="#e8c766"/></linearGradient></defs>`+
+`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="رسم مقارنة الشهور"><defs><linearGradient id="${gid}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c9a227"/><stop offset="1" stop-color="#e8c766"/></linearGradient></defs>`+
 [0.25,0.5,0.75,1].map(f=>`<line x1="14" x2="${W-8}" y1="${(base-(base-top)*f).toFixed(1)}" y2="${(base-(base-top)*f).toFixed(1)}" stroke="#dbe3f2" stroke-dasharray="3 4"/>`).join('')+
 `<line x1="14" x2="${W-8}" y1="${base}" y2="${base}" stroke="#c9a227" stroke-width="2"/>${bars}</svg>`+
 '<div class="legend"><span><i style="background:linear-gradient(180deg,#e8c766,#c9a227)"></i>صافي المبيعات</span><span><i style="background:#0a1f44"></i>صافي الربح</span><span><i style="background:#c0392b"></i>صافي ربح سالب</span></div></div>'}
@@ -630,11 +798,11 @@ function employeeCustody(name){return db.vouchers.filter(v=>v.status==='done'&&n
 function trialAccounts(){ensureAccounts();const t=totals();
 return sortedAccounts().filter(a=>!a.group).map(a=>[a.code+' — '+a.name,accountBalance(a,t)])}
 document.getElementById('trialInfo').textContent='تجربة في جلسة واحدة — تظهر بيانات افتراضية عند الدخول، ويمكنك مسحها والبداية ببياناتك أنت؛ وتُمحى بيانات الجلسة بعد انتهائها، فحمّل Excel أو PDF قبل الخروج.';
-['fDate','sDate','pDate','rDate','vDate'].forEach(id=>document.getElementById(id).value=today());
+['fDate','sDate','pDate','rDate','vDate','jDate'].forEach(id=>document.getElementById(id).value=today());
 ['sDue','pDue','vDue'].forEach(id=>document.getElementById(id).value=plus30());
 const tabs=[['dash','الشاشة الرئيسية','dash'],['companySec','بيانات الشركة واللوجو','company'],['masters','البيانات الأساسية','masters'],['accounts','شجرة الحسابات','accounts'],['sales','فواتير البيع','invoices'],['purchases','فواتير الشراء','suppliers'],['returns','المرتجعات','returns'],['vouchers','السندات والشيكات','cheques'],['advanced','قيود وإقفال وضريبة وأصول ورواتب','advanced'],['inventory','المخزون','barcode'],['forms','النماذج المعتمدة','forms'],['reports','التقارير','reports'],['about','من نحن وكيفية الطلب','about']];
 document.getElementById('nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="show('${t[0]}')">${icon(t[2])}${t[1]}</button>`).join('');
-function show(id){document.querySelectorAll('#app section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));render()}
+function show(id){document.querySelectorAll('#app section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));render();if(['sales','purchases','vouchers'].includes(id))openEntry(id)}
 function login(){const u=document.getElementById('loginUser').value.trim().toLowerCase(),p=document.getElementById('loginPass').value;
 const err=document.getElementById('loginError');
 if(u!=='0'||p!=='0'){err.textContent='بيانات الدخول غير صحيحة — اكتب اسم المستخدم 0 وكلمة السر 0 كما في التعليمات أسفل الشاشة، ثم اضغط «دخول الشاشة الرئيسية».';
@@ -699,7 +867,8 @@ if(neg.length&&!confirm('تنبيه: الكمية أكبر من المخزون �
 registerName(kind==='sales'?'customers':'suppliers',name);
 const id=++db.seq;
 db[kind].push({id,no:id,name,date:document.getElementById(p+'Date').value||today(),due:document.getElementById(p+'Due').value,costCenter:document.getElementById(p+'Cost').value||'عام',lines:cart[kind],total:cartTotal(kind)});logAudit(kind==='sales'?'ترحيل فاتورة بيع':'ترحيل فاتورة شراء',name+' — '+fmt(cartTotal(kind)));
-cart[kind]=[];save();resetTxInputs(kind);render();alert('تم حفظ الفاتورة وترحيلها وتحديث المخزون والرصيد والتقارير وميزان المراجعة، وصُفِّرت المدخلات لفاتورة جديدة')}
+cart[kind]=[];save();resetTxInputs(kind);render();showPostedPreview(kind,id);
+alert('تم حفظ الفاتورة وترحيلها وتحديث المخزون والرصيد والتقارير وميزان المراجعة، وصُفِّرت المدخلات لفاتورة جديدة — ويمكنك طباعتها أو تحميلها من المعاينة.');return true}
 function postReturn(){if(!requireWrite())return;if(!requireOpen(document.getElementById('rDate').value))return;const kind=document.getElementById('rKind').value,name=document.getElementById('rName').value.trim();
 if(!name)return fieldError('rName','اختر العميل أو المورد أولًا: اكتب أول أحرف من اسمه واختر من التطابقات');if(!cart.returns.length)addLine('returns');if(!cart.returns.length)return;
 registerName(kind==='sales'?'customers':'suppliers',name);
@@ -722,8 +891,8 @@ else if(['receiptEmployee','paymentCustody'].includes(type))registerName('employ
 const accountCode=['paymentOther','receiptOther'].includes(type)?(document.getElementById('vAccount').value||defaultVoucherAccount(type)):defaultVoucherAccount(type);
 db.vouchers.push({id:++db.seq,type,name,amt,accountCode,date:document.getElementById('vDate').value||today(),due:document.getElementById('vDue').value,
 method:document.getElementById('vMethod').value,costCenter:document.getElementById('vCost').value||'عام',note:document.getElementById('vNote').value.trim(),
-status:type.startsWith('cheque')?'pending':'done'});logAudit(vn[type],name+' — '+fmt(amt));save();resetVoucherInputs();render();
-alert('تم حفظ '+vn[type]+' وترحيله وتحديث النقدية والحساب المقابل وكشف الحساب والتقارير وميزان المراجعة، وصُفِّرت المدخلات لسند جديد')}
+status:type.startsWith('cheque')?'pending':'done'});logAudit(vn[type],name+' — '+fmt(amt));save();const postedId=db.seq;resetVoucherInputs();render();showPostedPreview('vouchers',postedId);
+alert('تم حفظ '+vn[type]+' وترحيله وتحديث النقدية والحساب المقابل وكشف الحساب والتقارير وميزان المراجعة، وصُفِّرت المدخلات لسند جديد — ويمكنك طباعته أو تحميله من المعاينة.');return true}
 function settleCheque(id){if(!requireWrite())return;if(!requireOpen(today()))return;const v=db.vouchers.find(x=>x.id===id);if(v){v.status='done';v.settledDate=today();logAudit('تحصيل/صرف شيك',vn[v.type]+' — '+v.name+' — '+fmt(v.amt))}save();render()}
 function delTx(kind,id){if(!requireWrite())return;const mv=db[kind].find(x=>x.id===id);if(mv&&mv.date&&!requireOpen(mv.date))return;if(!confirm('حذف هذه الحركة؟ ستتحدث كل الأقسام المرتبطة تلقائيًا.'))return;
 db[kind]=db[kind].filter(x=>x.id!==id);logAudit('حذف حركة',kind+' #'+id);save();render()}
@@ -732,20 +901,31 @@ let journalCart=[];
 function refreshCostCenters(){document.querySelectorAll('.costSel').forEach(sel=>{const cur=sel.value;
 sel.innerHTML=(db.costCenters||['عام']).map(c=>`<option>${esc(c)}</option>`).join('');
 sel.value=(db.costCenters||[]).includes(cur)?cur:'عام'})}
-function refreshJournalAccounts(){const sel=document.getElementById('jAccount');if(!sel)return;const cur=sel.value;
-sel.innerHTML=sortedAccounts().filter(a=>!a.group).map(a=>`<option value="${esc(a.code)}">${esc(a.code)} — ${esc(a.name)}</option>`).join('');
-if([...sel.options].some(o=>o.value===cur))sel.value=cur}
-function addJournalLine(){if(!requireWrite())return;const accountCode=document.getElementById('jAccount').value;
+function refreshJournalAccounts(){ensureAccounts()}
+function resolveJournalAccount(){ensureAccounts();const raw=document.getElementById('jAccount').value.trim();
+if(!raw)return null;const list=sortedAccounts().filter(a=>!a.group);
+let hit=list.find(a=>raw===a.code+' — '+a.name)||list.find(a=>String(a.code)===raw)||list.find(a=>norm(a.name)===norm(raw));
+if(hit)return hit;
+const q=norm(raw),matches=list.filter(a=>String(a.code).includes(raw)||norm(a.name).includes(q));
+return matches.length===1?matches[0]:null}
+function addJournalLine(){if(!requireWrite())return;const acct=resolveJournalAccount();
 const debit=+document.getElementById('jDebit').value||0,credit=+document.getElementById('jCredit').value||0;
-if(!accountCode||(debit<=0&&credit<=0)||(debit>0&&credit>0))return alert('اختر الحساب وضع المبلغ مدينًا أو دائنًا في جهة واحدة فقط');
-journalCart.push({accountCode,debit,credit});document.getElementById('jDebit').value='';document.getElementById('jCredit').value='';render()}
+if(!acct)return alert('اختر الحساب من التطابقات: اكتب جزءًا من اسم الحساب أو رقمه ثم اختره من القائمة');
+if((debit<=0&&credit<=0)||(debit>0&&credit>0))return alert('ضع المبلغ مدينًا أو دائنًا في جهة واحدة فقط');
+journalCart.push({accountCode:acct.code,debit,credit});
+document.getElementById('jAccount').value='';document.getElementById('jDebit').value='';document.getElementById('jCredit').value='';render();
+document.getElementById('jAccount').focus()}
 function postJournal(){if(!requireWrite())return;const date=document.getElementById('jDate').value||today();
 if(!requireOpen(date))return;if(journalCart.length<2)return alert('القيد يحتاج سطرين على الأقل');
 const td=journalCart.reduce((a,l)=>a+l.debit,0),tc=journalCart.reduce((a,l)=>a+l.credit,0);
 if(Math.abs(td-tc)>0.01)return alert('القيد غير متوازن: مدين '+fmt(td)+' ودائن '+fmt(tc));
 const note=document.getElementById('jNote').value.trim()||'قيد يدوي';
 db.journals.push({id:++db.seq,date,note,costCenter:document.getElementById('jCost').value||'عام',lines:journalCart});
-logAudit('ترحيل قيد يدوي',note+' — '+fmt(td));journalCart=[];save();render();alert('تم ترحيل القيد اليدوي وتحديث ميزان المراجعة والتقارير')}
+const postedId=db.seq;logAudit('ترحيل قيد يدوي',note+' — '+fmt(td));journalCart=[];
+document.getElementById('jNote').value='';document.getElementById('jAccount').value='';
+document.getElementById('jDebit').value='';document.getElementById('jCredit').value='';document.getElementById('jDate').value=today();
+save();render();showPostedPreview('journal',postedId);
+alert('تم ترحيل القيد اليدوي وتحديث ميزان المراجعة والتقارير، وصُفِّرت المدخلات لقيد جديد — ويمكنك طباعته أو تحميله من المعاينة.')}
 function vatCalc(t){t=t||totals();const rate=(+db.vatRate||0)/100;
 const outBase=db.vatInclusive?t.netSales/(1+rate):t.netSales;
 const inBase=db.vatInclusive?(t.P-t.PR)/(1+rate):(t.P-t.PR);
@@ -865,7 +1045,7 @@ const jd=journalCart.reduce((a,l)=>a+l.debit,0),jc=journalCart.reduce((a,l)=>a+l
 document.getElementById('journalCart').innerHTML=journalCart.length?tbl(journalCart.map((l,i)=>{const a=findAccount(l.accountCode);
 return `<tr><td>${esc(l.accountCode)} — ${esc(a?a.name:'')}</td><td>${l.debit?fmt(l.debit):'—'}</td><td>${l.credit?fmt(l.credit):'—'}</td><td><button class="btn-danger" onclick="journalCart.splice(${i},1);render()">حذف سطر</button></td></tr>`}).join('')+
 `<tr class="total"><td>الإجمالي</td><td>${fmt(jd)}</td><td>${fmt(jc)}</td><td>${Math.abs(jd-jc)<0.01?badge('متوازن','ok'):badge('غير متوازن','bad')}</td></tr>`,['الحساب','مدين','دائن','']):'<p class="lbl">لا سطور قيد بعد — أضف سطرًا مدينًا وآخر دائنًا.</p>';
-document.getElementById('journalsTbl').innerHTML=tbl(db.journals.map(j=>`<tr><td>${j.id}</td><td>${j.date}</td><td>${esc(j.note)}</td><td>${esc(j.costCenter||'عام')}</td><td>${j.lines.map(l=>{const a=findAccount(l.accountCode);return esc(l.accountCode)+' '+esc(a?a.name:'')+': '+(l.debit?'مدين '+fmt(l.debit):'دائن '+fmt(l.credit))}).join('<br>')}</td></tr>`).join('')||'<tr><td colspan="5">لا قيود يدوية بعد</td></tr>',['رقم','التاريخ','البيان','مركز التكلفة','السطور']);
+document.getElementById('journalsTbl').innerHTML=tbl(db.journals.map(j=>`<tr><td>${j.id}</td><td>${j.date}</td><td>${esc(j.note)}</td><td>${esc(j.costCenter||'عام')}</td><td>${j.lines.map(l=>{const a=findAccount(l.accountCode);return esc(l.accountCode)+' '+esc(a?a.name:'')+': '+(l.debit?'مدين '+fmt(l.debit):'دائن '+fmt(l.credit))}).join('<br>')}</td><td><button class="btn2" onclick="printJournal(${j.id})">🖨 طباعة</button> <button class="btn2" onclick="downloadJournal(${j.id})">⬇ تحميل</button></td></tr>`).join('')||'<tr><td colspan="6">لا قيود يدوية بعد</td></tr>',['رقم','التاريخ','البيان','مركز التكلفة','السطور','']);
 const v=vatCalc(t);
 document.getElementById('vatBox').innerHTML=tbl(`<tr><td>مبيعات خاضعة (قبل الضريبة)</td><td>${fmt(v.outBase)}</td></tr><tr><td>ضريبة المخرجات ${fmt(v.rate)}%</td><td>${fmt(v.output)}</td></tr><tr><td>مشتريات خاضعة (قبل الضريبة)</td><td>${fmt(v.inBase)}</td></tr><tr><td>ضريبة المدخلات القابلة للخصم</td><td>${fmt(v.input)}</td></tr><tr class="total"><td>صافي الضريبة المستحقة</td><td>${fmt(v.net)} ${v.net>=0?'(تدفع للهيئة)':'(رصيد دائن يرحل)'}</td></tr>`,['البند','المبلغ']);
 document.getElementById('assetsTbl').innerHTML=tbl(db.assets.map(a=>`<tr><td>${esc(a.name)}</td><td>${a.date}</td><td>${fmt(a.cost)}</td><td>${a.lifeYears}</td><td>${fmt(assetMonthly(a))}</td><td>${fmt(assetAccum(a))}</td><td>${fmt(a.cost-assetAccum(a))}</td><td>${esc(a.costCenter||'عام')}</td></tr>`).join('')||'<tr><td colspan="8">لا أصول بعد</td></tr>',['الأصل','تاريخ الشراء','التكلفة','العمر','الإهلاك الشهري','مجمع الإهلاك','القيمة الدفترية','مركز التكلفة']);
@@ -958,29 +1138,82 @@ function status(due){if(!due)return'—';const d=(new Date(due)-Date.now())/8640
 function tbl(rows,heads){return '<table><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows+'</table>'}
 function docHead(title){const co=esc(db.company)||'اسم الشركة';
 const logo=db.logo?`<img class="doc-logo" src="${db.logo}" alt="شعار الشركة">`:'<div class="doc-logo-ph">شعار<br>الشركة</div>';
-const docIcon={'التقارير المالية':'reports','ميزان المراجعة':'trial','كشف حساب':'customers'}[title]||(title.includes('فاتورة')?'invoices':title.includes('سند')?'vouchers':'forms');
+const docIcon={'التقارير المالية':'reports','ميزان المراجعة':'trial','كشف حساب':'customers'}[title]||(title.includes('فاتورة')?'invoices':title.includes('سند')?'vouchers':title.includes('قيد')?'journal':'forms');
 return `<div class="doc-head"><div class="co">${co}<small>TechFinance — البرنامج المحاسبي المتكامل</small></div><div class="doc-title">${icon(docIcon)}${title}</div>${logo}</div>`}
 const docFoot='<div class="doc-foot">TechFinance | المال والمحاسبة ببساطة — <a href="https://www.techfinance-ar.com">www.techfinance-ar.com</a></div>';
 const vn={receipt:'سند قبض من عميل',receiptEmployee:'سند قبض من موظف',receiptSupplier:'سند قبض من مورد',payment:'سند صرف لمورد',paymentCustody:'سند صرف عهدة',paymentPetty:'سند صرف نثريات',paymentCustomer:'سند صرف استرجاع لعميل',paymentOther:'سند صرف أخرى',receiptOther:'سند قبض أخرى',chequeIn:'شيك وارد',chequeOut:'شيك صادر'};
 function cartHtml(kind){if(!cart[kind].length)return '<p class="lbl">لا سطور بعد — أضف صنفًا ثم سطرًا آخر إن أردت فاتورة متعددة الأصناف.</p>';
 return tbl(cart[kind].map((l,i)=>`<tr><td>${esc(l.item)}</td><td>${l.qty}</td><td>${fmt(l.price)}</td><td>${fmt(l.qty*l.price)}</td><td><button class="btn-danger" onclick="removeLine('${kind}',${i})">حذف سطر</button></td></tr>`).join('')+
 `<tr class="total"><td colspan="3">إجمالي الفاتورة</td><td>${fmt(cartTotal(kind))}</td><td></td></tr>`,['الصنف','الكمية','السعر','الإجمالي',''])}
-function txRows(kind){return db[kind].map(x=>`<tr><td>${x.no||x.id}</td><td>${x.date||''}</td><td>${esc(x.name)}</td><td>${linesOf(x).map(l=>esc(l.item)+' × '+l.qty).join('<br>')}</td><td>${fmt(x.total)}</td><td>${x.due||'—'}<br>${status(x.due)}</td><td><button class="btn2" onclick="printInvoice('${kind}',${x.id})">🖨 طباعة الفاتورة</button> <button class="btn-danger" onclick="delTx('${kind}',${x.id})">حذف</button></td></tr>`).join('')}
+function txRows(kind){return db[kind].map(x=>`<tr><td>${x.no||x.id}</td><td>${x.date||''}</td><td>${esc(x.name)}</td><td>${linesOf(x).map(l=>esc(l.item)+' × '+l.qty).join('<br>')}</td><td>${fmt(x.total)}</td><td>${x.due||'—'}<br>${status(x.due)}</td><td><button class="btn2" onclick="printInvoice('${kind}',${x.id})">🖨 طباعة</button> <button class="btn2" onclick="downloadInvoiceById('${kind}',${x.id})">⬇ تحميل</button> <button class="btn-danger" onclick="delTx('${kind}',${x.id})">حذف</button></td></tr>`).join('')}
 function statementMovements(party,from,to){let mv=[];
 const inRange=d=>(!from||d>=from)&&(!to||d<=to);
-db.sales.filter(x=>norm(x.name)===norm(party)).forEach(x=>mv.push({date:x.date,seq:x.id,label:'فاتورة بيع رقم '+(x.no||x.id),debit:x.total,credit:0}));
-db.purchases.filter(x=>norm(x.name)===norm(party)).forEach(x=>mv.push({date:x.date,seq:x.id,label:'فاتورة شراء رقم '+(x.no||x.id),debit:0,credit:x.total}));
+db.sales.filter(x=>norm(x.name)===norm(party)).forEach(x=>mv.push({date:x.date,seq:x.id,label:'فاتورة بيع',no:'INV-'+(x.no||x.id),debit:x.total,credit:0}));
+db.purchases.filter(x=>norm(x.name)===norm(party)).forEach(x=>mv.push({date:x.date,seq:x.id,label:'فاتورة شراء',no:'PUR-'+(x.no||x.id),debit:0,credit:x.total}));
 db.returns.filter(x=>norm(x.name)===norm(party)).forEach(x=>mv.push({date:x.date,seq:x.id,
-label:x.kind==='sales'?'مرتجع بيع':'مرتجع شراء',debit:x.kind==='sales'?0:x.total,credit:x.kind==='sales'?x.total:0}));
-db.vouchers.filter(v=>v.status==='done'&&norm(v.name)===norm(party)).forEach(v=>mv.push({date:v.date,seq:v.id,label:vn[v.type]+(v.note?' — '+v.note:''),debit:paymentTypes.includes(v.type)?v.amt:0,credit:receiptTypes.includes(v.type)?v.amt:0}));
+label:x.kind==='sales'?'إشعار دائن - مرتجع مبيعات':'مرتجع شراء',no:'CN-'+(x.no||x.id),debit:x.kind==='sales'?0:x.total,credit:x.kind==='sales'?x.total:0}));
+db.vouchers.filter(v=>v.status==='done'&&norm(v.name)===norm(party)).forEach(v=>mv.push({date:v.date,seq:v.id,label:vn[v.type]+(v.note?' - '+v.note:''),no:(receiptTypes.includes(v.type)?'RV-':'PV-')+v.id,debit:paymentTypes.includes(v.type)?v.amt:0,credit:receiptTypes.includes(v.type)?v.amt:0}));
 mv.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.seq-b.seq);
 let opening=mv.filter(m=>from&&m.date<from).reduce((a,m)=>a+m.debit-m.credit,0);
 return{opening,rows:mv.filter(m=>inRange(m.date))}}
+
+function dashSearchGo(){const q=norm(document.getElementById('dashSearch').value);if(!q)return;
+const cust=db.customers.find(n=>norm(n).includes(q)),sup=db.suppliers.find(n=>norm(n).includes(q)),item=allItemNames().find(n=>norm(n).includes(q));
+const inv=db.sales.concat(db.purchases).find(x=>String(x.no||x.id)===q.trim());
+if(inv){show('forms');toast('وجدنا الفاتورة رقم '+(inv.no||inv.id)+' — '+inv.name,'success')}
+else if(cust){show('masters');toast('عميل: '+cust+' — رصيده '+fmt(partyBalance(cust,'customers'))+' ريال','success')}
+else if(sup){show('masters');toast('مورد: '+sup+' — رصيده '+fmt(partyBalance(sup,'suppliers'))+' ريال','success')}
+else if(item){show('inventory');toast('صنف: '+item+' — الكمية '+itemStats(item).qty,'success')}
+else toast('لا نتيجة مطابقة — جرّب جزءًا من اسم عميل أو مورد أو صنف أو رقم فاتورة.','error')}
+function pctDelta(cur,prev){if(!prev)return'';const d=(cur-prev)/Math.abs(prev)*100;
+return `<span class="delta ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${fmt(Math.abs(d))}%</span> <span class="lbl">مقارنة بالشهر الماضي</span>`}
+function flowChart(mc){if(!mc||!mc.length)return `<div class="panel"><h4>تدفق المبيعات والأرباح</h4><p class="chart-note">لا حركات بعد.</p></div>`;
+const W=560,H=240,base=200,top=24,max=Math.max(1,...mc.flatMap(r=>[Math.abs(r.sales),Math.abs(r.net)]));
+const x=i=>30+i*(W-60)/Math.max(1,mc.length-1),y=v=>base-(Math.abs(v)/max)*(base-top);
+const line=k=>mc.map((r,i)=>x(i).toFixed(1)+','+y(r[k]).toFixed(1)).join(' ');
+const dots=(k,c)=>mc.map((r,i)=>`<circle cx="${x(i)}" cy="${y(r[k])}" r="4" fill="${c}"><title>${esc(r.month)}: ${fmt(r[k])}</title></circle><text x="${x(i)}" y="${base+20}" text-anchor="middle">${esc(r.month)}</text>`).join('');
+return `<div class="panel"><h4>تدفق المبيعات والأرباح <span class="lbl">آخر ${mc.length} شهر</span></h4>
+<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="تدفق المبيعات والأرباح">
+${[0.25,0.5,0.75,1].map(f=>`<line x1="14" x2="${W-8}" y1="${base-(base-top)*f}" y2="${base-(base-top)*f}" stroke="#dbe3f2" stroke-dasharray="3 4"/>`).join('')}
+<line x1="14" x2="${W-8}" y1="${base}" y2="${base}" stroke="#c9a227" stroke-width="2"/>
+<polyline points="${line('sales')}" fill="none" stroke="#c9a227" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="${line('net')}" fill="none" stroke="#0a1f44" stroke-width="3" stroke-linejoin="round"/>
+${dots('sales','#c9a227')}${dots('net','#0a1f44')}</svg>
+<div class="legend"><span><i style="background:#c9a227"></i>المبيعات</span><span><i style="background:#0a1f44"></i>الأرباح</span></div></div>`}
+function renderDashHero(t){const mc=monthComparison(),cur=mc[mc.length-1]||{sales:0,net:0},prev=mc[mc.length-2]||null;
+const dueInv=db.sales.filter(x=>x.due&&x.due<=today());
+const dueAmt=dueInv.reduce((a,x)=>a+x.total,0);
+const hero=[['إجمالي المبيعات',t.netSales,'invoices',pctDelta(cur.sales,prev?prev.sales:0)],
+['صافي الأرباح',t.gross,'reports',pctDelta(cur.net,prev?prev.net:0)],
+['الفواتير المستحقة',dueInv.length,'vouchers',`<span class="delta down">${fmt(dueAmt)} ر.س</span> <span class="lbl">فاتورة مستحقة</span>`],
+['قيمة المخزون',t.invValue,'items',`<span class="lbl">عدد الأصناف: ${allItemNames().length} صنف</span>`]];
+document.getElementById('kpiHero').innerHTML=hero.map(k=>`<div class="card"><div class="kpi-top"><span class="kpi-ico">${icon(k[2])}</span></div><div class="lbl">${k[0]}</div><div class="kpi">${fmt(k[1])}${k[0]==='الفواتير المستحقة'?' فاتورة':' <small>ر.س</small>'}</div><div>${k[3]}</div></div>`).join('');
+const latest=[...db.sales].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id).slice(0,5);
+const stOf=x=>!x.due||x.due>plus30()?'':x.due<today()?'<span class="st-badge st-late">متأخرة</span>':x.due<=today()?'<span class="st-badge st-wait">قيد الانتظار</span>':'<span class="st-badge st-paid">مدفوعة</span>';
+const invRows=allItemNames().map(n=>itemStats(n)).sort((a,b)=>b.qty-a.qty).slice(0,5);
+const maxQ=Math.max(1,...invRows.map(i=>Math.abs(i.qty)));
+document.getElementById('dashPanels').innerHTML=flowChart(mc)+
+donutChart('توزيع المبيعات حسب الفئة','trial','حصص أهم أرصدة الجلسة الحالية.',[
+{label:'عملاء',value:t.recv},{label:'مخزون',value:t.invValue},{label:'نقدية',value:t.cash},{label:'موردون',value:t.payables}])+
+`<div class="panel"><h4>أحدث الفواتير <button class="btn2" onclick="show('sales')">عرض الكل ←</button></h4>`+
+tbl(latest.map(x=>`<tr><td>INV-${x.no||x.id}</td><td>${esc(x.name)}</td><td>${x.date||''}</td><td>${fmt(x.total)} ر.س</td><td>${stOf(x)||'<span class="st-badge st-paid">مدفوعة</span>'}</td></tr>`).join('')||'<tr><td colspan="5">لا فواتير بعد</td></tr>',['رقم الفاتورة','العميل','التاريخ','المبلغ','الحالة'])+'</div>'+
+`<div class="panel"><h4>حالة المخزون <button class="btn2" onclick="show('inventory')">عرض الكل ←</button></h4><div class="inv-status">`+
+(invRows.map(i=>`<div class="row"><span><b>${esc(i.name)}</b> ${i.qty<=i.min?'<span class="st-badge st-late">منخفض</span>':'<span class="st-badge st-paid">متوفر</span>'}</span><span>${i.qty}</span><span class="track"><span class="fill ${i.qty<=i.min?'low':''}" style="width:${Math.min(100,Math.abs(i.qty)/maxQ*100).toFixed(0)}%;display:block"></span></span></div>`).join('')||'<p class="lbl">لا أصناف بعد</p>')+'</div></div>'+
+`<div class="panel"><h4>أسرع الوصول</h4><div class="quick-tiles">
+<button onclick="openEntry('sales')">🧾<br>فاتورة مبيعة جديدة</button>
+<button onclick="openEntry('purchases')">🛒<br>فاتورة شراء</button>
+<button onclick="show('masters')">📦<br>إضافة منتج</button>
+<button onclick="openEntry('journal')">📒<br>إنشاء قيد</button>
+<button onclick="show('reports')">📊<br>إنشاء تقرير</button>
+<button onclick="show('companySec')">⚙️<br>الإعدادات</button></div></div>`+
+`<div class="month-perf"><h4>تقرير الأداء الشهري</h4><div class="lbl">إجمالي إيرادات ${esc(cur.month||'الشهر الحالي')}</div><div class="big">${fmt(cur.sales)} ر.س</div><div>${pctDelta(cur.sales,prev?prev.sales:0)}</div><button class="btn" onclick="show('reports')">عرض التقرير الكامل ←</button></div>`;
+const hello=document.getElementById('dashHello');
+if(hello)hello.textContent='مرحبًا بك | '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
 function render(){
 document.getElementById('company').value=db.company||'';
 document.getElementById('logoBox').innerHTML=db.logo?'<img src="'+db.logo+'" style="max-height:90px;border:1px solid #dbe3f2;border-radius:10px;padding:4px">':'<span class="lbl">لم يُرفع شعار بعد — سيظهر مكانه في النماذج حتى ترفعه.</span>';
 const t=totals();
-renderGuide();
+renderGuide();renderDashHero(t);
 const kpiRows=[['صافي المبيعات',t.netSales,'invoices'],['المشتريات',t.P,'suppliers'],['مجمل الربح',t.gross,'reports'],['أرصدة العملاء',t.recv,'customers'],['أرصدة الموردين',t.payables,'suppliers'],['قيمة المخزون',t.invValue,'items'],['المقبوضات',t.rec,'vouchers'],['المدفوعات',t.pay,'vouchers'],['النقدية',t.cash,'bank'],['عهد قائمة',t.custody,'payroll'],['نثريات وأخرى',t.petty+t.otherExp,'forms'],['شيكات واردة قيد التحصيل',t.pendIn,'cheques'],['شيكات صادرة قيد الصرف',t.pendOut,'cheques'],['عدد الفواتير والسندات',db.sales.length+db.purchases.length+db.vouchers.length,'journal']];
 const kpiMax=Math.max(1,...kpiRows.map(k=>Math.abs(+k[1]||0)));
 document.getElementById('kpis').innerHTML=kpiRows.map(k=>{const v=+k[1]||0;
@@ -1019,7 +1252,7 @@ document.getElementById('returnsCart').innerHTML=cartHtml('returns');
 document.getElementById('salesTbl').innerHTML=tbl(txRows('sales')||'<tr><td colspan="7">لا فواتير بيع بعد</td></tr>',['رقم','التاريخ','العميل','الأصناف','الإجمالي','الاستحقاق','']);
 document.getElementById('purchasesTbl').innerHTML=tbl(txRows('purchases')||'<tr><td colspan="7">لا فواتير شراء بعد</td></tr>',['رقم','التاريخ','المورد','الأصناف','الإجمالي','الاستحقاق','']);
 document.getElementById('returnsTbl').innerHTML=tbl(db.returns.map(x=>`<tr><td>${x.date||''}</td><td>${x.kind==='sales'?'مرتجع بيع':'مرتجع شراء'}</td><td>${esc(x.name)}</td><td>${linesOf(x).map(l=>esc(l.item)+' × '+l.qty).join('<br>')}</td><td>${fmt(x.total)}</td><td><button class="btn-danger" onclick="delTx('returns',${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="6">لا مرتجعات بعد</td></tr>',['التاريخ','النوع','الطرف','الأصناف','الإجمالي','']);
-document.getElementById('vouchersTbl').innerHTML=tbl(db.vouchers.map(v=>`<tr><td>${v.date||''}</td><td>${vn[v.type]}</td><td>${esc(v.name)}<br><small>${esc(voucherAccountName(v))}</small></td><td>${fmt(v.amt)}</td><td>${v.due||'—'}</td><td>${v.status==='done'?badge('مرحّل','ok'):badge('قيد التحصيل/الصرف','warn')}</td><td>${v.status==='pending'?`<button class="btn2" onclick="settleCheque(${v.id})">تم التحصيل/الصرف</button>`:''} <button class="btn-danger" onclick="delTx('vouchers',${v.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="7">لا سندات بعد</td></tr>',['التاريخ','النوع','الاسم','المبلغ','الاستحقاق','الحالة','']);
+document.getElementById('vouchersTbl').innerHTML=tbl(db.vouchers.map(v=>`<tr><td>${v.date||''}</td><td>${vn[v.type]}</td><td>${esc(v.name)}<br><small>${esc(voucherAccountName(v))}</small></td><td>${fmt(v.amt)}</td><td>${v.due||'—'}</td><td>${v.status==='done'?badge('مرحّل','ok'):badge('قيد التحصيل/الصرف','warn')}</td><td>${v.status==='pending'?`<button class="btn2" onclick="settleCheque(${v.id})">تم التحصيل/الصرف</button>`:''} <button class="btn2" onclick="printVoucher(${v.id})">🖨 طباعة السند</button> <button class="btn2" onclick="downloadVoucher(${v.id})">⬇ تحميل</button> <button class="btn-danger" onclick="delTx('vouchers',${v.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="7">لا سندات بعد</td></tr>',['التاريخ','النوع','الاسم','المبلغ','الاستحقاق','الحالة','']);
 document.getElementById('invTbl').innerHTML=tbl(allItemNames().map(n=>{const i=itemStats(n);return `<tr><td>${esc(i.name)}</td><td>${esc(i.code)}</td><td>${i.opening}</td><td>${i.pq}</td><td>${i.sq}</td><td>${i.srq-i.prq}</td><td>${i.qty}</td><td>${fmt(i.avg)}</td><td>${fmt(i.value)}</td><td>${i.qty<0?badge('سالب','bad'):i.qty<=i.min?badge('أعد الطلب','warn'):badge('متوفر','ok')}</td></tr>`}).join('')||'<tr><td colspan="10">لا أصناف بعد</td></tr>',['الصنف','الباركود','أول المدة','مشتريات','مبيعات','صافي مرتجعات','الكمية الحالية','متوسط التكلفة','القيمة','الحالة']);
 let moves=[];
 db.purchases.forEach(x=>linesOf(x).forEach(l=>moves.push({date:x.date,seq:x.id,label:'شراء — '+x.name,item:l.item,qty:'+'+l.qty})));
@@ -1029,15 +1262,47 @@ moves.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.seq-b.seq);
 document.getElementById('invMoves').innerHTML=tbl(moves.map(m=>`<tr><td>${m.date||''}</td><td>${esc(m.label)}</td><td>${esc(m.item)}</td><td>${m.qty}</td></tr>`).join('')||'<tr><td colspan="4">لا حركات مخزون بعد</td></tr>',['التاريخ','الحركة','الصنف','الكمية']);
 renderAccounts();renderAdvanced(t);renderDocs(t);renderReports(t);
 }
-function voucherDoc(title,verb,v){const no=v?v.id:esc(document.getElementById('fNo').value),
+
+function hijri(date){try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(date||today()))}catch(e){return ''}}
+function tafqeet(n){n=Math.round(Math.abs(+n||0));if(!n)return'صفر';
+const ones=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+const tens=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+const hund=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+function under1000(x){let p=[];if(x>=100)p.push(hund[Math.floor(x/100)]);x%=100;
+if(x>=20){const o=x%10;if(o)p.push(ones[o]);p.push(tens[Math.floor(x/10)])}else if(x)p.push(ones[x]);return p.join(' و')}
+let parts=[];const mil=Math.floor(n/1e6),tho=Math.floor(n%1e6/1e3),rest=n%1e3;
+if(mil)parts.push(mil===1?'مليون':mil===2?'مليونان':under1000(mil)+' ملايين');
+if(tho)parts.push(tho===1?'ألف':tho===2?'ألفان':tho<=10?under1000(tho)+' آلاف':under1000(tho)+' ألفًا');
+if(rest)parts.push(under1000(rest));return parts.join(' و')}
+function pdocHead(titleAr,titleEn,metaHtml,iconName){
+const co=db.company?esc(db.company)+'<span> | TechFinance</span>':'Tech<span>Finance</span>';
+return `<div class="pdoc"><div class="pdoc-top"><div class="pdoc-brand"><div class="co">${co}</div><small>حلول محاسبية ذكية | Smart Accounting Solutions</small></div><div class="pdoc-meta-box">${metaHtml}</div></div>
+<div class="pdoc-banner"><div><h3>${titleAr}</h3><div class="en">${titleEn}</div></div><div class="doc-ico">${icon(iconName)}</div></div>`}
+function pdocFoot(formCode){return `<div class="pdoc-foot"><span>نموذج: ${formCode} | صفحة 1 من 1</span><span><a href="https://www.techfinance-ar.com">www.techfinance-ar.com</a></span><span>TechFinance — المال والمحاسبة ببساطة</span></div></div>`}
+function barcodeHtml(code){return `<div class="barcode" aria-hidden="true"></div><div class="barcode-code">${esc(code)}</div>`}
+function voucherDoc(title,verb,v){const receipt=title.includes('قبض');
+const rawNo=v?v.id:document.getElementById('fNo').value;
+const no=(receipt?'RV-':'PV-')+String(rawNo||'—').padStart(4,'0'),
 date=v?v.date:document.getElementById('fDate').value,
 party=esc(v?v.name:document.getElementById('fParty').value)||'—',
 amt=v?v.amt:(+document.getElementById('fAmt').value||0),
 method=v?(v.method||'—'):document.getElementById('fMethod').value,
-note=esc(v?v.note:document.getElementById('fNote').value)||'—';
-return docHead(title)+`<div class="doc-body"><div class="doc-meta"><span>رقم السند: <b>${no}</b></span><span>التاريخ: <b>${date}</b></span><span>طريقة الدفع: <b>${esc(method)}</b></span></div>
-<p>${verb}: <b>${party}</b></p>${v?`<p>نوع السند: <b>${vn[v.type]}</b> &nbsp;|&nbsp; الحساب المقابل: <b>${esc(voucherAccountName(v))}</b></p>`:''}<p class="amount">المبلغ: ${fmt(amt)} ريال</p><p>البيان: ${note}</p>
-<div class="sign"><div>المحاسب</div><div>المدير المالي</div><div>المستلم / الدافع</div></div></div>`+docFoot}
+note=esc(v?v.note:document.getElementById('fNote').value)||'—',
+acct=v?voucherAccountName(v):'—',cost=v?(v.costCenter||'عام'):'عام',
+cashAcct=String(method).includes('بنك')||String(method).includes('تحويل')?'1020 — البنك':'1010 — الصندوق الرئيسي';
+const debitLine=receipt?cashAcct:acct,creditLine=receipt?acct:cashAcct;
+return pdocHead(title,receipt?'RECEIPT VOUCHER':'PAYMENT VOUCHER',
+`رقم السند: <b>${no}</b><br>التاريخ: <b>${hijri(date)}</b><br>التاريخ: <b>${date} م</b>${barcodeHtml(no)}`,'vouchers')+
+`<div class="pdoc-strip"><div>الفرع:<b>الفرع الرئيسي</b></div><div>رقم السند:<b>${no}</b></div><div>التاريخ:<b>${date} م</b></div><div>طريقة الدفع:<b>${esc(method)}</b></div></div>
+<div class="pdoc-rows">
+<div class="r"><span class="k">${verb}</span><span><b>${party}</b></span></div>
+<div class="r"><span class="k">المبلغ وقدره</span><span>${tafqeet(amt)} ريال سعودي فقط &nbsp; <span class="pdoc-amt">${fmt(amt)} ر.س</span></span></div>
+<div class="r"><span class="k">وذلك عن</span><span>${v?vn[v.type]:title} — ${note}</span></div>
+<div class="r"><span class="k">${receipt?'حساب التحصيل':'صرف من حساب'}</span><span>${esc(cashAcct)}</span></div>
+<div class="r"><span class="k">مركز التكلفة / المشروع</span><span>${esc(cost)}</span></div></div>`+
+tbl(`<tr><td>${esc(debitLine)}</td><td>${fmt(amt)}</td><td>—</td></tr><tr><td>${esc(creditLine)}</td><td>—</td><td>${fmt(amt)}</td></tr><tr class="total"><td>الإجمالي</td><td>${fmt(amt)}</td><td>${fmt(amt)}</td></tr>`,['البيان','مدين','دائن'])+
+`<div class="pdoc-sign"><div><b>أمين الصندوق</b></div><div><b>المحاسب</b></div><div><b>المراجع المالي</b></div><div><b>المستلم</b></div></div>`+
+pdocFoot(receipt?'FIN-RV-01':'FIN-PV-01')}
 function invoiceDoc(kind,x){const sale=kind==='sales';
 return docHead(sale?'فاتورة بيع':'فاتورة شراء')+`<div class="doc-body">
 <div class="doc-meta"><span>رقم الفاتورة: <b>${x.no||x.id}</b></span><span>التاريخ: <b>${x.date||''}</b></span><span>${sale?'العميل':'المورد'}: <b>${esc(x.name)}</b></span><span>الاستحقاق: <b>${x.due||'—'}</b></span></div>`+
@@ -1055,6 +1320,128 @@ const css=document.querySelector('style').innerHTML;
 const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة '+(sel.x.no||sel.x.id)+'</title><style>'+css+'</style></head><body><div class="doc">'+invoiceDoc(sel.kind,sel.x)+'</div></body></html>';
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
 a.download='TechFinance-invoice-'+(sel.x.no||sel.x.id)+'.html';a.click()}
+
+function statementDoc(party,from,to){
+const st=statementMovements(party,from,to);let bal=st.opening;
+const isCust=db.customers.some(n=>norm(n)===norm(party));
+const kind=isCust?'عميل':db.suppliers.some(n=>norm(n)===norm(party))?'مورد':'حساب';
+const code=(isCust?'CUST-':'SUP-')+String(Math.max(1,(isCust?db.customers:db.suppliers).findIndex(n=>norm(n)===norm(party))+1)).padStart(4,'0');
+let td=0,tc=0;
+const rows=st.rows.map(m=>{bal+=m.debit-m.credit;td+=m.debit;tc+=m.credit;
+return `<tr><td>${m.date||''}</td><td>${esc(m.no||'—')}</td><td>${esc(m.label)}</td><td>${m.debit?fmt(m.debit):'—'}</td><td>${m.credit?fmt(m.credit):'—'}</td><td>${fmt(bal)}</td></tr>`}).join('');
+return pdocHead('كشف حساب '+kind,isCust?'CUSTOMER STATEMENT':'SUPPLIER STATEMENT',
+`رقم الحساب: <b>${code}</b><br>من: <b>${from||'البداية'}</b><br>إلى: <b>${to}</b>${barcodeHtml(code)}`,'customers')+
+`<div class="pdoc-strip"><div>بيانات ال${kind}:<b>${esc(party)||'اختر عميلًا أو موردًا أو موظفًا'}</b></div>
+<div>فترة الكشف:<b>${from||'البداية'} إلى ${to}</b></div>
+<div>العملة:<b>ريال سعودي (ر.س)</b></div>
+<div>الرصيد الافتتاحي:<b>${fmt(st.opening)} ر.س ${st.opening>0?'مدين':st.opening<0?'دائن':''}</b></div></div>`+
+tbl((st.opening?`<tr><td>${from||''}</td><td>—</td><td>رصيد مرحل من السابق</td><td>—</td><td>—</td><td>${fmt(st.opening)}</td></tr>`:'')+
+(rows||'<tr><td colspan="6">لا حركات لهذا الطرف في الفترة — رحّل فاتورة أو سندًا باسمه</td></tr>')+
+`<tr class="total"><td colspan="3">الإجمالي</td><td>${fmt(td)}</td><td>${fmt(tc)}</td><td>${fmt(bal)}</td></tr>`,
+['التاريخ','رقم المستند','البيان','مدين (ر.س)','دائن (ر.س)','الرصيد (ر.س)'])+
+`<p><span class="pdoc-amt">الرصيد الختامي ${bal>0?'(مدين)':bal<0?'(دائن)':''}: ${fmt(Math.abs(bal))} ر.س</span></p>
+<p class="lbl">ملاحظة: هذا الكشف صادر آليًا من نظام TechFinance ولا يحتاج إلى ختم، وفي حال وجود أي ملاحظات يرجى التواصل خلال 7 أيام.</p>
+<div class="pdoc-sign"><div><b>إعداد: المحاسب</b></div><div><div class="pdoc-stamp">TechFinance<br>معتمد<br>إلكترونيًا ✓</div></div><div><b>اعتماد: المدير المالي</b></div></div>`+
+pdocFoot('FIN-CS-01')}
+function printHtml(inner){document.getElementById('printArea').innerHTML='<div class="doc">'+inner+'</div>';
+toast('تم تجهيز المستند للطباعة — اختر طابعتك أو «حفظ كـ PDF» من نافذة الطباعة.','success');window.print()}
+function downloadDocHtml(title,inner,filename){const css=document.querySelector('style').innerHTML;
+const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body><div class="doc">'+inner+'</div></body></html>';
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+a.download=filename+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function downloadDocById(id,filename){const el=document.getElementById(id);if(!el)return;
+downloadDocHtml(filename,el.innerHTML,filename)}
+function downloadInvoiceById(kind,id){const x=db[kind].find(y=>y.id===id);if(!x)return;
+downloadDocHtml((kind==='sales'?'فاتورة بيع ':'فاتورة شراء ')+(x.no||x.id),invoiceDoc(kind,x),'TechFinance-invoice-'+(x.no||x.id))}
+function voucherDocFor(v){return voucherDoc(receiptTypes.includes(v.type)?'سند قبض':'سند صرف',
+receiptTypes.includes(v.type)?'استلمنا من السيد / الشركة':'اصرفوا للسيد / الشركة',v)}
+function printVoucher(id){const v=db.vouchers.find(x=>x.id===id);if(v)printHtml(voucherDocFor(v))}
+function downloadVoucher(id){const v=db.vouchers.find(x=>x.id===id);if(v)
+downloadDocHtml(vn[v.type]+' '+v.id,voucherDocFor(v),'TechFinance-voucher-'+v.id)}
+function journalDoc(j){const td=j.lines.reduce((a,l)=>a+(+l.debit||0),0),tc=j.lines.reduce((a,l)=>a+(+l.credit||0),0);
+return docHead('قيد يومية')+'<div class="doc-body">'+
+`<div class="doc-meta"><span>رقم القيد: <b>${j.id}</b></span><span>التاريخ: <b>${j.date}</b></span><span>مركز التكلفة: <b>${esc(j.costCenter||'عام')}</b></span></div>`+
+`<p>البيان: <b>${esc(j.note)}</b></p>`+
+tbl(j.lines.map(l=>{const a=findAccount(l.accountCode);return `<tr><td>${esc(l.accountCode)}</td><td>${esc(a?a.name:'')}</td><td>${l.debit?fmt(l.debit):'—'}</td><td>${l.credit?fmt(l.credit):'—'}</td></tr>`}).join('')+
+`<tr class="total"><td colspan="2">الإجمالي ${Math.abs(td-tc)<0.01?'— متوازن ✓':'— غير متوازن ⚠'}</td><td>${fmt(td)}</td><td>${fmt(tc)}</td></tr>`,['رقم الحساب','اسم الحساب','مدين','دائن'])+
+'<div class="sign"><div>المحاسب</div><div>المدير المالي</div></div></div>'+docFoot}
+function printJournal(id){const j=db.journals.find(x=>x.id===id);if(j)printHtml(journalDoc(j))}
+function downloadJournal(id){const j=db.journals.find(x=>x.id===id);if(j)
+downloadDocHtml('قيد يومية '+j.id,journalDoc(j),'TechFinance-journal-'+j.id)}
+let entryKind='',entryHome=null;
+const entryTitles={sales:'🧾 نموذج إدخال فاتورة مبيعات',purchases:'🧾 نموذج إدخال فاتورة مشتريات',
+vouchers:'💸 نموذج إدخال سند قبض / صرف',statement:'📄 كشف حساب',journal:'📒 نموذج إدخال قيد يومية'};
+function openEntry(kind){closeEntry(true);entryKind=kind;
+document.getElementById('entryTitle').textContent=entryTitles[kind]||'نموذج إدخال';
+document.getElementById('entryPreview').innerHTML='';
+const slot=document.getElementById('entrySlot'),st=document.getElementById('statementEntry');
+if(kind==='statement'){st.classList.remove('hidden');
+if(!document.getElementById('stTo').value)document.getElementById('stTo').value=today();
+const f=document.getElementById('fParty').value.trim();
+if(f&&!document.getElementById('stParty').value)document.getElementById('stParty').value=f;
+}else{st.classList.add('hidden');const form=document.getElementById(kind+'Entry');
+entryHome={parent:form.parentElement,next:form.nextElementSibling};slot.appendChild(form)}
+document.getElementById('entryBack').classList.add('open');render();
+const first=kind==='journal'?document.getElementById('jAccount'):
+document.querySelector('#entryBack .entry-body input:not([type=date]),#entryBack .entry-body select');
+if(first)setTimeout(()=>first.focus(),60)}
+function closeEntry(keep){const form=entryKind&&entryKind!=='statement'?document.getElementById(entryKind+'Entry'):null;
+if(form&&entryHome){if(entryHome.next)entryHome.parent.insertBefore(form,entryHome.next);else entryHome.parent.appendChild(form)}
+entryHome=null;if(!keep){entryKind='';document.getElementById('entryBack').classList.remove('open')}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('entryBack').classList.contains('open'))closeEntry()});
+function previewStatement(){const party=document.getElementById('stParty').value.trim(),
+from=document.getElementById('stFrom').value,to=document.getElementById('stTo').value||today();
+if(!party)return fieldError('stParty','اختر الطرف أولًا: اكتب أول أحرف من اسمه واختر من التطابقات');
+document.getElementById('fParty').value=party;document.getElementById('fFrom').value=from;document.getElementById('fTo').value=to;
+render();const inner=statementDoc(party,from,to);
+document.getElementById('entryPreview').innerHTML='<div class="doc">'+inner+'</div>'+
+'<div class="entry-actions"><button class="btn" onclick="printStatementPreview()">🖨 طباعة كشف الحساب / PDF</button>'+
+'<button class="btn2" onclick="downloadStatementPreview()">⬇ تحميل كشف الحساب ملفًا</button></div>'}
+function statementPreviewHtml(){return statementDoc(document.getElementById('stParty').value.trim(),
+document.getElementById('stFrom').value,document.getElementById('stTo').value||today())}
+function printStatementPreview(){printHtml(statementPreviewHtml())}
+function downloadStatementPreview(){downloadDocHtml('كشف حساب',statementPreviewHtml(),'TechFinance-statement')}
+function showPostedPreview(kind,id){let inner='',title='',file='';
+if(kind==='journal'){const j=db.journals.find(x=>x.id===id);if(!j)return;
+inner=journalDoc(j);title='قيد يومية '+j.id;file='TechFinance-journal-'+j.id}
+else if(kind==='vouchers'){const v=db.vouchers.find(x=>x.id===id);if(!v)return;
+inner=voucherDocFor(v);title=vn[v.type]+' '+v.id;file='TechFinance-voucher-'+v.id}
+else{const x=db[kind].find(y=>y.id===id);if(!x)return;
+inner=invoiceDoc(kind,x);title=(kind==='sales'?'فاتورة بيع ':'فاتورة شراء ')+(x.no||x.id);file='TechFinance-invoice-'+(x.no||x.id)}
+window._postedDoc={inner,title,file};
+const box=document.getElementById('entryPreview');
+if(document.getElementById('entryBack').classList.contains('open')){
+box.innerHTML='<div class="doc">'+inner+'</div><div class="entry-actions">'+
+'<button class="btn" onclick="printHtml(window._postedDoc.inner)">🖨 طباعة المستند / PDF</button>'+
+'<button class="btn2" onclick="downloadDocHtml(window._postedDoc.title,window._postedDoc.inner,window._postedDoc.file)">⬇ تحميل المستند ملفًا</button>'+
+'<button class="btn2" onclick="closeEntry()">إغلاق</button></div>';
+if(box.scrollIntoView)box.scrollIntoView({behavior:'smooth',block:'start'})}}
+
+
+function openDocPreview(title,inner,file){closeEntry(true);entryKind='report';
+document.getElementById('entryTitle').textContent='📊 '+title;
+document.getElementById('statementEntry').classList.add('hidden');
+document.getElementById('entrySlot').innerHTML='';
+window._postedDoc={inner,title,file};
+document.getElementById('entryPreview').innerHTML='<div class="doc">'+inner+'</div>'+
+'<div class="entry-actions"><button class="btn" onclick="printHtml(window._postedDoc.inner)">🖨 طباعة التقرير / PDF</button>'+
+'<button class="btn2" onclick="downloadDocHtml(window._postedDoc.title,window._postedDoc.inner,window._postedDoc.file)">⬇ تحميل التقرير ملفًا</button>'+
+'<button class="btn2" onclick="closeEntry()">إغلاق</button></div>';
+document.getElementById('entryBack').classList.add('open')}
+function openReport(title){render();
+const body=document.querySelector('#docReports .doc-body');if(!body)return;
+const nodes=[...body.children];let picked=[];
+if(title==='الرسوم البيانية'){picked=nodes.filter(n=>n.classList&&(n.classList.contains('chart-grid')||n.classList.contains('orn-divider')))}
+else{let on=false;for(const n of nodes){if(n.tagName==='H3'){on=n.textContent.trim().startsWith(title);if(on){picked.push(n);continue}}
+if(on){if(n.classList&&n.classList.contains('sign'))break;picked.push(n)}}}
+if(!picked.length)return alert('التقرير غير متاح بعد — رحّل حركات أولًا');
+const meta='<div class="doc-meta"><span>تاريخ الإصدار: <b>'+(document.getElementById('fDate').value||today())+'</b></span></div>';
+const inner=docHead(title)+'<div class="doc-body">'+meta+picked.map(n=>n.outerHTML).join('')+
+'<div class="sign"><div>المحاسب</div><div>المدير المالي</div></div></div>'+docFoot;
+openDocPreview(title,inner,'TechFinance-report-'+title.replace(/\s+/g,'-'))}
+function openTrialReport(){render();openDocPreview('ميزان المراجعة',
+document.getElementById('docTrial').innerHTML,'TechFinance-trial-balance')}
+
 function renderDocs(t){
 const sel=document.getElementById('fVoucher'),cur=sel.value;
 sel.innerHTML='<option value="">— إدخال يدوي —</option>'+db.vouchers.map(v=>`<option value="${v.id}">${vn[v.type]} — ${esc(v.name)} — ${fmt(v.amt)} (${v.date||''})</option>`).join('');
@@ -1070,21 +1457,17 @@ document.getElementById('docInvoice').innerHTML=selInv?invoiceDoc(selInv.kind,se
 docHead('فاتورة')+'<div class="doc-body"><p>لا فاتورة مرحّلة بعد — رحّل فاتورة بيع أو شراء وستظهر هنا تلقائيًا للطباعة والتحميل.</p></div>'+docFoot;
 document.getElementById('docReceipt').innerHTML=voucherDoc('سند قبض','استلمنا من السيد / الشركة',v&&receiptTypes.includes(v.type)?v:null);
 document.getElementById('docPayment').innerHTML=voucherDoc('سند صرف','اصرفوا للسيد / الشركة',v&&paymentTypes.includes(v.type)?v:null);
-const party=document.getElementById('fParty').value.trim()||(v?v.name:'');
+const party=document.getElementById('fParty').value.trim()||(v?v.name:'')||db.customers[0]||'';
 const from=document.getElementById('fFrom').value,to=document.getElementById('fTo').value||document.getElementById('fDate').value;
-const st=statementMovements(party,from,to);let bal=st.opening;
-const rows=st.rows.map(m=>{bal+=m.debit-m.credit;return `<tr><td>${m.date||''}</td><td>${esc(m.label)}</td><td>${m.debit?fmt(m.debit):'—'}</td><td>${m.credit?fmt(m.credit):'—'}</td><td>${fmt(bal)}</td></tr>`}).join('');
-document.getElementById('docStatement').innerHTML=docHead('كشف حساب')+`<div class="doc-body"><div class="doc-meta"><span>الطرف: <b>${esc(party)||'اختر عميلًا أو موردًا أو موظفًا'}</b></span><span>من: <b>${from||'البداية'}</b></span><span>إلى: <b>${to}</b></span></div>`+
-tbl((st.opening?`<tr><td colspan="2">رصيد افتتاحي</td><td colspan="2">—</td><td>${fmt(st.opening)}</td></tr>`:'')+
-(rows||'<tr><td colspan="5">لا حركات لهذا الطرف في الفترة — رحّل فاتورة أو سندًا باسمه</td></tr>'),['التاريخ','البيان','مدين','دائن','الرصيد'])+
-`<p class="amount">الرصيد الختامي: ${fmt(bal)} ريال ${bal>0?'(مدين — مستحق لنا)':bal<0?'(دائن — مستحق علينا)':''}</p>
-<div class="sign"><div>المحاسب</div><div>المدير المالي</div></div></div>`+docFoot;
+document.getElementById('docStatement').innerHTML=statementDoc(party,from,to);
 const acc=trialAccounts(),td=acc.filter(r=>r[1]>0).reduce((a,r)=>a+r[1],0),tc=acc.filter(r=>r[1]<0).reduce((a,r)=>a-r[1],0);
-document.getElementById('docTrial').innerHTML=docHead('ميزان مراجعة')+`<div class="doc-body"><div class="doc-meta"><span>تاريخ الإصدار: <b>${document.getElementById('fDate').value}</b></span></div>`+
-tbl(acc.map(r=>`<tr><td>${r[0]}</td><td>${r[1]>0?fmt(r[1]):'—'}</td><td>${r[1]<0?fmt(-r[1]):'—'}</td></tr>`).join('')+
-`<tr class="total"><td>الإجمالي</td><td>${fmt(td)}</td><td>${fmt(tc)}</td></tr>`,['الحساب','مدين','دائن'])+
-`<p class="${Math.abs(td-tc)<0.01?'paid':'due'}">${Math.abs(td-tc)<0.01?'✓ الميزان متوازن':'الميزان غير متوازن — راجع الحركات'}</p>
-<div class="sign"><div>المحاسب</div><div>المدير المالي</div></div></div>`+docFoot;
+document.getElementById('docTrial').innerHTML=pdocHead('تقرير ميزان المراجعة','TRIAL BALANCE',
+`تاريخ التقرير: <b>${document.getElementById('fDate').value} م</b><br>الفترة: <b>${esc(document.getElementById('fDate').value.slice(0,7))}</b><br>العملة: <b>ريال سعودي (ر.س)</b>${barcodeHtml('TB-'+document.getElementById('fDate').value.slice(0,4)+'-01')}`,'trial')+
+`<p style="text-align:center"><b>${esc(db.company)||'TechFinance'} — ميزان المراجعة لأرصدة الحسابات كما في ${document.getElementById('fDate').value}</b></p>`+
+tbl(acc.map(r=>{const i=r[0].indexOf(' — ');return `<tr><td>${esc(r[0].slice(0,i))}</td><td style="text-align:right">${esc(r[0].slice(i+3))}</td><td>${r[1]>0?fmt(r[1]):'—'}</td><td>${r[1]<0?fmt(-r[1]):'—'}</td></tr>`}).join('')+
+`<tr class="total"><td colspan="2">الإجمالي ${Math.abs(td-tc)<0.01?'— متوازن ✓ BALANCED':'— غير متوازن ⚠'}</td><td>${fmt(td)}</td><td>${fmt(tc)}</td></tr>`,['رقم الحساب','اسم الحساب','مدين (ر.س)','دائن (ر.س)'])+
+`<div class="pdoc-sign"><div><b>تم الإعداد بواسطة: المحاسب</b></div><div><b>تمت المراجعة بواسطة: المراجع المالي</b></div><div><b>تاريخ الاعتماد: ${document.getElementById('fDate').value}</b></div></div>`+
+pdocFoot('FIN-TB-01');
 }
 function customerProfit(name){let rev=0,cost=0;
 db.sales.filter(x=>norm(x.name)===norm(name)).forEach(x=>linesOf(x).forEach(l=>{rev+=l.qty*l.price;cost+=l.qty*itemStats(l.item).avg}));
@@ -1160,6 +1543,7 @@ if(kind==='customers')return uniq([...db.customers,...db.sales.map(x=>x.name)]);
 if(kind==='suppliers')return uniq([...db.suppliers,...db.purchases.map(x=>x.name)]);
 if(kind==='employees')return uniq(db.employees||[]);
 if(kind==='items')return uniq(allItemNames());
+if(kind==='accounts'){ensureAccounts();return sortedAccounts().filter(a=>!a.group).map(a=>a.code+' — '+a.name)}
 return uniq([...acSource('customers'),...acSource('suppliers'),...acSource('employees'),...db.vouchers.map(v=>v.name)]);}
 function clearReportFilters(){['rCust','rSup','repItem'].forEach(id=>document.getElementById(id).value='');render()}
 function initAutocomplete(){
@@ -1167,7 +1551,7 @@ document.querySelectorAll('input.ac').forEach(inp=>{
 const box=document.createElement('div');box.className='ac-box hidden';inp.parentElement.appendChild(box);let sel=-1,opts=[];
 function close(){box.classList.add('hidden');sel=-1}
 function open(){const q=norm(inp.value);opts=acSource(inp.dataset.ac).filter(n=>!q||norm(n).includes(q)||(inp.dataset.ac==='items'&&(findItem(n)||{}).code&&String(findItem(n).code).includes(inp.value.trim()))).slice(0,12);
-box.innerHTML=opts.length?opts.map((n,i)=>`<div class="ac-item" data-i="${i}">${esc(n)}</div>`).join(''):'<div class="ac-empty">لا تطابقات — أكمل الكتابة وسيُحفظ الاسم الجديد عند الترحيل</div>';
+box.innerHTML=opts.length?opts.map((n,i)=>`<div class="ac-item" data-i="${i}">${esc(n)}</div>`).join(''):(inp.dataset.ac==='accounts'?'<div class="ac-empty">لا حساب مطابق — جرّب جزءًا آخر من الاسم أو الرقم، أو أضف الحساب من شجرة الحسابات</div>':'<div class="ac-empty">لا تطابقات — أكمل الكتابة وسيُحفظ الاسم الجديد عند الترحيل</div>');
 box.classList.remove('hidden');sel=-1;
 box.querySelectorAll('.ac-item').forEach(el=>el.onmousedown=e=>{e.preventDefault();pick(+el.dataset.i)});}
 function pick(i){if(opts[i]==null)return;inp.value=opts[i];close();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));inp.focus()}
@@ -1183,7 +1567,7 @@ else if(e.key==='Escape')close();});
 function printBarcodeLabels(){const items=allItemNames().map(n=>itemStats(n)).filter(i=>i.code);
 if(!items.length)return alert('لا أصناف لها باركود بعد — أضف الكود من البيانات الأساسية');
 document.getElementById('printArea').innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">'+items.map(i=>`<div style="border:2px solid #0a1f44;border-radius:10px;padding:14px;text-align:center"><div style="font-weight:bold;color:#0a1f44">${esc(db.company)||'TechFinance'}</div><div>${esc(i.name)}</div><div style="font-family:monospace;font-size:26px;letter-spacing:4px">||| ${esc(i.code)} |||</div><div>${fmt(i.price)} ريال</div></div>`).join('')+'</div>';window.print()}
-function printDoc(id){document.getElementById('printArea').innerHTML=document.getElementById(id).outerHTML;
+function printDoc(id){document.getElementById('printArea').innerHTML=document.getElementById(id).outerHTML.replace(' id="'+id+'"','');
 toast('تم تجهيز المستند للطباعة — اختر طابعتك أو «حفظ كـ PDF» من نافذة الطباعة.','success');window.print()}
 function exportExcel(){const t=totals();
 const sec=(title,heads,rows)=>`<h2>${title}</h2><table border="1"><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr>${rows}</table>`;
