@@ -1746,5 +1746,2816 @@ function submitOrderForm(e,p){
 }
 buildOrderForms();
 
+
+/* ===== modules patch: a-masters-warehouses.js ===== */
+/* =====================================================================
+   TechFinance — Patch A: بطاقات العملاء/الموردين/الموظفين + المخازن والتحويلات
+   ---------------------------------------------------------------------
+   الدمج: يُلصق هذا الكود داخل <script> في index.html بعد تعريف كل الدوال
+   وقبل render() الأخيرة، ثم تُستدعى tfAEnhance() بعد كل render()
+   (مثال: في نهاية render أو بلفّها). لا مكتبات خارجية.
+   يعتمد على globals الموجودة: db, save, render, show, toast, esc, fmt,
+   money, norm, today, partyBalance, itemStats, allItemNames, logAudit,
+   requireWrite, requireOpen. ويستخدم اختياريًا إن توفرت: tbl, printHtml,
+   docHead, docFoot, employeeCustody, openEntry, previewStatement.
+
+   نموذج المخزون بالمخازن:
+   - الرصيد الأساسي للصنف يبقى itemStats(item).qty كما هو (لا يتغير).
+   - db.stockByWh['norm(item)|whId'] = تعديلات الافتتاح/التحويلات فقط
+     للمخازن غير الرئيسية. لا يُكتب مفتاح WH1 أبدًا.
+   - كمية WH1 = itemStats.qty − مجموع تعديلات بقية المخازن،
+     وبالتالي مجموع كل المخازن = itemStats.qty دائمًا، والتحويل لا يغير
+     إجمالي المخزون ولا الربح ولا أي قيد محاسبي.
+   ===================================================================== */
+
+/* ---------------- الحالة الداخلية للواجهة (لا تُحفظ في db) ---------------- */
+var tfAState = {
+  masters: { /* kind -> {q, status, balance} */
+    customers: { q: '', status: 'all', balance: 'all' },
+    suppliers: { q: '', status: 'all', balance: 'all' },
+    employees: { q: '', status: 'all', balance: 'all' }
+  },
+  whQ: '',          /* بحث المخازن */
+  balQ: '',         /* بحث جدول الأرصدة */
+  trQ: '',          /* بحث التحويلات */
+  trStatus: 'all',  /* فلتر حالة التحويل */
+  /* مسودة مستند التحويل الجاري إدخاله */
+  tr: { editingId: null, from: 'WH1', to: 'WH2', reason: '', date: '', lines: [{ item: '', qty: '' }] }
+};
+
+var tfAKindMeta = {
+  customers: { label: 'عميل', plural: 'العملاء', prefix: 'CUST', section: 'customers', oldTbl: 'custTbl' },
+  suppliers: { label: 'مورد', plural: 'الموردين', prefix: 'SUP', section: 'suppliers', oldTbl: 'supTbl' },
+  employees: { label: 'موظف', plural: 'الموظفين', prefix: 'EMP', section: 'employees', oldTbl: 'empTbl' }
+};
+
+var tfADefaultWarehouses = [
+  { id: 'WH1',    name: 'المخزن الرئيسي',   type: 'رئيسي',   branch: '', manager: '', phone: '', active: true },
+  { id: 'WH2',    name: 'مخزن الفرع',       type: 'فرع',     branch: '', manager: '', phone: '', active: true },
+  { id: 'WH-RET', name: 'مخزن المرتجعات',   type: 'مرتجعات', branch: '', manager: '', phone: '', active: true },
+  { id: 'WH-TR',  name: 'بضاعة في الطريق',  type: 'عبور',    branch: '', manager: '', phone: '', active: true }
+];
+/* مخازن نظامية لا يُغيَّر كودها ولا تُعطَّل (WH1 أساس الحساب، WH-TR للعبور، WH-RET للنقص/التلف) */
+var tfASystemWh = { 'WH1': true, 'WH-TR': true, 'WH-RET': true };
+
+var tfATrStatusLabel = {
+  draft: 'مسودة', approved: 'معتمد — محجوز', dispatched: 'مصروف — بضاعة في الطريق',
+  partially_received: 'مستلم جزئيًا', received: 'مستلم بالكامل',
+  received_with_shortage: 'مستلم مع نقص/تلف', cancelled: 'ملغي'
+};
+var tfATrStatusKind = {
+  draft: 'info', approved: 'gold', dispatched: 'warn', partially_received: 'warn',
+  received: 'ok', received_with_shortage: 'bad', cancelled: 'bad'
+};
+
+/* ---------------- أدوات صغيرة ---------------- */
+function tfABadge(txt, kind) { return '<span class="status-badge ' + (kind || 'info') + '">' + esc(txt) + '</span>'; }
+function tfATbl(rows, heads) {
+  if (typeof tbl === 'function') return tbl(rows, heads);
+  return '<table><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' + rows + '</table>';
+}
+function tfANum(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function tfADigits(s) { return String(s || '').replace(/\D/g, ''); }
+function tfAEl(id) { return document.getElementById(id); }
+function tfAVal(id) { var e = tfAEl(id); return e ? String(e.value || '').trim() : ''; }
+
+/* ---------------- التهيئة ---------------- */
+function tfADefaultDetail(kind) {
+  return {
+    code: '', phone: '', email: '', address: '', taxNo: '',
+    creditLimit: 0, paymentDays: 0,          /* عملاء/موردون */
+    job: '', dept: '', salary: 0, custodyLimit: 0, /* موظفون */
+    opening: 0, active: true, notes: ''
+  };
+}
+function tfANextCode(kind) {
+  var meta = tfAKindMeta[kind], max = 0, store = (db.masterDetails && db.masterDetails[kind]) || {};
+  Object.keys(store).forEach(function (k) {
+    var m = String(store[k].code || '').match(/(\d+)\s*$/);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return meta.prefix + '-' + String(max + 1).padStart(4, '0');
+}
+/* يهيئ البنية إن غابت (ومنها بعد clearData التي تستبدل db) ويكمل الناقص فقط.
+   يعيد true إن حدث تغيير يستحق الحفظ. */
+function tfAEnsure() {
+  var changed = false;
+  if (!db.masterDetails || typeof db.masterDetails !== 'object') { db.masterDetails = {}; changed = true; }
+  ['customers', 'suppliers', 'employees'].forEach(function (kind) {
+    if (!db.masterDetails[kind] || typeof db.masterDetails[kind] !== 'object') { db.masterDetails[kind] = {}; changed = true; }
+    if (!Array.isArray(db[kind])) { db[kind] = []; changed = true; }
+    /* بطاقة لكل اسم موجود بلا بطاقة (أسماء البيانات الافتراضية أو المضافة بالنموذج القديم) */
+    db[kind].forEach(function (name) {
+      var key = norm(name);
+      if (!key) return;
+      if (!db.masterDetails[kind][key]) {
+        var d = tfADefaultDetail(kind); d.code = tfANextCode(kind);
+        db.masterDetails[kind][key] = d; changed = true;
+      } else {
+        var cur = db.masterDetails[kind][key], def = tfADefaultDetail(kind);
+        Object.keys(def).forEach(function (f) { if (cur[f] === undefined) { cur[f] = def[f]; changed = true; } });
+        if (!cur.code) { cur.code = tfANextCode(kind); changed = true; }
+      }
+    });
+  });
+  if (!Array.isArray(db.warehouses) || !db.warehouses.length) {
+    db.warehouses = tfADefaultWarehouses.map(function (w) { return Object.assign({}, w); });
+    changed = true;
+  } else {
+    tfADefaultWarehouses.forEach(function (def) {
+      if (!db.warehouses.some(function (w) { return w.id === def.id; })) {
+        db.warehouses.push(Object.assign({}, def)); changed = true;
+      }
+    });
+    db.warehouses.forEach(function (w) {
+      ['name', 'type', 'branch', 'manager', 'phone'].forEach(function (f) { if (w[f] === undefined) { w[f] = ''; changed = true; } });
+      if (w.active === undefined) { w.active = true; changed = true; }
+    });
+  }
+  if (!Array.isArray(db.transfers)) { db.transfers = []; changed = true; }
+  if (!db.stockByWh || typeof db.stockByWh !== 'object' || Array.isArray(db.stockByWh)) { db.stockByWh = {}; changed = true; }
+  /* أي تعديل مخزن على WH1 يكسر قاعدة «WH1 هو الباقي» فيُحذف */
+  Object.keys(db.stockByWh).forEach(function (k) {
+    if (k.slice(k.lastIndexOf('|') + 1) === 'WH1') { delete db.stockByWh[k]; changed = true; }
+  });
+  return changed;
+}
+
+/* ---------------- البطاقات: قراءة ---------------- */
+function tfADetail(kind, name) {
+  tfAEnsure();
+  var d = db.masterDetails[kind] && db.masterDetails[kind][norm(name)];
+  return d || tfADefaultDetail(kind);
+}
+function tfAOpening(kind, name) { return tfANum(tfADetail(kind, name).opening); }
+function tfACustody(name) {
+  if (typeof employeeCustody === 'function') return employeeCustody(name);
+  var out = 0, back = 0;
+  (db.vouchers || []).forEach(function (v) {
+    if (v.status !== 'done' || norm(v.name) !== norm(name)) return;
+    if (v.type === 'paymentCustody') out += +v.amt || 0;
+    if (v.type === 'receiptEmployee') back += +v.amt || 0;
+  });
+  return out - back;
+}
+/* الرصيد الحالي المعروض: عملاء/موردون = partyBalance + افتتاحي، موظفون = عهدة + افتتاحي */
+function tfABalance(kind, name) {
+  if (kind === 'employees') return tfACustody(name) + tfAOpening(kind, name);
+  return partyBalance(name, kind) + tfAOpening(kind, name);
+}
+/* الحركات المرتبطة بالطرف حسب نوعه (للحذف وإعادة التسمية) */
+function tfAMovements(kind, name) {
+  var n = norm(name), out = [];
+  var push = function (arr, label, match) {
+    (arr || []).forEach(function (x) { if (match(x)) out.push({ label: label, rec: x }); });
+  };
+  if (kind === 'customers') {
+    push(db.sales, 'فاتورة بيع', function (x) { return norm(x.name) === n; });
+    push(db.returns, 'مرتجع بيع', function (x) { return x.kind === 'sales' && norm(x.name) === n; });
+    push(db.vouchers, 'سند', function (x) { return norm(x.name) === n && ['receipt', 'chequeIn', 'paymentCustomer'].indexOf(x.type) >= 0; });
+  } else if (kind === 'suppliers') {
+    push(db.purchases, 'فاتورة شراء', function (x) { return norm(x.name) === n; });
+    push(db.returns, 'مرتجع شراء', function (x) { return x.kind === 'purchases' && norm(x.name) === n; });
+    push(db.vouchers, 'سند', function (x) { return norm(x.name) === n && ['payment', 'chequeOut', 'receiptSupplier'].indexOf(x.type) >= 0; });
+  } else {
+    push(db.payroll, 'راتب', function (x) { return norm(x.employee) === n; });
+    push(db.vouchers, 'سند عهدة', function (x) { return norm(x.name) === n && ['receiptEmployee', 'paymentCustody'].indexOf(x.type) >= 0; });
+  }
+  return out;
+}
+
+/* ---------------- المخازن: كميات وقيم ---------------- */
+function tfAWhById(id) {
+  tfAEnsure();
+  return db.warehouses.find(function (w) { return w.id === id; }) || null;
+}
+function tfAWhName(id) { var w = tfAWhById(id); return w ? w.name : id; }
+/* تعديل مخزن غير رئيسي لصنف (0 إن لم يوجد) */
+function tfAWhAdj(item, whId) {
+  tfAEnsure();
+  return tfANum(db.stockByWh[norm(item) + '|' + whId]);
+}
+function tfAWhQtyFrom(stats, item, whId) {
+  if (whId !== 'WH1') return tfAWhAdj(item, whId);
+  var prefix = norm(item) + '|', others = 0;
+  Object.keys(db.stockByWh).forEach(function (k) {
+    if (k.indexOf(prefix) === 0 && k.slice(prefix.length) !== 'WH1') others += tfANum(db.stockByWh[k]);
+  });
+  return (stats ? +stats.qty || 0 : itemStats(item).qty) - others;
+}
+/* كمية الصنف في مخزن — مجموع كل المخازن = itemStats(item).qty دائمًا */
+function tfAWhQty(item, whId) { tfAEnsure(); return tfAWhQtyFrom(null, item, whId); }
+function tfAWhValue(whId) {
+  tfAEnsure();
+  return allItemNames().reduce(function (sum, name) {
+    var st = itemStats(name);
+    return sum + tfAWhQtyFrom(st, name, whId) * (+st.avg || 0);
+  }, 0);
+}
+/* المحجوز بتحويلات معتمدة لم تُصرف بعد من هذا المخزن */
+function tfAReserved(item, whId, excludeTrId) {
+  tfAEnsure();
+  return db.transfers.reduce(function (sum, tr) {
+    if (tr.status !== 'approved' || tr.from !== whId || tr.id === excludeTrId) return sum;
+    return sum + (tr.lines || []).reduce(function (s, l) {
+      return s + (norm(l.item) === norm(item) ? +l.qty || 0 : 0);
+    }, 0);
+  }, 0);
+}
+/* المتاح فعليًا للتحويل = كمية المخزن − المحجوز */
+function tfAAvailable(item, whId, excludeTrId) {
+  return tfAWhQty(item, whId) - tfAReserved(item, whId, excludeTrId);
+}
+/* تعديل رصيد مخزن غير رئيسي؛ WH1 لا يُكتب لأنه الباقي تلقائيًا */
+function tfAAdjust(item, whId, delta) {
+  if (!delta || whId === 'WH1') return;
+  var key = norm(item) + '|' + whId;
+  var v = Math.round((tfANum(db.stockByWh[key]) + delta) * 1000) / 1000;
+  if (Math.abs(v) < 0.0005) delete db.stockByWh[key]; else db.stockByWh[key] = v;
+}
+
+/* ---------------- نافذة منبثقة عامة (بنفس كلاسات modal) ---------------- */
+function tfAOpenModal(html) {
+  tfACloseModal();
+  var back = document.createElement('div');
+  back.id = 'tfAModalBack'; back.className = 'modal-back';
+  back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true');
+  back.innerHTML = '<div class="modal" style="max-width:min(920px,100%);max-height:92vh;overflow:auto">' + html + '</div>';
+  back.addEventListener('click', function (e) { if (e.target === back) tfACloseModal(); });
+  document.body.appendChild(back);
+  var first = back.querySelector('input,select,textarea');
+  if (first) setTimeout(function () { first.focus(); }, 60);
+}
+function tfACloseModal() { var b = tfAEl('tfAModalBack'); if (b) b.remove(); }
+
+/* ---------------- لوحات البطاقات الأساسية ---------------- */
+function tfAMasterRowsHtml(kind) {
+  var st = tfAState.masters[kind], q = norm(st.q);
+  var rows = db[kind].map(function (name, idx) {
+    var d = tfADetail(kind, name), bal = tfABalance(kind, name);
+    return { name: name, idx: idx, d: d, bal: bal };
+  }).filter(function (r) {
+    if (st.status === 'active' && !r.d.active) return false;
+    if (st.status === 'inactive' && r.d.active) return false;
+    if (st.balance === 'positive' && !(r.bal > 0.005)) return false;
+    if (st.balance === 'zero' && Math.abs(r.bal) > 0.005) return false;
+    if (st.balance === 'negative' && !(r.bal < -0.005)) return false;
+    if (st.balance === 'over') {
+      var lim = kind === 'employees' ? +r.d.custodyLimit || 0 : +r.d.creditLimit || 0;
+      if (!(lim > 0 && r.bal > lim)) return false;
+    }
+    if (q) {
+      var hay = norm([r.name, r.d.code, r.d.phone, r.d.email, r.d.address, r.d.taxNo, r.d.job, r.d.dept].join(' '));
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  }).map(function (r) {
+    var d = r.d;
+    var limit = kind === 'employees' ? +d.custodyLimit || 0 : +d.creditLimit || 0;
+    var over = limit > 0 && r.bal > limit;
+    var specific = kind === 'employees'
+      ? '<td>' + esc(d.job || '—') + '</td><td>' + esc(d.dept || '—') + '</td><td>' + fmt(d.salary) + '</td><td>' + (limit ? fmt(limit) : '—') + '</td>'
+      : '<td>' + (limit ? fmt(limit) : '—') + '</td><td>' + (d.paymentDays ? fmt(d.paymentDays) + ' يوم' : '—') + '</td>';
+    return '<tr' + (d.active ? '' : ' style="opacity:.55"') + '>' +
+      '<td dir="ltr">' + esc(d.code || '—') + '</td>' +
+      '<td style="text-align:right"><b>' + esc(r.name) + '</b>' + (d.notes ? '<br><small class="lbl">' + esc(d.notes) + '</small>' : '') + '</td>' +
+      '<td dir="ltr">' + esc(d.phone || '—') + '</td>' +
+      '<td dir="ltr">' + esc(d.email || '—') + '</td>' +
+      '<td>' + esc(d.address || '—') + '</td>' +
+      '<td dir="ltr">' + esc(d.taxNo || '—') + '</td>' + specific +
+      '<td>' + fmt(d.opening) + '</td>' +
+      '<td><b>' + fmt(r.bal) + '</b>' + (over ? '<br>' + tfABadge(kind === 'employees' ? 'تجاوز حد العهدة' : 'تجاوز حد الائتمان', 'bad') : '') + '</td>' +
+      '<td>' + (d.active ? tfABadge('نشط', 'ok') : tfABadge('معطّل', 'bad')) + '</td>' +
+      '<td style="white-space:nowrap">' +
+        '<button class="btn2" onclick="tfAEditMaster(\'' + kind + '\',' + r.idx + ')">✏️ تعديل</button> ' +
+        '<button class="btn2" onclick="tfAToggleMaster(\'' + kind + '\',' + r.idx + ')">' + (d.active ? 'تعطيل' : 'تفعيل') + '</button> ' +
+        '<button class="btn2" onclick="tfAStatement(\'' + kind + '\',' + r.idx + ')">📄 كشف</button> ' +
+        '<button class="btn-danger" onclick="tfADeleteMaster(\'' + kind + '\',' + r.idx + ')">حذف</button>' +
+      '</td></tr>';
+  }).join('');
+  var heads = kind === 'employees'
+    ? ['الكود', 'الاسم', 'الهاتف', 'البريد', 'العنوان', 'الرقم الضريبي/الهوية', 'الوظيفة', 'القسم', 'الراتب', 'حد العهدة', 'رصيد افتتاحي', 'العهدة الحالية', 'الحالة', '']
+    : ['الكود', 'الاسم', 'الهاتف', 'البريد', 'العنوان', 'الرقم الضريبي', 'حد الائتمان', 'فترة السداد', 'رصيد افتتاحي', 'الرصيد الحالي', 'الحالة', ''];
+  return '<div style="overflow-x:auto">' + tfATbl(
+    rows || '<tr><td colspan="' + heads.length + '">لا بطاقات مطابقة للبحث/الفلاتر</td></tr>', heads) + '</div>';
+}
+
+function tfARenderMasterPanel(kind) {
+  var sec = tfAEl(tfAKindMeta[kind].section);
+  if (!sec) return;
+  /* إخفاء الجدول البسيط القديم وزر الإضافة القديم — اللوحة تحل محلهما */
+  var old = tfAEl(tfAKindMeta[kind].oldTbl); if (old) old.style.display = 'none';
+  sec.querySelectorAll('button[onclick*="openMasterForm"]').forEach(function (b) {
+    var p = b.closest('p'); if (p) p.style.display = 'none'; else b.style.display = 'none';
+  });
+  var panel = tfAEl('tfA-panel-' + kind);
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'tfA-panel-' + kind; panel.className = 'card';
+    panel.style.marginTop = '12px';
+    sec.appendChild(panel);
+  }
+  var st = tfAState.masters[kind], meta = tfAKindMeta[kind];
+  var totalBal = db[kind].reduce(function (s, n) { return s + tfABalance(kind, n); }, 0);
+  panel.innerHTML =
+    '<h3 style="margin-top:0">بطاقات ' + meta.plural + ' الكاملة ' +
+      tfABadge(fmt(db[kind].length) + ' بطاقة', 'info') + ' ' +
+      tfABadge((kind === 'employees' ? 'إجمالي العهد: ' : 'إجمالي الأرصدة: ') + money(totalBal), 'gold') + '</h3>' +
+    '<p class="lbl">الرصيد الحالي = ' + (kind === 'employees' ? 'رصيد العهدة من السندات' : 'الرصيد من الفواتير والسندات') +
+      ' + الرصيد الافتتاحي في البطاقة. تعطيل البطاقة يمنع استخدامها مستقبلًا ولا يحذف حركاتها.</p>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">' +
+      '<label>بحث<input id="tfA-q-' + kind + '" placeholder="اسم / كود / هاتف / رقم ضريبي" value="' + esc(st.q) + '" ' +
+        'oninput="tfAMasterFilter(\'' + kind + '\',\'q\',this.value)"></label>' +
+      '<label>الحالة<select id="tfA-status-' + kind + '" onchange="tfAMasterFilter(\'' + kind + '\',\'status\',this.value)">' +
+        '<option value="all"' + (st.status === 'all' ? ' selected' : '') + '>الكل</option>' +
+        '<option value="active"' + (st.status === 'active' ? ' selected' : '') + '>نشط</option>' +
+        '<option value="inactive"' + (st.status === 'inactive' ? ' selected' : '') + '>معطّل</option></select></label>' +
+      '<label>الرصيد<select id="tfA-balance-' + kind + '" onchange="tfAMasterFilter(\'' + kind + '\',\'balance\',this.value)">' +
+        '<option value="all"' + (st.balance === 'all' ? ' selected' : '') + '>الكل</option>' +
+        '<option value="positive"' + (st.balance === 'positive' ? ' selected' : '') + '>' + (kind === 'employees' ? 'عهدة قائمة' : 'رصيد مدين/مستحق') + '</option>' +
+        '<option value="zero"' + (st.balance === 'zero' ? ' selected' : '') + '>رصيد صفر</option>' +
+        '<option value="negative"' + (st.balance === 'negative' ? ' selected' : '') + '>رصيد دائن/سالب</option>' +
+        '<option value="over"' + (st.balance === 'over' ? ' selected' : '') + '>' + (kind === 'employees' ? 'تجاوز حد العهدة' : 'تجاوز حد الائتمان') + '</option></select></label>' +
+      '<button class="btn" onclick="tfAAddMaster(\'' + kind + '\')">➕ إضافة ' + meta.label + ' جديد</button>' +
+    '</div>' +
+    '<div id="tfA-rows-' + kind + '">' + tfAMasterRowsHtml(kind) + '</div>';
+}
+/* تحديث الجدول فقط حتى لا يفقد حقل البحث التركيز أثناء الكتابة */
+function tfAMasterFilter(kind, field, value) {
+  tfAState.masters[kind][field] = value;
+  var box = tfAEl('tfA-rows-' + kind);
+  if (box) box.innerHTML = tfAMasterRowsHtml(kind);
+}
+
+/* ---------------- نموذج إضافة/تعديل بطاقة ---------------- */
+var tfAEditingMaster = null; /* {kind, oldName|null} */
+function tfAMasterFormHtml(kind, name, d) {
+  var meta = tfAKindMeta[kind], emp = kind === 'employees';
+  var f = function (id, label, val, type, extra) {
+    return '<label>' + label + '<input id="tfAf-' + id + '" type="' + (type || 'text') + '" value="' + esc(val == null ? '' : val) + '" ' + (extra || '') + '></label>';
+  };
+  return '<h3 style="margin-top:0">' + (name ? '✏️ تعديل بطاقة ' + meta.label + ': ' + esc(name) : '➕ إضافة ' + meta.label + ' جديد') + '</h3>' +
+    '<div class="master-form-grid">' +
+      f('name', 'الاسم *', name || '', 'text', 'placeholder="الاسم الكامل"') +
+      f('code', 'الكود', d.code || tfANextCode(kind), 'text', 'dir="ltr"') +
+      f('phone', 'الهاتف', d.phone, 'tel', 'dir="ltr" placeholder="05xxxxxxxx"') +
+      f('email', 'البريد الإلكتروني', d.email, 'email', 'dir="ltr" placeholder="name@example.com"') +
+      f('address', 'العنوان', d.address) +
+      f('taxNo', emp ? 'الرقم الضريبي / الهوية' : 'الرقم الضريبي', d.taxNo, 'text', 'dir="ltr"') +
+      (emp
+        ? f('job', 'الوظيفة', d.job) + f('dept', 'القسم', d.dept) +
+          f('salary', 'الراتب', d.salary, 'number', 'min="0" step="0.01"') +
+          f('custodyLimit', 'حد العهدة', d.custodyLimit, 'number', 'min="0" step="0.01"')
+        : f('creditLimit', 'حد الائتمان', d.creditLimit, 'number', 'min="0" step="0.01"') +
+          f('paymentDays', 'فترة السداد (يوم)', d.paymentDays, 'number', 'min="0" step="1"')) +
+      f('opening', emp ? 'عهدة افتتاحية' : 'رصيد افتتاحي', d.opening, 'number', 'min="0" step="0.01"') +
+      '<label>الحالة<select id="tfAf-active"><option value="1"' + (d.active ? ' selected' : '') + '>نشط</option>' +
+        '<option value="0"' + (!d.active ? ' selected' : '') + '>معطّل</option></select></label>' +
+      f('notes', 'ملاحظات', d.notes) +
+    '</div>' +
+    '<p class="lbl">الاسم مطلوب، ولا يتكرر الاسم أو الهاتف أو الرقم الضريبي أو الكود داخل ' + meta.plural +
+      '. تغيير الاسم يحدّث كل الحركات المرتبطة تلقائيًا.</p>' +
+    '<div class="entry-actions"><button class="btn" onclick="tfASaveMaster()">حفظ البطاقة</button>' +
+    '<button class="btn2" onclick="tfACloseModal()">إلغاء</button></div>';
+}
+function tfAAddMaster(kind) {
+  if (!requireWrite()) return;
+  tfAEnsure();
+  tfAEditingMaster = { kind: kind, oldName: null };
+  tfAOpenModal(tfAMasterFormHtml(kind, '', tfADefaultDetail(kind)));
+}
+function tfAEditMaster(kind, idx) {
+  if (!requireWrite()) return;
+  tfAEnsure();
+  var name = db[kind][idx]; if (!name) return;
+  tfAEditingMaster = { kind: kind, oldName: name };
+  tfAOpenModal(tfAMasterFormHtml(kind, name, tfADetail(kind, name)));
+}
+function tfARenameParty(kind, oldName, newName) {
+  var n = norm(oldName), count = 0;
+  var fix = function (arr, field, match) {
+    (arr || []).forEach(function (x) {
+      if (norm(x[field]) === n && (!match || match(x))) { x[field] = newName; count++; }
+    });
+  };
+  if (kind === 'customers') {
+    fix(db.sales, 'name');
+    fix(db.returns, 'name', function (x) { return x.kind === 'sales'; });
+    fix(db.vouchers, 'name', function (x) { return ['receipt', 'chequeIn', 'paymentCustomer'].indexOf(x.type) >= 0; });
+  } else if (kind === 'suppliers') {
+    fix(db.purchases, 'name');
+    fix(db.returns, 'name', function (x) { return x.kind === 'purchases'; });
+    fix(db.vouchers, 'name', function (x) { return ['payment', 'chequeOut', 'receiptSupplier'].indexOf(x.type) >= 0; });
+  } else {
+    fix(db.payroll, 'employee');
+    fix(db.vouchers, 'name', function (x) { return ['receiptEmployee', 'paymentCustody'].indexOf(x.type) >= 0; });
+  }
+  ['fParty', 'stParty'].forEach(function (id) {
+    var e = tfAEl(id); if (e && norm(e.value) === n) e.value = newName;
+  });
+  return count;
+}
+function tfASaveMaster() {
+  if (!requireWrite() || !tfAEditingMaster) return;
+  tfAEnsure();
+  var kind = tfAEditingMaster.kind, oldName = tfAEditingMaster.oldName, meta = tfAKindMeta[kind];
+  var name = tfAVal('tfAf-name');
+  if (!name) { toast('اكتب الاسم أولًا — الاسم مطلوب لحفظ البطاقة.', 'error'); return; }
+  var num = function (id, label) {
+    var raw = tfAVal(id); if (raw === '') return 0;
+    var v = parseFloat(raw);
+    if (isNaN(v) || v < 0) { toast(label + ' يجب أن يكون رقمًا غير سالب.', 'error'); return null; }
+    return v;
+  };
+  var d = tfADefaultDetail(kind);
+  d.code = tfAVal('tfAf-code') || tfANextCode(kind);
+  d.phone = tfAVal('tfAf-phone'); d.email = tfAVal('tfAf-email');
+  d.address = tfAVal('tfAf-address'); d.taxNo = tfAVal('tfAf-taxNo');
+  d.notes = tfAVal('tfAf-notes');
+  d.active = tfAVal('tfAf-active') !== '0';
+  var fields = kind === 'employees'
+    ? [['salary', 'الراتب'], ['custodyLimit', 'حد العهدة'], ['opening', 'العهدة الافتتاحية']]
+    : [['creditLimit', 'حد الائتمان'], ['paymentDays', 'فترة السداد'], ['opening', 'الرصيد الافتتاحي']];
+  for (var i = 0; i < fields.length; i++) {
+    var v = num('tfAf-' + fields[i][0], fields[i][1]);
+    if (v === null) return;
+    d[fields[i][0]] = fields[i][0] === 'paymentDays' ? Math.round(v) : v;
+  }
+  if (kind === 'employees') { d.job = tfAVal('tfAf-job'); d.dept = tfAVal('tfAf-dept'); }
+  if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) {
+    toast('البريد الإلكتروني غير صحيح — راجعه أو اتركه فارغًا.', 'error'); return;
+  }
+  /* منع التكرار داخل نفس النوع (عدا البطاقة الجاري تعديلها) */
+  var dup = null;
+  db[kind].forEach(function (other) {
+    if (dup || (oldName && norm(other) === norm(oldName))) return;
+    var od = tfADetail(kind, other);
+    if (norm(other) === norm(name)) dup = 'يوجد ' + meta.label + ' بنفس الاسم «' + other + '» — عدّل بطاقته بدل إنشاء بطاقة مكررة.';
+    else if (d.phone && tfADigits(od.phone) && tfADigits(od.phone) === tfADigits(d.phone)) dup = 'رقم الهاتف مستخدم في بطاقة «' + other + '».';
+    else if (d.taxNo && norm(String(od.taxNo).replace(/[\s-]/g, '')) === norm(d.taxNo.replace(/[\s-]/g, ''))) dup = 'الرقم الضريبي مستخدم في بطاقة «' + other + '».';
+    else if (d.code && norm(od.code) === norm(d.code)) dup = 'الكود مستخدم في بطاقة «' + other + '».';
+  });
+  if (dup) { toast(dup, 'error'); return; }
+
+  var renamed = 0;
+  if (oldName) {
+    var idx = db[kind].findIndex(function (n) { return norm(n) === norm(oldName); });
+    if (idx < 0) { toast('البطاقة لم تعد موجودة — أغلق النافذة وحدّث الشاشة.', 'error'); return; }
+    if (norm(oldName) !== norm(name)) renamed = tfARenameParty(kind, oldName, name);
+    db[kind][idx] = name;
+    delete db.masterDetails[kind][norm(oldName)];
+  } else {
+    db[kind].push(name);
+  }
+  db.masterDetails[kind][norm(name)] = d;
+  logAudit((oldName ? 'تعديل بطاقة ' : 'إضافة بطاقة ') + meta.label,
+    name + ' (' + d.code + ')' + (renamed ? ' — حُدّثت ' + renamed + ' حركة مرتبطة بالاسم الجديد' : ''));
+  tfAEditingMaster = null;
+  save(); tfACloseModal(); render();
+  toast('تم حفظ بطاقة ' + meta.label + ' «' + name + '»' + (renamed ? ' وتحديث ' + renamed + ' حركة مرتبطة.' : '.'), 'success');
+}
+function tfAToggleMaster(kind, idx) {
+  if (!requireWrite()) return;
+  tfAEnsure();
+  var name = db[kind][idx]; if (!name) return;
+  var d = db.masterDetails[kind][norm(name)] || (db.masterDetails[kind][norm(name)] = tfADetail(kind, name));
+  d.active = !d.active;
+  logAudit((d.active ? 'تفعيل بطاقة ' : 'تعطيل بطاقة ') + tfAKindMeta[kind].label, name);
+  save(); render();
+  toast('تم ' + (d.active ? 'تفعيل' : 'تعطيل') + ' بطاقة «' + name + '».', 'success');
+}
+function tfADeleteMaster(kind, idx) {
+  if (!requireWrite()) return;
+  tfAEnsure();
+  var name = db[kind][idx]; if (!name) return;
+  var meta = tfAKindMeta[kind], moves = tfAMovements(kind, name);
+  if (moves.length) {
+    /* حركات موجودة: تعطيل فقط حتى لا تنكسر الكشوف والتقارير */
+    var d = db.masterDetails[kind][norm(name)] || (db.masterDetails[kind][norm(name)] = tfADetail(kind, name));
+    d.active = false;
+    logAudit('تعطيل بطاقة ' + meta.label + ' (حذف مرفوض لوجود حركات)', name + ' — ' + moves.length + ' حركة');
+    save(); render();
+    toast('لا يمكن حذف «' + name + '» لوجود ' + fmt(moves.length) + ' حركة مرتبطة بها — عُطّلت البطاقة فقط وبقيت حركاتها وكشفها كما هي.', 'warn');
+    return;
+  }
+  if (!confirm('حذف بطاقة ' + meta.label + ' «' + name + '» نهائيًا؟ لا توجد حركات مرتبطة بها.')) return;
+  db[kind].splice(idx, 1);
+  delete db.masterDetails[kind][norm(name)];
+  logAudit('حذف بطاقة ' + meta.label, name);
+  save(); render();
+  toast('تم حذف بطاقة «' + name + '».', 'success');
+}
+function tfAStatement(kind, idx) {
+  var name = db[kind][idx]; if (!name) return;
+  if (typeof openEntry === 'function' && typeof previewStatement === 'function') {
+    openEntry('statement');
+    var p = tfAEl('stParty'); if (p) p.value = name;
+    var from = tfAEl('stFrom'); if (from) from.value = '';
+    var to = tfAEl('stTo'); if (to) to.value = today();
+    previewStatement();
+  } else {
+    var fp = tfAEl('fParty'); if (fp) fp.value = name;
+    show('forms');
+  }
+}
+
+/* ---------------- قسم المخازن ---------------- */
+function tfAWhOptions(selected, excludeTransit) {
+  return db.warehouses.filter(function (w) {
+    return w.active && !(excludeTransit && w.id === 'WH-TR');
+  }).map(function (w) {
+    return '<option value="' + esc(w.id) + '"' + (w.id === selected ? ' selected' : '') + '>' +
+      esc(w.id) + ' — ' + esc(w.name) + '</option>';
+  }).join('');
+}
+function tfAWhListHtml() {
+  var q = norm(tfAState.whQ);
+  var rows = db.warehouses.filter(function (w) {
+    return !q || norm([w.id, w.name, w.type, w.branch, w.manager, w.phone].join(' ')).indexOf(q) >= 0;
+  }).map(function (w) {
+    var itemsCount = allItemNames().filter(function (n) { return Math.abs(tfAWhQty(n, w.id)) > 0.0005; }).length;
+    return '<tr' + (w.active ? '' : ' style="opacity:.55"') + '>' +
+      '<td dir="ltr">' + esc(w.id) + (tfASystemWh[w.id] ? ' ' + tfABadge('نظامي', 'gold') : '') + '</td>' +
+      '<td style="text-align:right"><b>' + esc(w.name) + '</b></td>' +
+      '<td>' + esc(w.type || '—') + '</td><td>' + esc(w.branch || '—') + '</td>' +
+      '<td>' + esc(w.manager || '—') + '</td><td dir="ltr">' + esc(w.phone || '—') + '</td>' +
+      '<td>' + fmt(itemsCount) + '</td><td>' + money(tfAWhValue(w.id)) + '</td>' +
+      '<td>' + (w.active ? tfABadge('نشط', 'ok') : tfABadge('معطّل', 'bad')) + '</td>' +
+      '<td style="white-space:nowrap"><button class="btn2" onclick="tfAEditWarehouse(\'' + esc(w.id) + '\')">✏️ تعديل</button> ' +
+      (tfASystemWh[w.id] ? '' :
+        '<button class="btn2" onclick="tfAToggleWarehouse(\'' + esc(w.id) + '\')">' + (w.active ? 'تعطيل' : 'تفعيل') + '</button>') +
+      '</td></tr>';
+  }).join('');
+  return '<div style="overflow-x:auto">' + tfATbl(rows || '<tr><td colspan="10">لا مخازن مطابقة للبحث</td></tr>',
+    ['الكود', 'المخزن', 'النوع', 'الفرع', 'المسؤول', 'الهاتف', 'أصناف لها رصيد', 'قيمة المخزون', 'الحالة', '']) + '</div>';
+}
+function tfABalancesHtml() {
+  var q = norm(tfAState.balQ), whs = db.warehouses;
+  var names = allItemNames().filter(function (n) { return !q || norm(n).indexOf(q) >= 0; });
+  var totalsQty = {}, totalsVal = {};
+  whs.forEach(function (w) { totalsQty[w.id] = 0; totalsVal[w.id] = 0; });
+  var grandQty = 0, grandVal = 0;
+  var rows = names.map(function (name) {
+    var st = itemStats(name), avg = +st.avg || 0;
+    var cells = whs.map(function (w) {
+      var qty = tfAWhQtyFrom(st, name, w.id), val = qty * avg;
+      totalsQty[w.id] += qty; totalsVal[w.id] += val;
+      return '<td' + (qty < -0.0005 ? ' style="color:#a02718;font-weight:bold"' : '') + '>' + fmt(qty) +
+        '<br><small class="lbl">' + fmt(val) + '</small></td>';
+    }).join('');
+    grandQty += +st.qty || 0; grandVal += +st.value || 0;
+    return '<tr><td style="text-align:right"><b>' + esc(name) + '</b>' +
+      (st.code ? '<br><small class="lbl" dir="ltr">' + esc(st.code) + '</small>' : '') + '</td>' +
+      '<td>' + fmt(avg) + '</td>' + cells +
+      '<td><b>' + fmt(st.qty) + '</b><br><small class="lbl">' + fmt(st.value) + '</small></td></tr>';
+  }).join('');
+  var totalRow = '<tr class="total"><td>الإجمالي</td><td>—</td>' + whs.map(function (w) {
+    return '<td>' + fmt(totalsQty[w.id]) + '<br><small>' + fmt(totalsVal[w.id]) + '</small></td>';
+  }).join('') + '<td>' + fmt(grandQty) + '<br><small>' + fmt(grandVal) + '</small></td></tr>';
+  var heads = ['الصنف', 'متوسط التكلفة'].concat(whs.map(function (w) {
+    return esc(w.name) + '<br><small>' + esc(w.id) + (w.active ? '' : ' — معطّل') + '</small>';
+  })).concat(['الإجمالي (= المخزون)']);
+  return '<div style="overflow-x:auto">' + tfATbl(
+    (rows || '<tr><td colspan="' + heads.length + '">لا أصناف مطابقة للبحث</td></tr>') + (rows ? totalRow : ''), heads) + '</div>' +
+    '<p class="lbl">كل خلية: الكمية وتحتها قيمتها بمتوسط التكلفة. عمود الإجمالي هو رصيد الصنف الأصلي، ' +
+    'وكمية «المخزن الرئيسي» هي الباقي بعد توزيع بقية المخازن، فلا يتغير إجمالي المخزون بالتحويلات.</p>';
+}
+
+var tfAEditingWh = null; /* id أو null للإضافة */
+function tfAWarehouseFormHtml(w) {
+  var isNew = !w, locked = w && tfASystemWh[w.id];
+  w = w || { id: '', name: '', type: 'فرع', branch: '', manager: '', phone: '', active: true };
+  var f = function (id, label, val, extra) {
+    return '<label>' + label + '<input id="tfAw-' + id + '" value="' + esc(val || '') + '" ' + (extra || '') + '></label>';
+  };
+  var types = ['رئيسي', 'فرع', 'مرتجعات', 'عبور', 'أخرى'];
+  return '<h3 style="margin-top:0">' + (isNew ? '➕ إضافة مخزن جديد' : '✏️ تعديل مخزن: ' + esc(w.name)) + '</h3>' +
+    '<div class="master-form-grid">' +
+      f('id', 'كود المخزن *', w.id, 'dir="ltr" placeholder="WH3"' + (locked ? ' disabled' : '')) +
+      f('name', 'اسم المخزن *', w.name) +
+      '<label>النوع<select id="tfAw-type">' + types.map(function (t) {
+        return '<option' + (w.type === t ? ' selected' : '') + '>' + t + '</option>';
+      }).join('') + '</select></label>' +
+      f('branch', 'الفرع', w.branch) + f('manager', 'المسؤول', w.manager) +
+      f('phone', 'الهاتف', w.phone, 'dir="ltr"') +
+      '<label>الحالة<select id="tfAw-active"' + (locked ? ' disabled' : '') + '>' +
+        '<option value="1"' + (w.active ? ' selected' : '') + '>نشط</option>' +
+        '<option value="0"' + (!w.active ? ' selected' : '') + '>معطّل</option></select></label>' +
+    '</div>' +
+    (locked ? '<p class="lbl">مخزن نظامي: كوده وحالته ثابتان حتى لا ينكسر حساب الأرصدة والتحويلات.</p>' : '') +
+    '<div class="entry-actions"><button class="btn" onclick="tfASaveWarehouse()">حفظ المخزن</button>' +
+    '<button class="btn2" onclick="tfACloseModal()">إلغاء</button></div>';
+}
+function tfAAddWarehouse() {
+  if (!requireWrite()) return;
+  tfAEnsure(); tfAEditingWh = null;
+  tfAOpenModal(tfAWarehouseFormHtml(null));
+}
+function tfAEditWarehouse(id) {
+  if (!requireWrite()) return;
+  var w = tfAWhById(id); if (!w) return;
+  tfAEditingWh = id;
+  tfAOpenModal(tfAWarehouseFormHtml(w));
+}
+function tfASaveWarehouse() {
+  if (!requireWrite()) return;
+  tfAEnsure();
+  var oldId = tfAEditingWh;
+  var id = (oldId && tfASystemWh[oldId]) ? oldId : tfAVal('tfAw-id').toUpperCase();
+  var name = tfAVal('tfAw-name');
+  if (!id || !/^[A-Z0-9][A-Z0-9_-]*$/.test(id)) { toast('كود المخزن مطلوب وبحروف إنجليزية وأرقام وشرطة فقط، مثال: WH3.', 'error'); return; }
+  if (!name) { toast('اسم المخزن مطلوب.', 'error'); return; }
+  var dup = db.warehouses.find(function (w) {
+    return w.id !== oldId && (w.id === id || norm(w.name) === norm(name));
+  });
+  if (dup) { toast('يوجد مخزن بنفس الكود أو الاسم «' + dup.id + ' — ' + dup.name + '».', 'error'); return; }
+  var data = {
+    id: id, name: name, type: tfAVal('tfAw-type'), branch: tfAVal('tfAw-branch'),
+    manager: tfAVal('tfAw-manager'), phone: tfAVal('tfAw-phone'),
+    active: (oldId && tfASystemWh[oldId]) ? true : tfAVal('tfAw-active') !== '0'
+  };
+  if (oldId) {
+    var w = tfAWhById(oldId); if (!w) return;
+    Object.assign(w, data);
+    if (oldId !== id) { /* نقل مراجع الكود القديم */
+      Object.keys(db.stockByWh).forEach(function (k) {
+        if (k.slice(k.lastIndexOf('|') + 1) === oldId) {
+          db.stockByWh[k.slice(0, k.lastIndexOf('|') + 1) + id] = db.stockByWh[k];
+          delete db.stockByWh[k];
+        }
+      });
+      db.transfers.forEach(function (tr) {
+        if (tr.from === oldId) tr.from = id;
+        if (tr.to === oldId) tr.to = id;
+      });
+      if (tfAState.tr.from === oldId) tfAState.tr.from = id;
+      if (tfAState.tr.to === oldId) tfAState.tr.to = id;
+    }
+    logAudit('تعديل مخزن', id + ' — ' + name);
+  } else {
+    db.warehouses.push(data);
+    logAudit('إضافة مخزن', id + ' — ' + name);
+  }
+  tfAEditingWh = null;
+  save(); tfACloseModal(); render();
+  toast('تم حفظ المخزن «' + name + '» (' + id + ').', 'success');
+}
+function tfAToggleWarehouse(id) {
+  if (!requireWrite()) return;
+  var w = tfAWhById(id); if (!w) return;
+  if (tfASystemWh[id]) { toast('المخازن النظامية لا تُعطَّل حتى لا ينكسر حساب الأرصدة والتحويلات.', 'warn'); return; }
+  w.active = !w.active;
+  logAudit((w.active ? 'تفعيل مخزن' : 'تعطيل مخزن'), id + ' — ' + w.name);
+  save(); render();
+  toast('تم ' + (w.active ? 'تفعيل' : 'تعطيل') + ' مخزن «' + w.name + '»' +
+    (w.active ? '.' : ' — يبقى رصيده ظاهرًا ولا يقبل تحويلات جديدة.'), 'success');
+}
+
+/* ---------------- مستندات التحويل بين المخازن ----------------
+   الدورة: مسودة ← اعتماد (حجز من المتاح، بلا حركة رصيد) ← صرف
+   (من المصدر إلى WH-TR «بضاعة في الطريق») ← استلام كامل/جزئي
+   (من WH-TR إلى الوجهة؛ النقص/التلف المسجل يذهب إلى WH-RET حتى يبقى
+   ظاهرًا ولا يتغير إجمالي المخزون) — وإلغاء قبل الصرف فقط.
+   كل الأثر في db.stockByWh فقط: لا قيود ولا ربح ولا إجمالي مخزون. */
+function tfATrById(id) {
+  tfAEnsure();
+  return db.transfers.find(function (t) { return t.id === id; }) || null;
+}
+function tfATrLineRemaining(l) {
+  return Math.round(((+l.qty || 0) - (+l.received || 0) - (+l.shortage || 0) - (+l.damaged || 0)) * 1000) / 1000;
+}
+function tfATrFormHtml() {
+  var tr = tfAState.tr;
+  if (!tr.date) tr.date = today();
+  var lines = tr.lines.map(function (l, i) {
+    var avail = (l.item && tr.from) ? tfAAvailable(l.item, tr.from, tr.editingId) : null;
+    return '<tr><td style="text-align:right"><input list="tfA-items-list" placeholder="اكتب أحرفًا من اسم الصنف واختر" ' +
+        'value="' + esc(l.item) + '" onchange="tfATrLine(' + i + ',\'item\',this.value)">' +
+        (avail !== null && norm(l.item) ? '<br><small class="lbl">المتاح في ' + esc(tfAWhName(tr.from)) + ': <b>' + fmt(avail) + '</b></small>' : '') + '</td>' +
+      '<td><input type="number" min="0" step="any" placeholder="الكمية" value="' + esc(l.qty) + '" ' +
+        'onchange="tfATrLine(' + i + ',\'qty\',this.value)"></td>' +
+      '<td><button class="btn-danger" onclick="tfATrRemoveLine(' + i + ')">حذف بند</button></td></tr>';
+  }).join('');
+  return '<h3 style="margin-top:0">' + (tr.editingId ? '✏️ تعديل مسودة تحويل رقم ' + fmt(tr.editingId) : '🔁 مستند تحويل جديد بين المخازن') + '</h3>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">' +
+      '<label>من مخزن<select id="tfA-tr-from" onchange="tfATrField(\'from\',this.value)">' + tfAWhOptions(tr.from, true) + '</select></label>' +
+      '<label>إلى مخزن<select id="tfA-tr-to" onchange="tfATrField(\'to\',this.value)">' + tfAWhOptions(tr.to, true) + '</select></label>' +
+      '<label>التاريخ<input type="date" id="tfA-tr-date" value="' + esc(tr.date) + '" onchange="tfATrField(\'date\',this.value)"></label>' +
+      '<label>سبب التحويل<input id="tfA-tr-reason" placeholder="مثال: تغذية فرع / مرتجع تالف" value="' + esc(tr.reason) + '" onchange="tfATrField(\'reason\',this.value)"></label>' +
+    '</div>' +
+    '<datalist id="tfA-items-list">' + allItemNames().map(function (n) {
+      return '<option value="' + esc(n) + '"></option>';
+    }).join('') + '</datalist>' +
+    '<div style="overflow-x:auto">' + tfATbl(lines, ['الصنف (بحث بالأحرف)', 'الكمية', '']) + '</div>' +
+    '<p class="lbl">عند إكمال بند (صنف وكمية) يظهر البند التالي تلقائيًا. الحفظ ينشئ مسودة؛ ' +
+    'الاعتماد يحجز الكمية من المتاح، والصرف ينقلها إلى «بضاعة في الطريق» حتى الاستلام.</p>' +
+    '<div class="entry-actions">' +
+      '<button class="btn" onclick="tfASaveTransfer()">' + (tr.editingId ? 'حفظ تعديل المسودة' : 'حفظ كمسودة') + '</button>' +
+      (tr.editingId ? '<button class="btn2" onclick="tfAResetTransferForm()">إلغاء التعديل</button>' : '') +
+    '</div>';
+}
+function tfARenderTransferForm() {
+  var box = tfAEl('tfA-tr-form');
+  if (box) box.innerHTML = tfATrFormHtml();
+}
+function tfATrField(field, value) {
+  tfAState.tr[field] = value;
+  if (field === 'from' || field === 'to') tfARenderTransferForm(); /* تحديث المتاح المعروض */
+}
+function tfATrLine(i, field, value) {
+  var tr = tfAState.tr;
+  if (!tr.lines[i]) return;
+  tr.lines[i][field] = value;
+  /* بند تالٍ تلقائي عند إكمال آخر بند */
+  var last = tr.lines[tr.lines.length - 1];
+  if (String(last.item || '').trim() && +last.qty > 0) tr.lines.push({ item: '', qty: '' });
+  tfARenderTransferForm();
+  var inputs = document.querySelectorAll('#tfA-tr-form tbody input, #tfA-tr-form table input');
+  var next = inputs[(tr.lines.length - 1) * 2];
+  if (next && field === 'qty') next.focus();
+}
+function tfATrRemoveLine(i) {
+  var tr = tfAState.tr;
+  tr.lines.splice(i, 1);
+  if (!tr.lines.length) tr.lines.push({ item: '', qty: '' });
+  tfARenderTransferForm();
+}
+function tfAResetTransferForm() {
+  tfAState.tr = { editingId: null, from: 'WH1', to: 'WH2', reason: '', date: today(), lines: [{ item: '', qty: '' }] };
+  tfARenderTransferForm();
+}
+/* تجميع بنود المسودة والتحقق منها؛ يعيد {lines} أو {error} */
+function tfAValidateTransfer(tr, excludeTrId) {
+  if (!tr.from || !tr.to) return { error: 'اختر مخزن المصدر ومخزن الوجهة.' };
+  if (tr.from === tr.to) return { error: 'لا يمكن التحويل إلى نفس المخزن — اختر وجهة مختلفة عن المصدر.' };
+  if (tr.from === 'WH-TR' || tr.to === 'WH-TR') return { error: '«بضاعة في الطريق» مخزن عبور تلقائي بين الصرف والاستلام، ولا يُختار مصدرًا أو وجهة.' };
+  var fromW = tfAWhById(tr.from), toW = tfAWhById(tr.to);
+  if (!fromW || !toW) return { error: 'أحد المخزنين غير موجود — حدّث الشاشة واختر من جديد.' };
+  if (!fromW.active || !toW.active) return { error: 'أحد المخزنين معطّل — فعّله أولًا أو اختر مخزنًا نشطًا.' };
+  var byItem = {}, order = [];
+  for (var i = 0; i < tr.lines.length; i++) {
+    var rawItem = String(tr.lines[i].item || '').trim(), qty = +tr.lines[i].qty;
+    if (!rawItem && !qty) continue;
+    if (!rawItem) return { error: 'بند بلا صنف — اختر الصنف بالأحرف أو احذف البند.' };
+    var canonical = allItemNames().find(function (n) { return norm(n) === norm(rawItem); });
+    if (!canonical) return { error: 'الصنف «' + rawItem + '» غير موجود في المخزون — اختره من قائمة البحث.' };
+    if (!(qty > 0)) return { error: 'كمية «' + canonical + '» يجب أن تكون أكبر من صفر.' };
+    if (!byItem[norm(canonical)]) { byItem[norm(canonical)] = { item: canonical, qty: 0 }; order.push(byItem[norm(canonical)]); }
+    byItem[norm(canonical)].qty += qty;
+  }
+  if (!order.length) return { error: 'أضف بندًا واحدًا على الأقل: صنف وكمية.' };
+  for (var j = 0; j < order.length; j++) {
+    var avail = tfAAvailable(order[j].item, tr.from, excludeTrId);
+    if (order[j].qty > avail + 0.0005) {
+      return { error: 'كمية «' + order[j].item + '» (' + fmt(order[j].qty) + ') تتجاوز المتاح في ' +
+        fromW.name + ' (' + fmt(avail) + ' بعد خصم المحجوز بتحويلات معتمدة).' };
+    }
+  }
+  return { lines: order };
+}
+function tfASaveTransfer() {
+  if (!requireWrite()) return;
+  tfAEnsure();
+  var tr = tfAState.tr;
+  tr.from = tfAVal('tfA-tr-from') || tr.from;
+  tr.to = tfAVal('tfA-tr-to') || tr.to;
+  tr.date = tfAVal('tfA-tr-date') || today();
+  tr.reason = tfAVal('tfA-tr-reason');
+  if (!requireOpen(tr.date)) return;
+  var v = tfAValidateTransfer(tr, tr.editingId);
+  if (v.error) { toast(v.error, 'error'); return; }
+  var lines = v.lines.map(function (l) {
+    return { item: l.item, qty: l.qty, received: 0, shortage: 0, damaged: 0 };
+  });
+  var rec;
+  if (tr.editingId) {
+    rec = tfATrById(tr.editingId);
+    if (!rec || rec.status !== 'draft') { toast('لا تُعدَّل إلا المسودة — هذا المستند لم يعد مسودة.', 'error'); return; }
+    rec.from = tr.from; rec.to = tr.to; rec.date = tr.date; rec.reason = tr.reason; rec.lines = lines;
+    logAudit('تعديل مسودة تحويل مخزني', 'رقم ' + rec.id + ': ' + tfAWhName(rec.from) + ' ← ' + tfAWhName(rec.to));
+  } else {
+    rec = {
+      id: ++db.seq, no: 'TR-' + String(db.seq).padStart(4, '0'),
+      from: tr.from, to: tr.to, date: tr.date, reason: tr.reason, lines: lines,
+      status: 'draft', createdAt: today(), approvedAt: '', dispatchedAt: '',
+      receivedAt: '', cancelledAt: '', receipts: []
+    };
+    db.transfers.unshift(rec);
+    logAudit('إنشاء مسودة تحويل مخزني', rec.no + ': ' + tfAWhName(rec.from) + ' ← ' + tfAWhName(rec.to) +
+      ' — ' + lines.map(function (l) { return l.item + ' × ' + fmt(l.qty); }).join('، '));
+  }
+  save(); tfAResetTransferForm(); render();
+  toast('تم حفظ مسودة التحويل ' + rec.no + ' — اعتمدها لحجز الكمية ثم اصرفها.', 'success');
+}
+function tfAEditTransfer(id) {
+  if (!requireWrite()) return;
+  var rec = tfATrById(id); if (!rec) return;
+  if (rec.status !== 'draft') { toast('لا تُعدَّل إلا المسودة قبل الاعتماد.', 'warn'); return; }
+  tfAState.tr = {
+    editingId: rec.id, from: rec.from, to: rec.to, reason: rec.reason || '', date: rec.date || today(),
+    lines: rec.lines.map(function (l) { return { item: l.item, qty: l.qty }; }).concat([{ item: '', qty: '' }])
+  };
+  tfARenderTransferForm();
+  var box = tfAEl('tfA-tr-form');
+  if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function tfAApproveTransfer(id) {
+  if (!requireWrite()) return;
+  var rec = tfATrById(id); if (!rec) return;
+  if (rec.status !== 'draft') { toast('الاعتماد للمسودات فقط.', 'warn'); return; }
+  if (!requireOpen(rec.date || today())) return;
+  var v = tfAValidateTransfer(rec, rec.id);
+  if (v.error) { toast(v.error, 'error'); return; }
+  rec.status = 'approved'; rec.approvedAt = today();
+  logAudit('اعتماد تحويل مخزني (حجز)', rec.no + ': ' + tfAWhName(rec.from) + ' ← ' + tfAWhName(rec.to));
+  save(); render();
+  toast('تم اعتماد التحويل ' + rec.no + ' وحجز كمياته من متاح ' + tfAWhName(rec.from) + ' — لم يتحرك الرصيد بعد.', 'success');
+}
+function tfADispatchTransfer(id) {
+  if (!requireWrite()) return;
+  var rec = tfATrById(id); if (!rec) return;
+  if (rec.status !== 'approved') { toast('الصرف بعد الاعتماد فقط — اعتمد المسودة أولًا لحجز الكمية.', 'warn'); return; }
+  if (!requireOpen(today())) return;
+  var v = tfAValidateTransfer(rec, rec.id); /* إعادة فحص المتاح لحظة الصرف */
+  if (v.error) { toast(v.error, 'error'); return; }
+  rec.lines.forEach(function (l) {
+    tfAAdjust(l.item, rec.from, -(+l.qty || 0));   /* WH1: بلا كتابة، ينقص كباقٍ */
+    tfAAdjust(l.item, 'WH-TR', +(+l.qty || 0));    /* يدخل بضاعة في الطريق */
+  });
+  rec.status = 'dispatched'; rec.dispatchedAt = today();
+  logAudit('صرف تحويل مخزني', rec.no + ': ' + tfAWhName(rec.from) + ' ← بضاعة في الطريق (وجهته ' + tfAWhName(rec.to) + ')');
+  save(); render();
+  toast('تم صرف التحويل ' + rec.no + ' — الكميات الآن في «بضاعة في الطريق» حتى استلام ' + tfAWhName(rec.to) + '.', 'success');
+}
+function tfACancelTransfer(id) {
+  if (!requireWrite()) return;
+  var rec = tfATrById(id); if (!rec) return;
+  if (['draft', 'approved'].indexOf(rec.status) < 0) {
+    toast('الإلغاء قبل الصرف فقط — بعد الصرف تُستلم الكميات أو تُسجل نقصًا/تلفًا.', 'warn'); return;
+  }
+  if (!confirm('إلغاء مستند التحويل ' + rec.no + '؟' +
+    (rec.status === 'approved' ? ' سيُفك حجز كمياته من المتاح.' : ''))) return;
+  rec.status = 'cancelled'; rec.cancelledAt = today();
+  logAudit('إلغاء تحويل مخزني', rec.no + ': ' + tfAWhName(rec.from) + ' ← ' + tfAWhName(rec.to));
+  if (tfAState.tr.editingId === rec.id) tfAResetTransferForm();
+  save(); render();
+  toast('تم إلغاء التحويل ' + rec.no + ' دون أي أثر على الأرصدة.', 'success');
+}
+/* الاستلام: كامل أو جزئي، مع تسجيل نقص/تلف لكل بند */
+var tfAReceivingId = null;
+function tfAReceiveTransfer(id) {
+  if (!requireWrite()) return;
+  var rec = tfATrById(id); if (!rec) return;
+  if (['dispatched', 'partially_received'].indexOf(rec.status) < 0) {
+    toast('الاستلام بعد الصرف فقط.', 'warn'); return;
+  }
+  tfAReceivingId = id;
+  var rows = rec.lines.map(function (l, i) {
+    var rem = tfATrLineRemaining(l);
+    return '<tr><td style="text-align:right"><b>' + esc(l.item) + '</b><br><small class="lbl">مصروف ' + fmt(l.qty) +
+      ' — مستلم سابقًا ' + fmt(l.received) + ' — المتبقي في الطريق <b>' + fmt(rem) + '</b></small></td>' +
+      '<td><input type="number" min="0" step="any" id="tfArc-rec-' + i + '" value="' + esc(rem) + '"></td>' +
+      '<td><input type="number" min="0" step="any" id="tfArc-short-' + i + '" value="0"></td>' +
+      '<td><input type="number" min="0" step="any" id="tfArc-dmg-' + i + '" value="0"></td></tr>';
+  }).join('');
+  tfAOpenModal(
+    '<h3 style="margin-top:0">📥 استلام تحويل ' + esc(rec.no) + ' في ' + esc(tfAWhName(rec.to)) + '</h3>' +
+    '<p class="lbl">المستلم يدخل مخزن الوجهة، والنقص/التلف يُسجل ويذهب إلى «مخزن المرتجعات» حتى يبقى ظاهرًا للمتابعة ' +
+    'ولا يتغير إجمالي المخزون. اترك جزءًا من المتبقي بلا تسجيل لاستلامه لاحقًا (استلام جزئي).</p>' +
+    '<div style="overflow-x:auto">' + tfATbl(rows, ['الصنف', 'مستلم الآن', 'نقص', 'تلف']) + '</div>' +
+    '<label>ملاحظة الاستلام<input id="tfArc-note" placeholder="اختيارية"></label>' +
+    '<div class="entry-actions"><button class="btn" onclick="tfAConfirmReceive()">تأكيد الاستلام</button>' +
+    '<button class="btn2" onclick="tfACloseModal()">إلغاء</button></div>');
+}
+function tfAConfirmReceive() {
+  if (!requireWrite()) return;
+  var rec = tfATrById(tfAReceivingId); if (!rec) return;
+  if (!requireOpen(today())) return;
+  var entries = [], any = false;
+  for (var i = 0; i < rec.lines.length; i++) {
+    var l = rec.lines[i], rem = tfATrLineRemaining(l);
+    var got = tfANum(tfAVal('tfArc-rec-' + i)), short = tfANum(tfAVal('tfArc-short-' + i)), dmg = tfANum(tfAVal('tfArc-dmg-' + i));
+    if (got < 0 || short < 0 || dmg < 0) { toast('كميات الاستلام والنقص والتلف لا تكون سالبة.', 'error'); return; }
+    if (got + short + dmg > rem + 0.0005) {
+      toast('مجموع المستلم والنقص والتلف لـ«' + l.item + '» (' + fmt(got + short + dmg) +
+        ') يتجاوز المتبقي في الطريق (' + fmt(rem) + ').', 'error'); return;
+    }
+    if (got + short + dmg > 0) any = true;
+    entries.push({ item: l.item, received: got, shortage: short, damaged: dmg });
+  }
+  if (!any) { toast('سجّل كمية مستلمة أو نقصًا/تلفًا في بند واحد على الأقل.', 'error'); return; }
+  entries.forEach(function (e, i) {
+    var l = rec.lines[i];
+    l.received = (+l.received || 0) + e.received;
+    l.shortage = (+l.shortage || 0) + e.shortage;
+    l.damaged = (+l.damaged || 0) + e.damaged;
+    tfAAdjust(e.item, 'WH-TR', -(e.received + e.shortage + e.damaged)); /* يخرج من الطريق */
+    tfAAdjust(e.item, rec.to, e.received);                              /* المستلم للوجهة (WH1 كباقٍ) */
+    tfAAdjust(e.item, 'WH-RET', e.shortage + e.damaged);                /* النقص/التلف للمرتجعات */
+  });
+  rec.receipts = rec.receipts || [];
+  rec.receipts.push({ date: today(), note: tfAVal('tfArc-note'), lines: entries });
+  rec.receivedAt = today();
+  var remaining = rec.lines.reduce(function (s, l) { return s + tfATrLineRemaining(l); }, 0);
+  var loss = rec.lines.reduce(function (s, l) { return s + (+l.shortage || 0) + (+l.damaged || 0); }, 0);
+  rec.status = remaining > 0.0005 ? 'partially_received' : (loss > 0 ? 'received_with_shortage' : 'received');
+  logAudit('استلام تحويل مخزني', rec.no + ' في ' + tfAWhName(rec.to) + ' — الحالة: ' + tfATrStatusLabel[rec.status] +
+    (loss ? ' — نقص/تلف ' + fmt(loss) + ' إلى مخزن المرتجعات' : ''));
+  tfAReceivingId = null;
+  save(); tfACloseModal(); render();
+  toast('تم تسجيل الاستلام للتحويل ' + rec.no + ' — الحالة الآن: ' + tfATrStatusLabel[rec.status] + '.', 'success');
+}
+function tfATransferListHtml() {
+  var q = norm(tfAState.trQ), st = tfAState.trStatus;
+  var rows = db.transfers.filter(function (rec) {
+    if (st !== 'all' && rec.status !== st) return false;
+    if (!q) return true;
+    var hay = norm([rec.no, tfAWhName(rec.from), tfAWhName(rec.to), rec.reason,
+      rec.lines.map(function (l) { return l.item; }).join(' ')].join(' '));
+    return hay.indexOf(q) >= 0;
+  }).map(function (rec) {
+    var linesHtml = rec.lines.map(function (l) {
+      var extra = '';
+      if (+l.received) extra += ' — مستلم ' + fmt(l.received);
+      if (+l.shortage) extra += ' — نقص ' + fmt(l.shortage);
+      if (+l.damaged) extra += ' — تلف ' + fmt(l.damaged);
+      var rem = tfATrLineRemaining(l);
+      if (['dispatched', 'partially_received'].indexOf(rec.status) >= 0 && rem > 0) extra += ' — في الطريق ' + fmt(rem);
+      return esc(l.item) + ' × ' + fmt(l.qty) + extra;
+    }).join('<br>');
+    var dates = 'إنشاء ' + esc(rec.createdAt || rec.date || '—') +
+      (rec.approvedAt ? '<br>اعتماد ' + esc(rec.approvedAt) : '') +
+      (rec.dispatchedAt ? '<br>صرف ' + esc(rec.dispatchedAt) : '') +
+      (rec.receivedAt ? '<br>آخر استلام ' + esc(rec.receivedAt) : '') +
+      (rec.cancelledAt ? '<br>إلغاء ' + esc(rec.cancelledAt) : '');
+    var actions = '';
+    if (rec.status === 'draft') actions +=
+      '<button class="btn2" onclick="tfAEditTransfer(' + rec.id + ')">✏️ تعديل</button> ' +
+      '<button class="btn" onclick="tfAApproveTransfer(' + rec.id + ')">اعتماد (حجز)</button> ' +
+      '<button class="btn-danger" onclick="tfACancelTransfer(' + rec.id + ')">إلغاء</button> ';
+    if (rec.status === 'approved') actions +=
+      '<button class="btn" onclick="tfADispatchTransfer(' + rec.id + ')">صرف</button> ' +
+      '<button class="btn-danger" onclick="tfACancelTransfer(' + rec.id + ')">إلغاء</button> ';
+    if (['dispatched', 'partially_received'].indexOf(rec.status) >= 0) actions +=
+      '<button class="btn" onclick="tfAReceiveTransfer(' + rec.id + ')">📥 استلام</button> ';
+    actions += '<button class="btn2" onclick="tfAPrintTransfer(' + rec.id + ')">🖨 إذن تحويل</button>';
+    return '<tr><td dir="ltr">' + esc(rec.no) + '<br><small class="lbl">' + esc(rec.date || '') + '</small></td>' +
+      '<td>' + esc(tfAWhName(rec.from)) + ' ← ' + esc(tfAWhName(rec.to)) +
+        (rec.reason ? '<br><small class="lbl">' + esc(rec.reason) + '</small>' : '') + '</td>' +
+      '<td style="text-align:right">' + linesHtml + '</td>' +
+      '<td>' + tfABadge(tfATrStatusLabel[rec.status] || rec.status, tfATrStatusKind[rec.status] || 'info') + '</td>' +
+      '<td><small>' + dates + '</small></td>' +
+      '<td style="white-space:nowrap">' + actions + '</td></tr>';
+  }).join('');
+  return '<div style="overflow-x:auto">' + tfATbl(rows || '<tr><td colspan="6">لا مستندات تحويل مطابقة</td></tr>',
+    ['رقم المستند', 'من ← إلى', 'البنود', 'الحالة', 'التواريخ', '']) + '</div>';
+}
+function tfAPrintTransfer(id) {
+  var rec = tfATrById(id); if (!rec) return;
+  var rows = rec.lines.map(function (l) {
+    return '<tr><td style="text-align:right">' + esc(l.item) + '</td><td>' + fmt(l.qty) + '</td><td>' +
+      fmt(l.received) + '</td><td>' + fmt((+l.shortage || 0) + (+l.damaged || 0)) + '</td></tr>';
+  }).join('');
+  var body = '<div class="doc-body">' +
+    '<div class="doc-meta"><span>رقم المستند: <b>' + esc(rec.no) + '</b></span>' +
+    '<span>التاريخ: <b>' + esc(rec.date || '') + '</b></span>' +
+    '<span>الحالة: <b>' + esc(tfATrStatusLabel[rec.status] || rec.status) + '</b></span></div>' +
+    '<p>من مخزن: <b>' + esc(tfAWhName(rec.from)) + ' (' + esc(rec.from) + ')</b> — إلى مخزن: <b>' +
+    esc(tfAWhName(rec.to)) + ' (' + esc(rec.to) + ')</b>' +
+    (rec.reason ? '<br>سبب التحويل: ' + esc(rec.reason) : '') + '</p>' +
+    tfATbl(rows, ['الصنف', 'الكمية المحولة', 'المستلم', 'نقص/تلف']) +
+    '<p class="lbl">إنشاء ' + esc(rec.createdAt || '—') +
+    (rec.approvedAt ? ' — اعتماد ' + esc(rec.approvedAt) : '') +
+    (rec.dispatchedAt ? ' — صرف ' + esc(rec.dispatchedAt) : '') +
+    (rec.receivedAt ? ' — استلام ' + esc(rec.receivedAt) : '') + '</p>' +
+    '<div class="sign"><div>أمين مخزن المصدر</div><div>الناقل</div><div>أمين مخزن الوجهة</div></div></div>';
+  var inner = (typeof docHead === 'function' ? docHead('إذن تحويل مخزني') : '<h3>إذن تحويل مخزني</h3>') +
+    body + (typeof docFoot !== 'undefined' ? docFoot : '');
+  if (typeof printHtml === 'function') printHtml(inner);
+  else toast('الطباعة غير متاحة في هذه النسخة.', 'warn');
+}
+
+/* ---------------- حقن قسم المخازن وزر التنقل ---------------- */
+function tfARenderWarehouses() {
+  var app = tfAEl('app');
+  if (!app) return;
+  var sec = tfAEl('warehouses');
+  if (!sec) {
+    sec = document.createElement('section');
+    sec.id = 'warehouses';
+    app.appendChild(sec);
+  }
+  var totalVal = db.warehouses.reduce(function (s, w) { return s + tfAWhValue(w.id); }, 0);
+  var inTransit = db.transfers.filter(function (t) {
+    return ['dispatched', 'partially_received'].indexOf(t.status) >= 0;
+  }).length;
+  sec.innerHTML =
+    '<h2>المخازن والتحويلات بينها</h2>' +
+    '<div class="hint">💡 رصيد كل صنف موزع على المخازن ومجموعها دائمًا هو رصيد المخزون الأصلي: ' +
+    '«المخزن الرئيسي» هو الباقي، و«بضاعة في الطريق» تحمل المصروف حتى الاستلام، و«مخزن المرتجعات» يستقبل المرتجعات والنقص/التلف المسجل. ' +
+    'التحويل لا يغير إجمالي المخزون ولا الربح.</div>' +
+    '<p>' + tfABadge(fmt(db.warehouses.length) + ' مخزن', 'info') + ' ' +
+      tfABadge('قيمة المخزون الكلية: ' + money(totalVal), 'gold') + ' ' +
+      tfABadge('تحويلات في الطريق: ' + fmt(inTransit), inTransit ? 'warn' : 'ok') + '</p>' +
+
+    '<div class="card"><h3 style="margin-top:0">إدارة المخازن</h3>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">' +
+        '<label>بحث<input placeholder="كود / اسم / فرع / مسؤول" value="' + esc(tfAState.whQ) + '" ' +
+          'oninput="tfAState.whQ=this.value;document.getElementById(\'tfA-wh-list\').innerHTML=tfAWhListHtml()"></label>' +
+        '<button class="btn" onclick="tfAAddWarehouse()">➕ إضافة مخزن</button>' +
+      '</div><div id="tfA-wh-list">' + tfAWhListHtml() + '</div></div>' +
+
+    '<div class="card" style="margin-top:14px"><h3 style="margin-top:0">أرصدة الأصناف في كل مخزن</h3>' +
+      '<label>بحث عن صنف<input placeholder="اكتب أحرفًا من اسم الصنف" value="' + esc(tfAState.balQ) + '" ' +
+        'oninput="tfAState.balQ=this.value;document.getElementById(\'tfA-balances\').innerHTML=tfABalancesHtml()"></label>' +
+      '<div id="tfA-balances">' + tfABalancesHtml() + '</div></div>' +
+
+    '<div class="card" style="margin-top:14px"><div id="tfA-tr-form">' + tfATrFormHtml() + '</div></div>' +
+
+    '<div class="card" style="margin-top:14px"><h3 style="margin-top:0">مستندات التحويل</h3>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">' +
+        '<label>بحث<input placeholder="رقم / مخزن / صنف / سبب" value="' + esc(tfAState.trQ) + '" ' +
+          'oninput="tfAState.trQ=this.value;document.getElementById(\'tfA-tr-list\').innerHTML=tfATransferListHtml()"></label>' +
+        '<label>الحالة<select onchange="tfAState.trStatus=this.value;document.getElementById(\'tfA-tr-list\').innerHTML=tfATransferListHtml()">' +
+          '<option value="all"' + (tfAState.trStatus === 'all' ? ' selected' : '') + '>الكل</option>' +
+          Object.keys(tfATrStatusLabel).map(function (s) {
+            return '<option value="' + s + '"' + (tfAState.trStatus === s ? ' selected' : '') + '>' + tfATrStatusLabel[s] + '</option>';
+          }).join('') + '</select></label>' +
+      '</div><div id="tfA-tr-list">' + tfATransferListHtml() + '</div></div>';
+}
+function tfAInjectNav() {
+  var nav = tfAEl('nav');
+  if (!nav) return;
+  var btn = nav.querySelector('button[data-t="warehouses"]');
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('data-t', 'warehouses');
+    btn.setAttribute('onclick', "show('warehouses')");
+    btn.textContent = 'المخازن والتحويلات';
+    /* داخل مجموعة «الموديولات» إن وجدت، وإلا قبل اختيار العملة/المساعدة */
+    var groups = nav.querySelectorAll('.nav-group .nav-sub');
+    if (groups.length > 1) groups[1].appendChild(btn);
+    else {
+      var anchor = nav.querySelector('.nav-currency, .nav-help');
+      if (anchor) nav.insertBefore(btn, anchor); else nav.appendChild(btn);
+    }
+  }
+  /* مزامنة الحالة النشطة لأن show() الأصلية لا تعرف القسم الجديد في مجموعاتها */
+  var sec = tfAEl('warehouses');
+  var on = !!(sec && sec.classList.contains('on'));
+  btn.classList.toggle('on', on);
+  if (on) {
+    var group = btn.closest('.nav-group');
+    if (group) {
+      group.classList.add('open');
+      var head = group.querySelector('button');
+      if (head) head.setAttribute('aria-expanded', 'true');
+    }
+  }
+}
+
+/* ---------------- نقطة الربط: تُستدعى بعد كل render() ---------------- */
+function tfAEnhance() {
+  var changed = tfAEnsure();
+  if (changed && typeof save === 'function') save();
+  ['customers', 'suppliers', 'employees'].forEach(tfARenderMasterPanel);
+  tfARenderWarehouses();
+  tfAInjectNav();
+}
+
+/* تهيئة البيانات فقط عند الدمج؛ الواجهة تُبنى بأول tfAEnhance() بعد render() */
+tfAEnsure();
+
+
+/* ===== modules patch: b-documents.js ===== */
+/* ============================================================================
+   TechFinance — Patch B: دورة حياة المستندات + تخصيص المدفوعات + تصحيح
+   مؤشرات الرئيسية + منع المخزون السالب + إجراءات الشيكات
+   ----------------------------------------------------------------------------
+   يُدمج هذا الملف داخل نفس <script> في index.html قبل استدعاء render()
+   الأخيرة، فيعتمد على الـglobals الموجودة:
+   db, save, render, show, toast, esc, fmt, money, norm, today, plus30,
+   totals, partyBalance, itemStats, logAudit, requireWrite, requireOpen,
+   postTx, postReturn, addVoucher, delTx, settleCheque, renderDashHero,
+   cart, cartTotal — إضافة إلى linesOf, vn, curSym إن وُجدت.
+   لا مكتبات خارجية. كل الدوال الجديدة مسبوقة بـ tfB عدا ما طُلب باسمه.
+   ============================================================================ */
+
+/* ---------- أدوات داخلية ---------- */
+var tfBEps = 0.005;
+function tfBR2(n) { return Math.round((+n || 0) * 100) / 100; }
+function tfBLinesOf(tx) {
+  if (typeof linesOf === 'function') return linesOf(tx);
+  return (tx && tx.lines && tx.lines.length) ? tx.lines
+    : [{ item: tx && tx.item, qty: (tx && tx.qty) || 0, price: (tx && tx.price) || 0 }];
+}
+function tfBEnsure() {
+  if (!Array.isArray(db.allocations)) db.allocations = [];
+  ['sales', 'purchases', 'returns', 'vouchers'].forEach(function (k) {
+    if (!Array.isArray(db[k])) db[k] = [];
+  });
+  return db.allocations;
+}
+function tfBIsCancelled(doc) { return !!doc && (doc.status === 'cancelled' || !!doc.cancelledBy); }
+function tfBIsReversal(doc) { return !!doc && doc.reversalOf != null; }
+function tfBDocLabel(kind, doc) {
+  var no = (doc && (doc.no || doc.id)) || '';
+  if (kind === 'sales') return 'فاتورة بيع رقم ' + no;
+  if (kind === 'purchases') return 'فاتورة شراء رقم ' + no;
+  if (kind === 'returns') return 'مرتجع ' + (doc && doc.kind === 'purchases' ? 'شراء' : 'بيع') + ' رقم ' + no;
+  if (kind === 'vouchers') {
+    var t = (typeof vn !== 'undefined' && vn[doc.type]) || doc.type || 'سند';
+    return t + ' رقم ' + no;
+  }
+  return 'مستند رقم ' + no;
+}
+
+/* ============================================================================
+   1) دورة حياة المستندات: لا حذف لمرحّل — إلغاء بمستند عكسي مرتبط
+   ----------------------------------------------------------------------------
+   - مسودة (status==='draft') فقط تُحذف فعليًا.
+   - المرحّل: يُنشأ مستند عكسي بنفس النوع/الطرف، بسطور كمية سالبة وtotal
+     سالب (للسند: amt سالب)، فيعكس أثره في totals() وitemStats() و
+     partyBalance() لأنها كلها تجمع القيم كما هي. الأصل يصبح
+     status='cancelled' مع cancelledBy = رقم العكسي.
+   - تاريخ العكسي = اليوم، فلا يُكتب شيء داخل شهر مقفل؛ ويُمنع الإلغاء
+     إن كان شهر اليوم نفسه مقفلًا (requireOpen).
+   - يُمنع إلغاء العكسي نفسه أو إلغاء الملغي مرة ثانية.
+   - شيك معلّق (pending) أو مرتجع (bounced) لم يؤثر أصلًا في النقدية،
+     لذا يُعلَّم cancelled فقط دون عكسي مرحّل — عكسي done بمبلغ سالب هنا
+     كان سيخلق أثرًا نقديًا وهميًا.
+   - تخصيصات المستند الملغي تُزال، فيعود مبلغ السند دفعة مقدمة غير مخصصة.
+   ============================================================================ */
+function tfBCancelDoc(kind, id) {
+  if (!requireWrite()) return false;
+  tfBEnsure();
+  var list = db[kind] || [];
+  var doc = list.find(function (x) { return String(x.id) === String(id); });
+  if (!doc) { toast('المستند غير موجود — ربما أُلغي أو حُذف من قبل.', 'error'); return false; }
+  var label = tfBDocLabel(kind, doc);
+
+  if (doc.status === 'draft') {
+    if (!confirm('حذف ' + label + '؟ هذه مسودة غير مرحّلة، وسيُحذف نهائيًا.')) return false;
+    db[kind] = list.filter(function (x) { return String(x.id) !== String(id); });
+    db.allocations = db.allocations.filter(function (a) {
+      return !(a.docKind === kind && String(a.docId) === String(id)) &&
+             !(kind === 'vouchers' && String(a.voucherId) === String(id));
+    });
+    logAudit('حذف مسودة', label + ' — ' + (doc.name || ''));
+    save(); render();
+    toast('تم حذف المسودة: ' + label, 'success');
+    return true;
+  }
+
+  if (tfBIsReversal(doc)) {
+    toast('لا يمكن إلغاء المستند العكسي نفسه (' + label + ') — هو مستند الإلغاء للمستند رقم ' + doc.reversalOf + '.', 'error');
+    return false;
+  }
+  if (tfBIsCancelled(doc)) {
+    toast(label + ' ملغي من قبل' + (doc.cancelledBy ? ' بالمستند العكسي رقم ' + doc.cancelledBy : '') + ' — لا يُلغى مرتين.', 'error');
+    return false;
+  }
+
+  var isVoucher = kind === 'vouchers';
+  var notPosted = isVoucher && doc.status !== 'done'; /* pending / bounced */
+  var amount = isVoucher ? (+doc.amt || 0) : (+doc.total || 0);
+  var allocCount = db.allocations.filter(function (a) {
+    return (a.docKind === kind && String(a.docId) === String(id)) ||
+           (isVoucher && String(a.voucherId) === String(id));
+  }).length;
+
+  var msg = 'إلغاء ' + label + ' (' + (doc.name || '') + ' — ' + fmt(amount) + ')؟\n' +
+    'المستند المرحّل لا يُحذف؛ سيُنشأ مستند عكسي مرتبط بتاريخ اليوم (' + today() + ') يعكس أثره في المخزون والأرصدة والتقارير، ويبقى الأصل ظاهرًا بحالة «ملغاة».';
+  if (notPosted) msg = 'إلغاء ' + label + ' (' + (doc.name || '') + ' — ' + fmt(amount) + ')؟\n' +
+    'هذا الشيك غير محصّل/مصروف بعد ولم يؤثر في النقدية، فسيُعلَّم «ملغيًا» دون مستند عكسي.';
+  if (allocCount) msg += '\nتنبيه: توجد ' + allocCount + ' تخصيصات مدفوعات مرتبطة بهذا المستند وستُزال، فيعود مبلغها غير مخصص (دفعة مقدمة).';
+  if (!confirm(msg)) return false;
+  if (!requireOpen(today())) return false; /* العكسي بتاريخ اليوم: احترام الشهر المقفل */
+
+  var newId = null;
+  if (!notPosted) {
+    newId = ++db.seq;
+    var rev = JSON.parse(JSON.stringify(doc));
+    rev.id = newId;
+    if ('no' in rev || kind === 'sales' || kind === 'purchases') rev.no = newId;
+    rev.reversalOf = doc.id;
+    rev.date = today();
+    rev.note = ((doc.note ? doc.note + ' — ' : '') + 'مستند عكسي لإلغاء ' + label).trim();
+    if (isVoucher) {
+      rev.amt = -amount;
+      rev.status = 'done';
+      delete rev.settledDate; delete rev.bouncedDate; delete rev.bounceFee;
+    } else {
+      rev.lines = tfBLinesOf(doc).map(function (l) {
+        return { item: l.item, qty: -(+l.qty || 0), price: +l.price || 0 };
+      });
+      rev.total = -amount;
+      rev.status = 'posted';
+      /* المرتجع العكسي يحتفظ برابط الفاتورة (refId/docId) إن وُجد لينعكس
+         أثره في متبقي الفاتورة، لكن tfBLinkedReturns تستبعد الملغي والعكسي معًا. */
+    }
+    delete rev.cancelledBy; delete rev.cancelledDate;
+    db[kind].push(rev);
+  }
+  doc.status = 'cancelled';
+  doc.cancelledBy = newId;
+  doc.cancelledDate = today();
+  if (allocCount) {
+    db.allocations = db.allocations.filter(function (a) {
+      return !(a.docKind === kind && String(a.docId) === String(id)) &&
+             !(isVoucher && String(a.voucherId) === String(id));
+    });
+  }
+  logAudit('إلغاء مستند بمستند عكسي',
+    label + ' — ' + (doc.name || '') + ' — ' + fmt(amount) +
+    (newId ? ' — العكسي رقم ' + newId : ' — دون عكسي (غير مرحّل)'));
+  save(); render();
+  toast('تم إلغاء ' + label + (newId ? ' بالمستند العكسي رقم ' + newId : '') + ' وتحديث المخزون والأرصدة والتقارير.', 'success');
+  return true;
+}
+
+/* ============================================================================
+   2) تخصيص المدفوعات على الفواتير
+   db.allocations = [{voucherId, docKind:'sales'|'purchases', docId, amt}]
+   التخصيص ربط تحليلي فقط: لا يغيّر totals() ولا partyBalance() (السند
+   والفاتورة مرحّلان أصلًا)؛ يغيّر فقط «متبقي الفاتورة» وحالتها.
+   ============================================================================ */
+function tfBVoucherDocKind(v) {
+  if (!v) return null;
+  if (v.type === 'receipt' || v.type === 'chequeIn') return 'sales';
+  if (v.type === 'payment' || v.type === 'chequeOut') return 'purchases';
+  return null; /* عهد/نثريات/استرجاعات لا تُخصص على فواتير */
+}
+function tfBAllocatableVoucher(v) {
+  return !!v && v.status === 'done' && (+v.amt || 0) > 0 &&
+    !tfBIsCancelled(v) && !tfBIsReversal(v) && !!tfBVoucherDocKind(v);
+}
+function tfBVoucherAllocated(voucherId) {
+  tfBEnsure();
+  return tfBR2(db.allocations
+    .filter(function (a) { return String(a.voucherId) === String(voucherId); })
+    .reduce(function (s, a) { return s + (+a.amt || 0); }, 0));
+}
+function tfBVoucherAdvance(v) { /* الزائد غير المخصص = دفعة مقدمة */
+  if (!v) return 0;
+  return Math.max(0, tfBR2((+v.amt || 0) - tfBVoucherAllocated(v.id)));
+}
+function tfBLinkedReturns(kind, id) {
+  /* مرتجعات مرتبطة صراحة بالفاتورة عبر refId/docId/invoiceId/refDocId.
+     المرتجعات الحالية في البرنامج غير مرتبطة بفاتورة، فلا تُخصم من
+     متبقي فاتورة بعينها (خصمها من كل فواتير الطرف كان سيضاعف الأثر)؛
+     أثرها يظهر في رصيد الطرف الإجمالي كما هو. الملغي والعكسي مستبعدان معًا. */
+  return tfBR2((db.returns || [])
+    .filter(function (r) {
+      var ref = r.refId != null ? r.refId : (r.docId != null ? r.docId :
+        (r.invoiceId != null ? r.invoiceId : r.refDocId));
+      return r.kind === kind && ref != null && String(ref) === String(id) &&
+        !tfBIsCancelled(r) && !tfBIsReversal(r);
+    })
+    .reduce(function (s, r) { return s + (+r.total || 0); }, 0));
+}
+function tfBDocPaid(kind, id) {
+  tfBEnsure();
+  return tfBR2(db.allocations
+    .filter(function (a) {
+      if (a.docKind !== kind || String(a.docId) !== String(id)) return false;
+      var v = (db.vouchers || []).find(function (x) { return String(x.id) === String(a.voucherId); });
+      return !!v && v.status === 'done' && !tfBIsCancelled(v) && !tfBIsReversal(v);
+    })
+    .reduce(function (s, a) { return s + (+a.amt || 0); }, 0));
+}
+function tfBFindDoc(kind, docOrId) {
+  if (docOrId && typeof docOrId === 'object') return docOrId;
+  return (db[kind] || []).find(function (x) { return String(x.id) === String(docOrId); }) || null;
+}
+function tfBDocRemaining(kind, id) {
+  var doc = tfBFindDoc(kind, id);
+  if (!doc || tfBIsCancelled(doc) || tfBIsReversal(doc) || doc.status === 'draft') return 0;
+  return Math.max(0, tfBR2((+doc.total || 0) - tfBLinkedReturns(kind, doc.id) - tfBDocPaid(kind, doc.id)));
+}
+function tfBDocStatus(kind, doc) {
+  var d = tfBFindDoc(kind, doc);
+  if (!d) return 'ملغاة';
+  if (tfBIsReversal(d)) return 'عكسية';
+  if (tfBIsCancelled(d)) return 'ملغاة';
+  if (d.status === 'draft') return 'مسودة';
+  var remaining = tfBDocRemaining(kind, d.id);
+  if (remaining <= tfBEps) return 'مدفوعة';
+  if (d.due && d.due < today()) return 'متأخرة'; /* التأخر يقدَّم على الجزئية */
+  if (tfBDocPaid(kind, d.id) > tfBEps || tfBLinkedReturns(kind, d.id) > tfBEps) return 'مدفوعة جزئيًا';
+  return 'مفتوحة';
+}
+function tfBOpenDocs(kind, party) {
+  return (db[kind] || [])
+    .filter(function (d) {
+      return !tfBIsCancelled(d) && !tfBIsReversal(d) && d.status !== 'draft' &&
+        (!party || norm(d.name) === norm(party)) &&
+        tfBDocRemaining(kind, d.id) > tfBEps;
+    })
+    .sort(function (a, b) {
+      return String(a.due || '9999-12-31').localeCompare(String(b.due || '9999-12-31')) ||
+        String(a.date || '').localeCompare(String(b.date || '')) || (a.id - b.id);
+    });
+}
+function tfBStatusBadge(st) {
+  var cls = st === 'مدفوعة' ? 'ok' : st === 'متأخرة' || st === 'ملغاة' ? 'bad'
+    : st === 'مدفوعة جزئيًا' ? 'warn' : 'info';
+  return '<span class="status-badge ' + cls + '">' + esc(st) + '</span>';
+}
+
+/* ---------- واجهة التخصيص والشيكات داخل قسم vouchers ---------- */
+var tfBAllocSel = null;      /* رقم السند المختار للتخصيص */
+var tfBAllocDraft = {};      /* مبالغ مكتوبة لم تُحفظ بعد: "voucherId:docId" -> قيمة */
+
+function tfBCaptureAllocDraft() {
+  document.querySelectorAll('.tfb-alloc-amt').forEach(function (inp) {
+    tfBAllocDraft[inp.dataset.voucher + ':' + inp.dataset.doc] = inp.value;
+  });
+}
+function tfBAllocPanelHtml() {
+  tfBEnsure();
+  var vouchers = (db.vouchers || []).filter(tfBAllocatableVoucher)
+    .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (b.id - a.id); });
+  var head = '<h3>تخصيص المدفوعات على الفواتير</h3>' +
+    '<div class="hint">اختر سند قبض من عميل أو سند صرف لمورد، ووزّع مبلغه على فواتير الطرف المفتوحة. ' +
+    'ما يزيد عن الفواتير يبقى <b>دفعة مقدمة</b> غير مخصصة. التخصيص لا يغيّر النقدية ولا رصيد الطرف — يوضّح فقط متبقي كل فاتورة وحالتها. ' +
+    'الشيكات المعلّقة لا تُخصص حتى تُحصَّل/تُصرف.</div>';
+  if (!vouchers.length) {
+    return head + '<p class="lbl">لا سندات قبض/صرف مرحّلة قابلة للتخصيص بعد — رحّل سند قبض من عميل أو سند صرف لمورد أولًا.</p>';
+  }
+  var sel = vouchers.find(function (v) { return String(v.id) === String(tfBAllocSel); }) || vouchers[0];
+  tfBAllocSel = sel.id;
+  var kind = tfBVoucherDocKind(sel);
+  var allocated = tfBVoucherAllocated(sel.id);
+  var advance = tfBVoucherAdvance(sel);
+  var opts = vouchers.map(function (v) {
+    var vnName = (typeof vn !== 'undefined' && vn[v.type]) || v.type;
+    return '<option value="' + v.id + '"' + (String(v.id) === String(sel.id) ? ' selected' : '') + '>' +
+      esc(vnName) + ' رقم ' + v.id + ' — ' + esc(v.name) + ' — ' + fmt(v.amt) +
+      ' (مخصص ' + fmt(tfBVoucherAllocated(v.id)) + '، مقدمة ' + fmt(tfBVoucherAdvance(v)) + ')</option>';
+  }).join('');
+  var open = tfBOpenDocs(kind, sel.name);
+  /* فواتير خُصص لها من هذا السند ولم تعد مفتوحة (اكتملت) تظهر أيضًا للتعديل */
+  var shown = open.slice();
+  db.allocations.filter(function (a) { return String(a.voucherId) === String(sel.id); })
+    .forEach(function (a) {
+      var d = tfBFindDoc(kind, a.docId);
+      if (d && !shown.some(function (x) { return String(x.id) === String(d.id); })) shown.push(d);
+    });
+  var rows = shown.map(function (d) {
+    var mine = db.allocations
+      .filter(function (a) { return String(a.voucherId) === String(sel.id) && String(a.docId) === String(d.id); })
+      .reduce(function (s, a) { return s + (+a.amt || 0); }, 0);
+    var draft = tfBAllocDraft[sel.id + ':' + d.id];
+    var val = draft != null && draft !== '' ? draft : (mine > 0 ? mine : '');
+    var remaining = tfBDocRemaining(kind, d.id);
+    return '<tr><td>' + (kind === 'sales' ? 'INV-' : 'PUR-') + (d.no || d.id) + '</td><td>' + (d.date || '') +
+      '</td><td>' + (d.due || '—') + '</td><td>' + fmt(d.total) + '</td><td>' + fmt(tfBDocPaid(kind, d.id)) +
+      '</td><td><b>' + fmt(remaining) + '</b></td><td>' + tfBStatusBadge(tfBDocStatus(kind, d)) +
+      '</td><td><input class="tfb-alloc-amt" type="number" min="0" step="0.01" data-voucher="' + sel.id +
+      '" data-doc="' + d.id + '" value="' + esc(val) + '" placeholder="0" style="width:130px"></td></tr>';
+  }).join('');
+  var table = shown.length
+    ? '<table><tr><th>الفاتورة</th><th>التاريخ</th><th>الاستحقاق</th><th>الإجمالي</th><th>مدفوع مخصص</th><th>المتبقي</th><th>الحالة</th><th>تخصيص من هذا السند</th></tr>' + rows + '</table>'
+    : '<p class="lbl">لا فواتير مفتوحة لهذا الطرف — مبلغ السند كله دفعة مقدمة حتى تصدر فاتورة.</p>';
+  return head +
+    '<p><label>السند <select id="tfBAllocVoucher" onchange="tfBAllocSelect(this.value)">' + opts + '</select></label></p>' +
+    '<p class="lbl">مبلغ السند: <b>' + fmt(sel.amt) + '</b> — المخصص حاليًا: <b>' + fmt(allocated) +
+    '</b> — الدفعة المقدمة غير المخصصة: <b>' + fmt(advance) + '</b></p>' + table +
+    '<p><button class="btn" onclick="tfBSaveAllocations()">حفظ التخصيص</button> ' +
+    '<button class="btn2" onclick="tfBFifoAllocate()">تخصيص تلقائي FIFO (الأقدم استحقاقًا أولًا)</button></p>';
+}
+function tfBAllocSelect(id) {
+  tfBCaptureAllocDraft();
+  tfBAllocSel = +id || id;
+  tfBRenderPanels();
+}
+function tfBValidateAllocations(voucher, entries) {
+  /* entries: [{docId, amt}] — يعيد رسالة خطأ أو null */
+  var kind = tfBVoucherDocKind(voucher);
+  var sum = 0;
+  for (var i = 0; i < entries.length; i++) {
+    var e = entries[i], doc = tfBFindDoc(kind, e.docId);
+    if (!doc) return 'فاتورة غير موجودة في التخصيص.';
+    if (tfBIsCancelled(doc) || tfBIsReversal(doc)) return 'لا تُخصص مدفوعات على فاتورة ملغاة/عكسية رقم ' + (doc.no || doc.id) + '.';
+    if (norm(doc.name) !== norm(voucher.name)) return 'الفاتورة رقم ' + (doc.no || doc.id) + ' لطرف مختلف عن طرف السند.';
+    if (!(e.amt >= 0)) return 'مبلغ التخصيص لا يكون سالبًا.';
+    var mineBefore = db.allocations
+      .filter(function (a) { return String(a.voucherId) === String(voucher.id) && String(a.docId) === String(doc.id); })
+      .reduce(function (s, a) { return s + (+a.amt || 0); }, 0);
+    var cap = tfBR2(tfBDocRemaining(kind, doc.id) + mineBefore);
+    if (e.amt > cap + tfBEps) {
+      return 'تخصيص ' + fmt(e.amt) + ' للفاتورة رقم ' + (doc.no || doc.id) +
+        ' يتجاوز متبقيها القابل للتخصيص من هذا السند (' + fmt(cap) + ').';
+    }
+    sum += e.amt;
+  }
+  if (sum > (+voucher.amt || 0) + tfBEps) {
+    return 'مجموع التخصيصات (' + fmt(sum) + ') يتجاوز مبلغ السند (' + fmt(voucher.amt) + ').';
+  }
+  return null;
+}
+function tfBApplyAllocations(voucher, entries, how) {
+  var kind = tfBVoucherDocKind(voucher);
+  db.allocations = db.allocations.filter(function (a) { return String(a.voucherId) !== String(voucher.id); });
+  entries.filter(function (e) { return e.amt > tfBEps; }).forEach(function (e) {
+    db.allocations.push({ voucherId: voucher.id, docKind: kind, docId: e.docId, amt: tfBR2(e.amt) });
+  });
+  Object.keys(tfBAllocDraft).forEach(function (k) {
+    if (k.indexOf(voucher.id + ':') === 0) delete tfBAllocDraft[k];
+  });
+  logAudit('تخصيص مدفوعات' + (how ? ' — ' + how : ''),
+    'سند رقم ' + voucher.id + ' — ' + voucher.name + ' — مخصص ' + fmt(tfBVoucherAllocated(voucher.id)) +
+    ' من ' + fmt(voucher.amt) + '، دفعة مقدمة ' + fmt(tfBVoucherAdvance(voucher)));
+  save(); render();
+  toast('تم حفظ التخصيص: مخصص ' + fmt(tfBVoucherAllocated(voucher.id)) +
+    '، ودفعة مقدمة غير مخصصة ' + fmt(tfBVoucherAdvance(voucher)) + '.', 'success');
+}
+function tfBSaveAllocations() {
+  if (!requireWrite()) return;
+  tfBEnsure();
+  var voucher = (db.vouchers || []).find(function (v) { return String(v.id) === String(tfBAllocSel); });
+  if (!tfBAllocatableVoucher(voucher)) { toast('اختر سندًا مرحّلًا قابلًا للتخصيص أولًا.', 'error'); return; }
+  var entries = [];
+  document.querySelectorAll('.tfb-alloc-amt').forEach(function (inp) {
+    if (String(inp.dataset.voucher) !== String(voucher.id)) return;
+    var amt = inp.value === '' ? 0 : +inp.value;
+    if (isNaN(amt)) amt = -1;
+    entries.push({ docId: +inp.dataset.doc || inp.dataset.doc, amt: tfBR2(amt) });
+  });
+  var err = tfBValidateAllocations(voucher, entries);
+  if (err) { toast(err, 'error'); return; }
+  tfBApplyAllocations(voucher, entries, 'يدوي');
+}
+function tfBFifoAllocate() {
+  if (!requireWrite()) return;
+  tfBEnsure();
+  var voucher = (db.vouchers || []).find(function (v) { return String(v.id) === String(tfBAllocSel); });
+  if (!tfBAllocatableVoucher(voucher)) { toast('اختر سندًا مرحّلًا قابلًا للتخصيص أولًا.', 'error'); return; }
+  var kind = tfBVoucherDocKind(voucher);
+  if (tfBVoucherAllocated(voucher.id) > tfBEps &&
+      !confirm('التخصيص التلقائي FIFO سيستبدل تخصيصات هذا السند الحالية بتوزيع على الفواتير المفتوحة الأقدم استحقاقًا أولًا. متابعة؟')) return;
+  /* المتبقي قبل إعادة التوزيع يشمل ما كان مخصصًا من هذا السند نفسه */
+  var mine = {};
+  db.allocations.filter(function (a) { return String(a.voucherId) === String(voucher.id); })
+    .forEach(function (a) { mine[a.docId] = (mine[a.docId] || 0) + (+a.amt || 0); });
+  var docs = (db[kind] || [])
+    .filter(function (d) {
+      return !tfBIsCancelled(d) && !tfBIsReversal(d) && d.status !== 'draft' &&
+        norm(d.name) === norm(voucher.name) &&
+        tfBDocRemaining(kind, d.id) + (mine[d.id] || 0) > tfBEps;
+    })
+    .sort(function (a, b) {
+      return String(a.due || '9999-12-31').localeCompare(String(b.due || '9999-12-31')) ||
+        String(a.date || '').localeCompare(String(b.date || '')) || (a.id - b.id);
+    });
+  var left = +voucher.amt || 0, entries = [];
+  docs.forEach(function (d) {
+    if (left <= tfBEps) return;
+    var cap = tfBR2(tfBDocRemaining(kind, d.id) + (mine[d.id] || 0));
+    var amt = tfBR2(Math.min(left, cap));
+    if (amt > tfBEps) { entries.push({ docId: d.id, amt: amt }); left = tfBR2(left - amt); }
+  });
+  var err = tfBValidateAllocations(voucher, entries);
+  if (err) { toast(err, 'error'); return; }
+  tfBApplyAllocations(voucher, entries, 'FIFO');
+}
+
+/* ============================================================================
+   5) الشيكات: تحصيل / ارتجاع برسوم / إلغاء / إعادة تقديم
+   الشيك المعلّق لا يؤثر في النقدية ولا في رصيد الطرف حتى التحصيل؛
+   الارتجاع يبقي الذمة قائمة كما هي، والرسوم سند مصروف (paymentOther/5011)
+   فتدخل في totals().otherExp وفي بطاقة صافي الأرباح المصححة.
+   ============================================================================ */
+function tfBChequeAction(id, action) {
+  if (!requireWrite()) return false;
+  tfBEnsure();
+  var v = (db.vouchers || []).find(function (x) { return String(x.id) === String(id); });
+  if (!v || !String(v.type).startsWith('cheque')) { toast('الشيك غير موجود.', 'error'); return false; }
+  var label = tfBDocLabel('vouchers', v);
+  if (action === 'settle') action = 'collect';
+
+  if (action === 'collect') {
+    if (v.status === 'done') { toast(label + ' محصّل/مصروف من قبل.', 'error'); return false; }
+    if (v.status !== 'pending') { toast('لا يمكن تحصيل شيك بحالة «' + v.status + '» — أعد تقديمه أولًا إن كان مرتجعًا.', 'error'); return false; }
+    if (!requireOpen(today())) return false;
+    v.status = 'done'; v.settledDate = today();
+    logAudit(v.type === 'chequeIn' ? 'تحصيل شيك وارد' : 'صرف شيك صادر',
+      label + ' — ' + v.name + ' — ' + fmt(v.amt));
+    save(); render();
+    toast('تم ' + (v.type === 'chequeIn' ? 'تحصيل' : 'صرف') + ' ' + label + ' بمبلغ ' + fmt(v.amt) + ' وتحديث النقدية ورصيد الطرف.', 'success');
+    return true;
+  }
+
+  if (action === 'bounce') {
+    if (v.status !== 'pending') { toast('الارتجاع للشيكات المعلّقة فقط — حالة هذا الشيك «' + v.status + '».', 'error'); return false; }
+    var feeInp = document.getElementById('tfbFee' + v.id);
+    var feeRaw = feeInp ? feeInp.value : prompt('رسوم ارتجاع الشيك (اتركها 0 إن لا رسوم):', '0');
+    if (feeRaw === null) return false;
+    var fee = feeRaw === '' ? 0 : +feeRaw;
+    if (isNaN(fee) || fee < 0) { toast('رسوم الارتجاع يجب أن تكون مبلغًا موجبًا أو صفرًا.', 'error'); return false; }
+    if (!confirm('تسجيل ارتجاع ' + label + ' (' + v.name + ' — ' + fmt(v.amt) + ')' +
+        (fee > 0 ? ' مع رسوم ارتجاع ' + fmt(fee) + ' تُسجل سند مصروف' : ' دون رسوم') +
+        '؟ ستبقى الذمة قائمة على الطرف كما هي.')) return false;
+    if (!requireOpen(today())) return false;
+    v.status = 'bounced'; v.bouncedDate = today(); v.bounceFee = tfBR2(fee);
+    if (fee > tfBEps) {
+      db.vouchers.push({
+        id: ++db.seq, type: 'paymentOther', name: 'رسوم ارتجاع شيك — ' + v.name,
+        amt: tfBR2(fee), accountCode: '5011', date: today(), due: '',
+        method: 'تحويل بنكي', costCenter: v.costCenter || 'عام',
+        note: 'رسوم ارتجاع ' + label + ' بمبلغ ' + fmt(v.amt),
+        status: 'done', chequeId: v.id
+      });
+    }
+    logAudit('ارتجاع شيك', label + ' — ' + v.name + ' — ' + fmt(v.amt) +
+      (fee > 0 ? ' — رسوم ' + fmt(fee) : ' — دون رسوم'));
+    save(); render();
+    toast('تم تسجيل ارتجاع ' + label + (fee > 0 ? ' ورسومه ' + fmt(fee) + ' كسند مصروف' : '') + '، والذمة ما زالت قائمة على ' + v.name + '.', 'success');
+    return true;
+  }
+
+  if (action === 'represent') {
+    if (v.status !== 'bounced') { toast('إعادة التقديم للشيكات المرتجعة فقط.', 'error'); return false; }
+    v.status = 'pending'; delete v.bouncedDate;
+    logAudit('إعادة تقديم شيك مرتجع', label + ' — ' + v.name + ' — ' + fmt(v.amt));
+    save(); render();
+    toast('أُعيد تقديم ' + label + ' وأصبح قيد التحصيل/الصرف من جديد.', 'success');
+    return true;
+  }
+
+  if (action === 'cancel') {
+    if (v.status === 'done') return tfBCancelDoc('vouchers', v.id); /* مرحّل: عكسي */
+    if (v.status === 'bounced') { toast('الشيك المرتجع سجلّ تاريخي لا يُلغى — أعد تقديمه أو اتركه مرتجعًا.', 'error'); return false; }
+    return tfBCancelDoc('vouchers', v.id); /* معلّق: تعليم ملغي دون عكسي */
+  }
+
+  toast('إجراء شيك غير معروف: ' + action, 'error');
+  return false;
+}
+function tfBChequePanelHtml() {
+  var cheques = (db.vouchers || []).filter(function (v) { return String(v.type).startsWith('cheque'); })
+    .sort(function (a, b) {
+      var rank = function (s) { return s === 'pending' ? 0 : s === 'bounced' ? 1 : 2; };
+      return rank(a.status) - rank(b.status) ||
+        String(a.due || '9999-12-31').localeCompare(String(b.due || '9999-12-31'));
+    });
+  var head = '<h3>الشيكات الآجلة — تحصيل وارتجاع وإلغاء</h3>' +
+    '<div class="hint">الشيك المعلّق لا يؤثر في النقدية ولا يخفض ذمة الطرف حتى التحصيل/الصرف. ' +
+    'الارتجاع يبقي الذمة قائمة، ورسومه الاختيارية تُسجل سند مصروف فورًا.</div>';
+  if (!cheques.length) return head + '<p class="lbl">لا شيكات آجلة بعد.</p>';
+  var stName = { pending: 'قيد التحصيل/الصرف', done: 'تم التحصيل/الصرف', bounced: 'مرتجع', cancelled: 'ملغي' };
+  var rows = cheques.map(function (v) {
+    var vnName = (typeof vn !== 'undefined' && vn[v.type]) || v.type;
+    var overdue = v.status === 'pending' && v.due && v.due < today();
+    var badgeCls = v.status === 'done' ? 'ok' : v.status === 'bounced' || v.status === 'cancelled' ? 'bad' : overdue ? 'bad' : 'warn';
+    var actions = '';
+    if (v.status === 'pending') {
+      actions = '<button class="btn2" onclick="tfBChequeAction(' + v.id + ',\'collect\')">' +
+        (v.type === 'chequeIn' ? 'تحصيل' : 'صرف') + '</button> ' +
+        '<input id="tfbFee' + v.id + '" type="number" min="0" step="0.01" placeholder="رسوم الارتجاع" style="width:120px"> ' +
+        '<button class="btn2" onclick="tfBChequeAction(' + v.id + ',\'bounce\')">ارتجاع</button> ' +
+        '<button class="btn-danger" onclick="tfBChequeAction(' + v.id + ',\'cancel\')">إلغاء</button>';
+    } else if (v.status === 'bounced') {
+      actions = '<button class="btn2" onclick="tfBChequeAction(' + v.id + ',\'represent\')">إعادة تقديم</button>';
+    } else if (v.status === 'done' && !tfBIsReversal(v)) {
+      actions = '<button class="btn-danger" onclick="tfBChequeAction(' + v.id + ',\'cancel\')">إلغاء بعكسي</button>';
+    }
+    return '<tr><td>' + esc(vnName) + ' رقم ' + v.id + (tfBIsReversal(v) ? ' (عكسي لـ' + v.reversalOf + ')' : '') +
+      '</td><td>' + esc(v.name) + '</td><td>' + fmt(v.amt) + '</td><td>' + (v.due || '—') +
+      (overdue ? '<br><span class="status-badge bad">فات استحقاقه</span>' : '') +
+      '</td><td><span class="status-badge ' + badgeCls + '">' + (stName[v.status] || esc(v.status)) + '</span>' +
+      (v.bounceFee ? '<br><small>رسوم ارتجاع ' + fmt(v.bounceFee) + '</small>' : '') +
+      '</td><td>' + actions + '</td></tr>';
+  }).join('');
+  return head + '<table><tr><th>الشيك</th><th>الطرف</th><th>المبلغ</th><th>الاستحقاق</th><th>الحالة</th><th>إجراءات</th></tr>' + rows + '</table>';
+}
+function tfBRenderPanels() {
+  var sec = document.getElementById('vouchers');
+  if (!sec) return;
+  tfBCaptureAllocDraft();
+  ['tfBAllocPanel', 'tfBChequePanel'].forEach(function (id) {
+    var old = document.getElementById(id);
+    if (old) old.remove();
+  });
+  var alloc = document.createElement('div');
+  alloc.id = 'tfBAllocPanel'; alloc.className = 'panel';
+  alloc.innerHTML = tfBAllocPanelHtml();
+  var chq = document.createElement('div');
+  chq.id = 'tfBChequePanel'; chq.className = 'panel';
+  chq.innerHTML = tfBChequePanelHtml();
+  var tbl = document.getElementById('vouchersTbl');
+  if (tbl && tbl.parentNode === sec) { sec.insertBefore(alloc, tbl); sec.insertBefore(chq, tbl); }
+  else { sec.appendChild(alloc); sec.appendChild(chq); }
+}
+
+/* ============================================================================
+   3) تصحيح مؤشرات الشاشة الرئيسية بعد renderDashHero الأصلية
+   صافي الأرباح = مجمل الربح − (نثريات + مصروفات أخرى 5011 + رواتب مرحّلة
+   بالإجمالي + إهلاك مرحّل بقيود depMonth). لا تُضاف قيود مصروفات أخرى
+   (تسويق مستحق، رسوم بنك بقيود) ولا إيرادات أخرى حتى لا تختلط الصيغة
+   المطلوبة — انظر تقرير الباتش.
+   الفواتير المستحقة = فواتير بيع غير ملغاة/عكسية، متبقيها > 0،
+   واستحقاقها اليوم أو قبله: العدد في البطاقة ومجموع المتبقي تحتها.
+   ============================================================================ */
+function tfBNetProfitParts(t) {
+  t = t || totals();
+  var payroll = (db.payroll || []).reduce(function (s, p) {
+    return s + (+p.gross || ((+p.net || 0) + (+p.insurance || 0) + (+p.deductions || 0)));
+  }, 0);
+  var depreciation = (db.journals || [])
+    .filter(function (j) { return j.depMonth; })
+    .reduce(function (s, j) {
+      return s + (j.lines || [])
+        .filter(function (l) { return String(l.accountCode) === '5005'; })
+        .reduce(function (x, l) { return x + (+l.debit || 0) - (+l.credit || 0); }, 0);
+    }, 0);
+  var expenses = tfBR2((t.petty || 0) + (t.otherExp || 0) + payroll + depreciation);
+  return {
+    gross: tfBR2(t.gross || 0), petty: tfBR2(t.petty || 0), otherExp: tfBR2(t.otherExp || 0),
+    payroll: tfBR2(payroll), depreciation: tfBR2(depreciation),
+    expenses: expenses, net: tfBR2((t.gross || 0) - expenses)
+  };
+}
+function tfBFixDashHero(t) {
+  var hero = document.getElementById('kpiHero');
+  if (!hero) return;
+  var cards = hero.querySelectorAll('.card');
+  var parts = tfBNetProfitParts(t);
+  cards.forEach(function (card) {
+    var lbl = card.querySelector('.lbl');
+    var kpi = card.querySelector('.kpi');
+    if (!lbl || !kpi) return;
+    var title = lbl.textContent.trim();
+    var sub = kpi.nextElementSibling;
+    if (title === 'صافي الأرباح') {
+      kpi.innerHTML = fmt(parts.net) + ' <small>' + esc(typeof curSym === 'function' ? curSym() : '') + '</small>';
+      if (sub) sub.innerHTML = '<span class="lbl">مجمل الربح ' + fmt(parts.gross) +
+        ' − مصروفات ' + fmt(parts.expenses) + ' (نثريات ' + fmt(parts.petty) +
+        ' + أخرى ' + fmt(parts.otherExp) + ' + رواتب ' + fmt(parts.payroll) +
+        ' + إهلاك ' + fmt(parts.depreciation) + ')</span>';
+    } else if (title === 'الفواتير المستحقة') {
+      var due = tfBOpenDocs('sales').filter(function (d) { return d.due && d.due <= today(); });
+      var dueAmt = tfBR2(due.reduce(function (s, d) { return s + tfBDocRemaining('sales', d.id); }, 0));
+      kpi.innerHTML = fmt(due.length) + ' فاتورة';
+      if (sub) sub.innerHTML = '<span class="delta down">' + money(dueAmt) + '</span> ' +
+        '<span class="lbl">متبقي فواتير بيع مستحقة غير ملغاة</span>';
+    }
+  });
+  /* حالة أحدث الفواتير من tfBDocStatus بدل التخمين بتاريخ الاستحقاق */
+  var panels = document.getElementById('dashPanels');
+  if (!panels) return;
+  panels.querySelectorAll('.panel').forEach(function (panel) {
+    var h = panel.querySelector('h4');
+    if (!h || h.textContent.indexOf('أحدث الفواتير') < 0) return;
+    panel.querySelectorAll('table tr').forEach(function (tr) {
+      var cells = tr.querySelectorAll('td');
+      if (cells.length < 5) return;
+      var m = cells[0].textContent.match(/INV-(\d+)/);
+      if (!m) return;
+      var doc = (db.sales || []).find(function (x) { return String(x.no || x.id) === m[1]; });
+      if (!doc) return;
+      var st = tfBDocStatus('sales', doc);
+      var cls = st === 'مدفوعة' ? 'st-paid' : st === 'متأخرة' || st === 'ملغاة' ? 'st-late' : 'st-wait';
+      cells[4].innerHTML = '<span class="st-badge ' + cls + '">' + esc(st) + '</span>';
+    });
+  });
+}
+
+/* ============================================================================
+   4) منع المخزون السالب وتجاوز المرتجع للكمية المباعة/المشتراة
+   ============================================================================ */
+function tfBPendingLine(prefix) {
+  var itemEl = document.getElementById(prefix + 'Item');
+  var qtyEl = document.getElementById(prefix + 'Qty');
+  var priceEl = document.getElementById(prefix + 'Price');
+  if (!itemEl || !qtyEl || !priceEl) return null;
+  var item = itemEl.value.trim();
+  if (!item || qtyEl.value === '' || priceEl.value === '') return null;
+  if (typeof resolveItem === 'function') item = resolveItem(item);
+  return { item: item, qty: +qtyEl.value, price: +priceEl.value };
+}
+function tfBEffectiveLines(kind) {
+  var lines = (cart[kind] || []).slice();
+  if (!lines.length) {
+    var p = kind === 'sales' ? 's' : kind === 'purchases' ? 'p' : 'r';
+    var pending = tfBPendingLine(p);
+    if (pending) lines = [pending];
+  }
+  return lines;
+}
+function tfBAggregate(lines) {
+  var map = {};
+  lines.forEach(function (l) {
+    var key = norm(l.item);
+    if (!map[key]) map[key] = { item: l.item, qty: 0 };
+    map[key].qty += +l.qty || 0;
+  });
+  return Object.keys(map).map(function (k) { return map[k]; });
+}
+function tfBValidateLinesPositive(lines, what) {
+  for (var i = 0; i < lines.length; i++) {
+    var l = lines[i];
+    if (!String(l.item || '').trim()) return 'يوجد سطر بلا صنف في ' + what + '.';
+    if (!(+l.qty > 0)) return 'كمية «' + l.item + '» يجب أن تكون أكبر من صفر في ' + what + ' — الكمية الحالية ' + fmt(l.qty) + '.';
+    if (!(+l.price > 0)) return 'سعر «' + l.item + '» يجب أن يكون أكبر من صفر في ' + what + ' — السعر الحالي ' + fmt(l.price) + '.';
+  }
+  return null;
+}
+function tfBCheckSaleStock(lines) {
+  var bad = tfBAggregate(lines).filter(function (a) {
+    return a.qty > itemStats(a.item).qty + 1e-9;
+  });
+  if (!bad.length) return null;
+  return 'لا يمكن ترحيل فاتورة البيع: الكمية تتجاوز المخزون المتاح وسيصبح سالبًا — ' +
+    bad.map(function (a) {
+      return '«' + a.item + '»: المطلوب ' + fmt(a.qty) + ' والمتاح ' + fmt(itemStats(a.item).qty);
+    }).join('؛ ') + '. اشترِ/ورّد الصنف أولًا أو قلّل الكمية.';
+}
+function tfBPartyItemQty(kind, party, item) {
+  /* صافي المباع/المشترى للطرف والصنف، دون الملغي والعكسي (ينعكسان معًا) */
+  return (db[kind] || [])
+    .filter(function (d) { return norm(d.name) === norm(party) && d.status !== 'draft' && !tfBIsCancelled(d) && !tfBIsReversal(d); })
+    .reduce(function (s, d) {
+      return s + tfBLinesOf(d)
+        .filter(function (l) { return norm(l.item) === norm(item); })
+        .reduce(function (x, l) { return x + (+l.qty || 0); }, 0);
+    }, 0);
+}
+function tfBPartyReturnedQty(kind, party, item) {
+  return (db.returns || [])
+    .filter(function (r) {
+      return r.kind === kind && norm(r.name) === norm(party) && r.status !== 'draft' &&
+        !tfBIsCancelled(r) && !tfBIsReversal(r);
+    })
+    .reduce(function (s, r) {
+      return s + tfBLinesOf(r)
+        .filter(function (l) { return norm(l.item) === norm(item); })
+        .reduce(function (x, l) { return x + (+l.qty || 0); }, 0);
+    }, 0);
+}
+function tfBCheckReturn(kind, party, lines) {
+  var agg = tfBAggregate(lines);
+  for (var i = 0; i < agg.length; i++) {
+    var a = agg[i];
+    var transacted = tfBPartyItemQty(kind, party, a.item);
+    var returned = tfBPartyReturnedQty(kind, party, a.item);
+    var available = transacted - returned;
+    if (a.qty > available + 1e-9) {
+      return 'لا يمكن ترحيل المرتجع: كمية «' + a.item + '» المطلوب إرجاعها ' + fmt(a.qty) +
+        ' تتجاوز القابل للإرجاع لهذا الطرف (' + fmt(Math.max(0, available)) + ') — ' +
+        (kind === 'sales' ? 'المباع له ' : 'المشترى منه ') + fmt(transacted) +
+        ' والمُرجع سابقًا ' + fmt(returned) + '.';
+    }
+    if (kind === 'purchases' && a.qty > itemStats(a.item).qty + 1e-9) {
+      return 'لا يمكن ترحيل مرتجع الشراء: مخزون «' + a.item + '» الحالي ' +
+        fmt(itemStats(a.item).qty) + ' أقل من كمية الإرجاع ' + fmt(a.qty) +
+        ' وسيصبح المخزون سالبًا.';
+    }
+  }
+  return null;
+}
+
+/* ============================================================================
+   تحسينات DOM بعد كل render: لوحتا التخصيص والشيكات + إعادة تسمية أزرار
+   الحذف إلى «إلغاء بعكسي» وتعطيلها للملغي/العكسي مع شارة حالة.
+   ============================================================================ */
+function tfBEnhance() {
+  tfBEnsure();
+  tfBRenderPanels();
+  document.querySelectorAll('button[onclick*="delTx("]').forEach(function (btn) {
+    var m = (btn.getAttribute('onclick') || '').match(/delTx\('(\w+)',\s*(\d+)\)/);
+    if (!m) return;
+    var kind = m[1], doc = tfBFindDoc(kind, +m[2]);
+    if (!doc) return;
+    var row = btn.closest('tr');
+    if (doc.status === 'draft') { btn.textContent = 'حذف مسودة'; return; }
+    if (tfBIsCancelled(doc) || tfBIsReversal(doc)) {
+      btn.textContent = tfBIsReversal(doc) ? 'عكسي لـ' + doc.reversalOf : 'ملغاة';
+      btn.disabled = true;
+      btn.removeAttribute('onclick');
+      if (row && !row.querySelector('.tfb-doc-badge')) {
+        var first = row.querySelector('td');
+        if (first) {
+          var span = document.createElement('span');
+          span.className = 'tfb-doc-badge';
+          span.innerHTML = '<br>' + tfBStatusBadge(tfBIsReversal(doc) ? 'عكسية' : 'ملغاة');
+          first.appendChild(span);
+        }
+      }
+      return;
+    }
+    btn.textContent = kind === 'vouchers' && doc.status !== 'done' ? 'إلغاء' : 'إلغاء بعكسي';
+  });
+}
+
+/* ---------- تغليف الدوال الأصلية (مرة واحدة) ---------- */
+if (typeof delTx === 'function' && !delTx.__tfB) {
+  delTx = function (kind, id) { return tfBCancelDoc(kind, id); };
+  delTx.__tfB = true;
+}
+if (typeof settleCheque === 'function' && !settleCheque.__tfB) {
+  settleCheque = function (id) { return tfBChequeAction(id, 'collect'); };
+  settleCheque.__tfB = true;
+}
+if (typeof postTx === 'function' && !postTx.__tfB) {
+  var tfBOrigPostTx = postTx;
+  postTx = function (kind) {
+    var p = kind === 'sales' ? 's' : 'p';
+    var nameEl = document.getElementById(p + (kind === 'sales' ? 'Cust' : 'Sup'));
+    var lines = tfBEffectiveLines(kind);
+    if (nameEl && nameEl.value.trim() && lines.length) {
+      var err = tfBValidateLinesPositive(lines, kind === 'sales' ? 'فاتورة البيع' : 'فاتورة الشراء');
+      if (!err && kind === 'sales') err = tfBCheckSaleStock(lines);
+      if (err) { toast(err, 'error'); return false; }
+    }
+    return tfBOrigPostTx(kind);
+  };
+  postTx.__tfB = true;
+}
+if (typeof postReturn === 'function' && !postReturn.__tfB) {
+  var tfBOrigPostReturn = postReturn;
+  postReturn = function () {
+    var kindEl = document.getElementById('rKind');
+    var nameEl = document.getElementById('rName');
+    var lines = tfBEffectiveLines('returns');
+    if (kindEl && nameEl && nameEl.value.trim() && lines.length) {
+      var err = tfBValidateLinesPositive(lines, 'المرتجع');
+      if (!err) err = tfBCheckReturn(kindEl.value, nameEl.value.trim(), lines);
+      if (err) { toast(err, 'error'); return false; }
+    }
+    return tfBOrigPostReturn();
+  };
+  postReturn.__tfB = true;
+}
+if (typeof renderDashHero === 'function' && !renderDashHero.__tfB) {
+  var tfBOrigRenderDashHero = renderDashHero;
+  renderDashHero = function (t) {
+    var r = tfBOrigRenderDashHero(t);
+    try { tfBFixDashHero(t); } catch (e) { console.error('tfB dash fix', e); }
+    return r;
+  };
+  renderDashHero.__tfB = true;
+}
+if (typeof render === 'function' && !render.__tfB) {
+  var tfBOrigRender = render;
+  render = function () {
+    var r = tfBOrigRender();
+    try { tfBEnhance(); } catch (e) { console.error('tfB enhance', e); }
+    return r;
+  };
+  render.__tfB = true;
+}
+tfBEnsure();
+
+
+/* ===== modules patch: c-reports-advanced.js ===== */
+/* ============================================================================
+   TechFinance — Patch C: تقارير متقدمة + استيراد/تصدير/نسخ احتياطي + لوحة متابعة
+   يُدمج في index.html قبل استدعاء render() الأخيرة.
+   يعتمد على globals الموجودة: db, save, render, show, toast, esc, fmt, money,
+   norm, today, totals, partyBalance, itemStats, allItemNames, trialAccounts,
+   logAudit, requireWrite, exportExcel, printHtml
+   واختياريًا (إن وُجدت من patches أخرى): tfBDocRemaining, db.masterDetails,
+   customerProfit, costCenterRows, vatCalc, bankCalc, assetAccum, assetMonthly,
+   migrate, ensureAccounts, tbl, badge, linesOf, cart, journalCart.
+   لا مكتبات خارجية. كل الأرقام بالإنجليزية عبر fmt.
+   ============================================================================ */
+
+/* ---------- حالة الفلاتر (تبقى بين مرات render) ---------- */
+var tfCState = (typeof tfCState !== 'undefined' && tfCState) || {
+  from: (function () { var d = new Date(); return d.toISOString().slice(0, 8) + '01'; })(),
+  to: '',               /* فارغ = حتى اليوم */
+  asOf: '',             /* فارغ = اليوم (تاريخ أعمار الديون) */
+  custQ: '', supQ: '',
+  importPreview: null   /* {kind, saved, errors:[{row,name,reason}], fileName} */
+};
+
+/* ---------- أدوات صغيرة ---------- */
+function tfCNum(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
+function tfCArr(v) { return Array.isArray(v) ? v : []; }
+function tfCName(x) { return String((x && typeof x === 'object') ? (x.name || x.title || '') : (x || '')).trim(); }
+function tfCBadge(txt, kind) {
+  if (typeof badge === 'function') return badge(txt, kind);
+  return '<span class="status-badge ' + (kind || 'info') + '">' + esc(txt) + '</span>';
+}
+function tfCTbl(rows, heads) {
+  if (typeof tbl === 'function') return tbl(rows, heads);
+  return '<table><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr>' + rows + '</table>';
+}
+function tfCIsCancelled(doc) {
+  if (!doc) return true;
+  if (doc.cancelled || doc.canceled || doc.isCancelled || doc.void || doc.deleted || doc.cancelledBy || doc.reversalOf != null) return true;
+  var s = String(doc.status || '').toLowerCase();
+  return ['cancelled', 'canceled', 'void', 'deleted', 'ملغاة', 'ملغي', 'محذوفة'].indexOf(s) >= 0;
+}
+function tfCIsDraft(doc) {
+  if (!doc) return false;
+  if (doc.draft === true || doc.isDraft === true) return true;
+  var s = String(doc.status || '').toLowerCase();
+  return ['draft', 'unposted', 'مسودة', 'غير مرحلة', 'غير مرحّلة'].indexOf(s) >= 0;
+}
+function tfCDateOf(doc) { return String((doc && (doc.date || doc.due)) || '').slice(0, 10); }
+function tfCInPeriod(doc, from, to) {
+  var d = tfCDateOf(doc);
+  if (!d) return !from && !to;
+  if (from && d < from) return false;
+  if (to && d > to) return false;
+  return true;
+}
+/* متبقي الفاتورة: tfBDocRemaining إن توفرت (بأي توقيع شائع)، وإلا حقل متبقٍّ، وإلا الإجمالي */
+function tfCDocRemaining(kind, doc) {
+  if (typeof tfBDocRemaining === 'function') {
+    try {
+      var r = (tfBDocRemaining.length >= 2) ? tfBDocRemaining(kind, doc && doc.id != null ? doc.id : doc) : tfBDocRemaining(doc);
+      if (r && typeof r === 'object') r = (r.remaining != null ? r.remaining : (r.balance != null ? r.balance : r.amount));
+      if (r != null && isFinite(parseFloat(r))) return parseFloat(r);
+    } catch (e) { /* نكمل بالبدائل */ }
+  }
+  var fields = ['remaining', 'remainingAmount', 'balanceDue', 'dueAmount', 'unpaid'];
+  for (var i = 0; i < fields.length; i++) {
+    if (doc && doc[fields[i]] != null && isFinite(parseFloat(doc[fields[i]]))) return parseFloat(doc[fields[i]]);
+  }
+  return tfCNum(doc && doc.total);
+}
+function tfCHasRemainingFn() { return typeof tfBDocRemaining === 'function'; }
+
+/* ---------- masterDetails: قراءة مرنة لأي شكل شائع ---------- */
+/* الأشكال المدعومة: مصفوفة [{kind,name,...}] | {customers:{name:{...}}} |
+   {customers:[{name,...}]} | {name:{...}} */
+function tfCMasterEntry(kind, name) {
+  var md = db && db.masterDetails;
+  if (!md) return null;
+  var q = norm(name);
+  function findIn(list) {
+    return tfCArr(list).filter(function (e) {
+      return e && norm(tfCName(e)) === q && (!e.kind || e.kind === kind || e.type === kind);
+    })[0] || null;
+  }
+  if (Array.isArray(md)) return findIn(md);
+  if (typeof md === 'object') {
+    var sub = md[kind];
+    if (Array.isArray(sub)) { var hit = findIn(sub); if (hit) return hit; }
+    else if (sub && typeof sub === 'object') {
+      if (sub[name]) return sub[name];
+      var keys = Object.keys(sub);
+      for (var i = 0; i < keys.length; i++) if (norm(keys[i]) === q) return sub[keys[i]];
+    }
+    if (md[name] && typeof md[name] === 'object') return md[name];
+  }
+  return null;
+}
+function tfCMasterNames(kind) {
+  var md = db && db.masterDetails, out = [];
+  if (!md || Array.isArray(md)) {
+    if (Array.isArray(md)) md.forEach(function (e) { if (e && (!e.kind || e.kind === kind)) out.push(tfCName(e)); });
+    return out;
+  }
+  var sub = md[kind];
+  if (Array.isArray(sub)) sub.forEach(function (e) { out.push(tfCName(e)); });
+  else if (sub && typeof sub === 'object') out = Object.keys(sub);
+  return out;
+}
+function tfCOpening(kind, name) {
+  var e = tfCMasterEntry(kind, name);
+  if (!e) return 0;
+  if (e.opening != null) return tfCNum(e.opening);
+  if (e.openingBalance != null) return tfCNum(e.openingBalance);
+  if (e.openBalance != null) return tfCNum(e.openBalance);
+  if (e.openD != null || e.openC != null) return tfCNum(e.openD) - tfCNum(e.openC);
+  return 0;
+}
+/* كتابة تفاصيل في masterDetails إن وُجدت (لا ننشئها من العدم) */
+function tfCWriteMaster(kind, name, details) {
+  var md = db && db.masterDetails;
+  if (!md) return false;
+  if (Array.isArray(md)) {
+    var ex = tfCMasterEntry(kind, name);
+    if (ex) Object.assign(ex, details); else md.push(Object.assign({ kind: kind, name: name }, details));
+    return true;
+  }
+  if (typeof md === 'object') {
+    if (Array.isArray(md[kind])) {
+      var hit = tfCMasterEntry(kind, name);
+      if (hit) Object.assign(hit, details); else md[kind].push(Object.assign({ name: name }, details));
+    } else {
+      if (!md[kind] || typeof md[kind] !== 'object') md[kind] = {};
+      /* مفتاح Patch A هو norm(name) — نكتب به حتى لا تتفرع بطاقة ثانية */
+      var key = norm(name);
+      md[kind][key] = Object.assign({}, md[kind][key] || md[kind][name] || {}, details);
+    }
+    return true;
+  }
+  return false;
+}
+/* أسماء الأطراف: القائمة + أسماء الفواتير + masterDetails (حتى لا يضيع رصيد من المطابقة) */
+function tfCPartyNames(kind) {
+  var seen = {}, out = [];
+  function add(n) { n = tfCName(n); if (n && !seen[norm(n)]) { seen[norm(n)] = 1; out.push(n); } }
+  tfCArr(db[kind]).forEach(add);
+  tfCArr(kind === 'customers' ? db.sales : db.purchases).forEach(function (x) { add(x.name); });
+  tfCMasterNames(kind).forEach(add);
+  return out;
+}
+
+/* ---------- أعمار الديون ---------- */
+var tfCAgingHeads = ['الطرف', 'حالي (غير مستحق)', '1-30 يوم', '31-60 يوم', '61-90 يوم', '+90 يوم', 'الإجمالي'];
+function tfCAgingRows(kind) { /* kind: 'sales' | 'purchases' */
+  var asOf = tfCState.asOf || today();
+  var asOfMs = Date.parse(asOf + 'T00:00:00');
+  var byParty = {};
+  tfCArr(db[kind]).forEach(function (doc) {
+    if (tfCIsCancelled(doc) || tfCIsDraft(doc)) return;
+    var rem = tfCDocRemaining(kind, doc);
+    if (!(rem > 0.005)) return;
+    var name = tfCName(doc.name) || '—';
+    var due = String(doc.due || doc.date || '').slice(0, 10);
+    var overdue = due ? Math.floor((asOfMs - Date.parse(due + 'T00:00:00')) / 86400000) : 0;
+    var bucket = overdue <= 0 ? 0 : overdue <= 30 ? 1 : overdue <= 60 ? 2 : overdue <= 90 ? 3 : 4;
+    if (!byParty[name]) byParty[name] = [0, 0, 0, 0, 0];
+    byParty[name][bucket] += rem;
+  });
+  return Object.keys(byParty).map(function (name) {
+    var b = byParty[name];
+    return { name: name, buckets: b, total: b.reduce(function (a, v) { return a + v; }, 0) };
+  }).sort(function (a, b) { return b.total - a.total; });
+}
+function tfCAgingTable(kind, query, emptyTxt) {
+  var q = norm(query || '');
+  var rows = tfCAgingRows(kind).filter(function (r) { return !q || norm(r.name).includes(q); });
+  var totalsRow = [0, 0, 0, 0, 0], grand = 0;
+  var body = rows.map(function (r) {
+    r.buckets.forEach(function (v, i) { totalsRow[i] += v; });
+    grand += r.total;
+    return '<tr><td>' + esc(r.name) + '</td>' +
+      r.buckets.map(function (v, i) {
+        return '<td>' + (v > 0.005 ? (i >= 3 ? '<b>' + fmt(v) + '</b>' : fmt(v)) : '—') + '</td>';
+      }).join('') + '<td><b>' + fmt(r.total) + '</b></td></tr>';
+  }).join('');
+  if (!rows.length) body = '<tr><td colspan="7">' + esc(emptyTxt) + '</td></tr>';
+  else body += '<tr class="total"><td>الإجمالي</td>' +
+    totalsRow.map(function (v) { return '<td>' + fmt(v) + '</td>'; }).join('') +
+    '<td>' + fmt(grand) + '</td></tr>';
+  return tfCTbl(body, tfCAgingHeads);
+}
+
+/* ---------- تقرير المطابقة مع حسابات التحكم ---------- */
+function tfCControlBalance(code) {
+  /* من trialAccounts: صفوف [label, signedValue] أو كائنات {code, balance} */
+  try {
+    var rows = trialAccounts() || [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (Array.isArray(r)) {
+        var label = String(r[0] || '');
+        var c = label.split('—')[0].trim().split(' ')[0].trim();
+        if (c === String(code)) return tfCNum(r[1]);
+      } else if (r && String(r.code) === String(code)) {
+        return tfCNum(r.balance != null ? r.balance : (tfCNum(r.debit) - tfCNum(r.credit)));
+      }
+    }
+  } catch (e) { /* حساب غير موجود */ }
+  return null;
+}
+function tfCReconRows(t) {
+  function partySum(kind) {
+    return tfCPartyNames(kind).reduce(function (a, n) {
+      return a + partyBalance(n, kind) + tfCOpening(kind, n);
+    }, 0);
+  }
+  var invValue = (t && t.invValue != null) ? t.invValue
+    : allItemNames().reduce(function (a, n) { return a + itemStats(n).value; }, 0);
+  var defs = [
+    { label: 'العملاء (ذمم مدينة)', sub: partySum('customers'), code: '1101', sign: 1 },
+    { label: 'الموردون (ذمم دائنة)', sub: partySum('suppliers'), code: '2001', sign: -1 },
+    { label: 'قيمة المخزون', sub: invValue, code: '1102', sign: 1 }
+  ];
+  return defs.map(function (d) {
+    var ctrlSigned = tfCControlBalance(d.code);
+    var ctrl = ctrlSigned == null ? null : ctrlSigned * d.sign;
+    var diff = ctrl == null ? null : d.sub - ctrl;
+    return { label: d.label, code: d.code, sub: d.sub, ctrl: ctrl, diff: diff,
+             ok: diff != null && Math.abs(diff) < 0.01 };
+  });
+}
+function tfCReconTable(t) {
+  var body = tfCReconRows(t).map(function (r) {
+    return '<tr><td>' + esc(r.label) + '</td><td>' + fmt(r.sub) + '</td>' +
+      '<td dir="ltr">' + esc(r.code) + '</td>' +
+      '<td>' + (r.ctrl == null ? '—' : fmt(r.ctrl)) + '</td>' +
+      '<td>' + (r.diff == null ? '—' : fmt(r.diff)) + '</td>' +
+      '<td>' + (r.ctrl == null ? tfCBadge('الحساب غير موجود', 'warn')
+                : r.ok ? tfCBadge('متوازن ✓', 'ok') : tfCBadge('فرق ⚠', 'bad')) + '</td></tr>';
+  }).join('');
+  return tfCTbl(body, ['البند', 'مجموع الأرصدة الفرعية', 'حساب التحكم', 'رصيد حساب التحكم', 'الفرق', 'الحالة']);
+}
+
+/* ---------- ربحية مختصرة (الجداول الكاملة موجودة أصلًا في docReports) ---------- */
+function tfCCustomerProfit(name) {
+  if (typeof customerProfit === 'function') {
+    try { var cp = customerProfit(name); if (cp) return cp; } catch (e) { /* بديل أسفل */ }
+  }
+  var rev = 0, cost = 0;
+  function lines(x) { return (typeof linesOf === 'function') ? linesOf(x) : tfCArr(x.lines); }
+  tfCArr(db.sales).filter(function (x) { return norm(x.name) === norm(name) && !tfCIsCancelled(x); })
+    .forEach(function (x) { lines(x).forEach(function (l) { rev += tfCNum(l.qty) * tfCNum(l.price); cost += tfCNum(l.qty) * itemStats(l.item).avg; }); });
+  tfCArr(db.returns).filter(function (x) { return x.kind === 'sales' && norm(x.name) === norm(name) && !tfCIsCancelled(x); })
+    .forEach(function (x) { lines(x).forEach(function (l) { rev -= tfCNum(l.qty) * tfCNum(l.price); cost -= tfCNum(l.qty) * itemStats(l.item).avg; }); });
+  return { rev: rev, cost: cost, profit: rev - cost, margin: rev ? (rev - cost) / rev * 100 : 0 };
+}
+function tfCCostCenterRows() {
+  if (typeof costCenterRows === 'function') {
+    try { var r = costCenterRows(); if (Array.isArray(r) && r.length) return r; } catch (e) { /* بديل */ }
+  }
+  var map = {};
+  function get(c) { c = c || 'عام'; if (!map[c]) map[c] = { center: c, revenue: 0, expense: 0, net: 0 }; return map[c]; }
+  tfCArr(db.costCenters).forEach(get);
+  tfCArr(db.sales).forEach(function (x) { if (!tfCIsCancelled(x)) get(x.costCenter).revenue += tfCNum(x.total); });
+  tfCArr(db.returns).forEach(function (x) { if (x.kind === 'sales' && !tfCIsCancelled(x)) get(x.costCenter).revenue -= tfCNum(x.total); });
+  tfCArr(db.vouchers).forEach(function (v) {
+    if (v.status === 'done' && ['paymentPetty', 'paymentOther'].indexOf(v.type) >= 0) get(v.costCenter).expense += tfCNum(v.amt);
+    if (v.status === 'done' && v.type === 'receiptOther') get(v.costCenter).expense -= tfCNum(v.amt);
+  });
+  return Object.keys(map).map(function (k) { var r = map[k]; r.net = r.revenue - r.expense; return r; });
+}
+function tfCPurchasesByCenter() {
+  var map = {};
+  tfCArr(db.purchases).forEach(function (x) { if (!tfCIsCancelled(x)) map[x.costCenter || 'عام'] = (map[x.costCenter || 'عام'] || 0) + tfCNum(x.total); });
+  tfCArr(db.returns).forEach(function (x) { if (x.kind === 'purchases' && !tfCIsCancelled(x)) map[x.costCenter || 'عام'] = (map[x.costCenter || 'عام'] || 0) - tfCNum(x.total); });
+  return map;
+}
+function tfCProfitSummaryHtml() {
+  var cust = tfCPartyNames('customers').map(function (n) {
+    var cp = tfCCustomerProfit(n);
+    return { name: n, rev: cp.rev, profit: cp.profit, margin: cp.margin };
+  }).filter(function (r) { return Math.abs(r.rev) > 0.005 || Math.abs(r.profit) > 0.005; })
+    .sort(function (a, b) { return b.profit - a.profit; }).slice(0, 5);
+  var items = allItemNames().map(function (n) { var i = itemStats(n); return { name: i.name, profit: i.profit, netSales: i.sa - i.sra, value: i.value }; })
+    .filter(function (r) { return Math.abs(r.netSales) > 0.005 || Math.abs(r.profit) > 0.005; })
+    .sort(function (a, b) { return b.profit - a.profit; }).slice(0, 5);
+  var centers = tfCCostCenterRows().slice().sort(function (a, b) { return b.net - a.net; });
+  var custBody = cust.map(function (r) {
+    return '<tr><td>' + esc(r.name) + '</td><td>' + fmt(r.rev) + '</td><td>' + fmt(r.profit) + '</td><td>' + fmt(r.margin) + '%</td></tr>';
+  }).join('') || '<tr><td colspan="4">لا مبيعات بعد</td></tr>';
+  var itemBody = items.map(function (r) {
+    return '<tr><td>' + esc(r.name) + '</td><td>' + fmt(r.netSales) + '</td><td>' + fmt(r.profit) + '</td><td>' + fmt(r.value) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4">لا مبيعات أصناف بعد</td></tr>';
+  var centerBody = centers.map(function (r) {
+    return '<tr><td>' + esc(r.center) + '</td><td>' + fmt(r.revenue) + '</td><td>' + fmt(r.expense) + '</td><td>' + fmt(r.net) + '</td></tr>';
+  }).join('') || '<tr><td colspan="4">لا مراكز تكلفة بعد</td></tr>';
+  return '<div class="grid">' +
+    '<div class="card"><h4>أعلى 5 عملاء ربحًا</h4>' + tfCTbl(custBody, ['العميل', 'صافي المبيعات', 'مجمل الربح', 'الهامش']) + '</div>' +
+    '<div class="card"><h4>أعلى 5 أصناف ربحًا</h4>' + tfCTbl(itemBody, ['الصنف', 'صافي المبيعات', 'مجمل الربح', 'قيمة المخزون']) + '</div>' +
+    '<div class="card"><h4>مراكز التكلفة (مختصر)</h4>' + tfCTbl(centerBody, ['المركز', 'إيراد', 'مصروف', 'صافي']) + '</div>' +
+    '</div><p class="lbl">جداول الربحية الكاملة لكل عميل وصنف موجودة في تقرير «أرصدة وربحية العملاء» و«ربحية ومخزون الأصناف» أسفل هذه اللوحة — هذا ملخص سريع فقط دون تكرار.</p>';
+}
+
+/* ---------- ملخص الفترة ---------- */
+function tfCPeriodSummary() {
+  var from = tfCState.from || '', to = tfCState.to || today();
+  function sumDocs(list, filter) {
+    var rows = tfCArr(list).filter(function (x) {
+      return !tfCIsCancelled(x) && !tfCIsDraft(x) && tfCInPeriod(x, from, to) && (!filter || filter(x));
+    });
+    return { count: rows.length, total: rows.reduce(function (a, x) { return a + tfCNum(x.total); }, 0) };
+  }
+  var sales = sumDocs(db.sales), purch = sumDocs(db.purchases);
+  var sr = sumDocs(db.returns, function (x) { return x.kind === 'sales'; });
+  var pr = sumDocs(db.returns, function (x) { return x.kind === 'purchases'; });
+  var rec = 0, pay = 0, recN = 0, payN = 0, pendN = 0, pendAmt = 0;
+  tfCArr(db.vouchers).forEach(function (v) {
+    if (tfCIsCancelled(v) || !tfCInPeriod(v, from, to)) return;
+    var isRec = /^(receipt|chequeIn)/.test(String(v.type || ''));
+    var isPay = /^(payment|chequeOut)/.test(String(v.type || ''));
+    if (v.status === 'pending') { pendN++; pendAmt += tfCNum(v.amt); return; }
+    if (v.status !== 'done') return;
+    if (isRec) { rec += tfCNum(v.amt); recN++; }
+    if (isPay) { pay += tfCNum(v.amt); payN++; }
+  });
+  return { from: from, to: to, sales: sales, purch: purch, sr: sr, pr: pr,
+           netSales: sales.total - sr.total, netPurch: purch.total - pr.total,
+           rec: rec, pay: pay, recN: recN, payN: payN, pendN: pendN, pendAmt: pendAmt };
+}
+function tfCPeriodHtml() {
+  var p = tfCPeriodSummary();
+  function card(label, value, sub) {
+    return '<div class="card"><div class="lbl">' + esc(label) + '</div><div class="kpi">' + fmt(value) + '</div>' +
+      (sub ? '<div class="lbl">' + esc(sub) + '</div>' : '') + '</div>';
+  }
+  return '<p class="lbl">الفترة: <b>' + esc(p.from || 'من البداية') + '</b> إلى <b>' + esc(p.to) + '</b> — عدّل التاريخين أعلى اللوحة.</p>' +
+    '<div class="grid">' +
+    card('مبيعات الفترة', p.sales.total, p.sales.count + ' فاتورة') +
+    card('مرتجعات مبيعات', p.sr.total, p.sr.count + ' مرتجع') +
+    card('صافي مبيعات الفترة', p.netSales) +
+    card('مشتريات الفترة', p.purch.total, p.purch.count + ' فاتورة') +
+    card('مرتجعات مشتريات', p.pr.total, p.pr.count + ' مرتجع') +
+    card('صافي مشتريات الفترة', p.netPurch) +
+    card('سندات قبض مرحّلة', p.rec, p.recN + ' سند') +
+    card('سندات صرف مرحّلة', p.pay, p.payN + ' سند') +
+    card('صافي حركة السندات', p.rec - p.pay, p.pendN ? ('شيكات معلقة بالفترة: ' + p.pendN + ' بمبلغ ' + fmt(p.pendAmt)) : 'لا شيكات معلقة بالفترة') +
+    '</div>';
+}
+
+/* ---------- CSV: قراءة وكتابة ---------- */
+function tfCParseCsv(text) {
+  text = String(text || '').replace(/^﻿/, '');
+  var firstLine = (text.split(/\r\n|\r|\n/)[0] || '');
+  var counts = { ',': 0, ';': 0, '\t': 0 }, inQ = false;
+  for (var i = 0; i < firstLine.length; i++) {
+    var ch = firstLine[i];
+    if (ch === '"') inQ = !inQ;
+    else if (!inQ && counts[ch] != null) counts[ch]++;
+  }
+  var delim = counts[';'] > counts[','] && counts[';'] >= counts['\t'] ? ';'
+            : counts['\t'] > counts[','] ? '\t' : ',';
+  var rows = [], row = [], cell = '', quoted = false;
+  for (var j = 0; j < text.length; j++) {
+    var c = text[j];
+    if (quoted) {
+      if (c === '"') {
+        if (text[j + 1] === '"') { cell += '"'; j++; } else quoted = false;
+      } else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[j + 1] === '\n') j++;
+      row.push(cell); cell = ''; rows.push(row); row = [];
+    } else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (v) { return String(v).trim() !== ''; }); });
+}
+function tfCCsvCell(v) {
+  var s = String(v == null ? '' : v);
+  return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function tfCToCsv(heads, rows) {
+  return '﻿' + [heads].concat(rows).map(function (r) { return r.map(tfCCsvCell).join(','); }).join('\r\n');
+}
+function tfCDownload(filename, content, type) {
+  var blob = new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+var tfCCsvAliases = {
+  name: ['name', 'الاسم', 'اسم العميل', 'اسم المورد', 'اسم الصنف', 'العميل', 'المورد', 'الصنف'],
+  code: ['code', 'barcode', 'الكود', 'الباركود', 'كود الصنف', 'رقم العميل', 'رقم المورد'],
+  phone: ['phone', 'mobile', 'الهاتف', 'الجوال', 'رقم الهاتف', 'رقم الجوال'],
+  email: ['email', 'البريد', 'البريد الإلكتروني', 'الايميل', 'الإيميل'],
+  address: ['address', 'العنوان'],
+  taxNumber: ['taxnumber', 'tax number', 'taxno', 'vat', 'الرقم الضريبي', 'رقم ضريبي'],
+  creditLimit: ['creditlimit', 'credit limit', 'حد الائتمان', 'الحد الائتماني'],
+  paymentDays: ['paymentdays', 'payment days', 'فترة السداد', 'أيام السداد'],
+  opening: ['opening', 'openingbalance', 'opening balance', 'الرصيد الافتتاحي', 'رصيد أول المدة', 'أول المدة', 'رصيد افتتاحي'],
+  cost: ['cost', 'التكلفة', 'تكلفة الوحدة', 'سعر الشراء'],
+  price: ['price', 'sellingprice', 'سعر البيع', 'السعر'],
+  min: ['min', 'minimum', 'الحد الأدنى', 'حد أدنى', 'الحد الادنى'],
+  notes: ['notes', 'note', 'ملاحظات', 'ملاحظة']
+};
+function tfCHeaderMap(headerRow) {
+  var map = {};
+  headerRow.forEach(function (h, idx) {
+    var hn = norm(h).replace(/\s+/g, ' ');
+    Object.keys(tfCCsvAliases).forEach(function (field) {
+      if (map[field] != null) return;
+      var hit = tfCCsvAliases[field].some(function (a) { return norm(a).replace(/\s+/g, ' ') === hn; });
+      if (hit) map[field] = idx;
+    });
+  });
+  return map;
+}
+
+/* ---------- استيراد CSV ---------- */
+function tfCImportCsv(kind, input) {
+  if (!requireWrite()) { if (input) input.value = ''; return; }
+  var file = input && input.files && input.files[0];
+  if (!file) return;
+  file.arrayBuffer().then(function (buf) {
+    var text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); }
+    catch (e) { text = new TextDecoder('windows-1256').decode(buf); }
+    tfCDoImportCsv(kind, text, file.name);
+  }).catch(function () { toast('تعذّرت قراءة الملف — تأكد أنه ملف CSV سليم ثم حاول مرة أخرى.', 'error'); })
+    .then(function () { if (input) input.value = ''; });
+}
+function tfCDoImportCsv(kind, text, fileName) {
+  var rows = tfCParseCsv(text);
+  var errors = [], saved = 0;
+  if (!rows.length) {
+    tfCState.importPreview = { kind: kind, saved: 0, fileName: fileName,
+      errors: [{ row: 0, name: '', reason: 'الملف فارغ أو لا يحتوي صفوفًا' }] };
+    render(); return;
+  }
+  var map = tfCHeaderMap(rows[0]);
+  var startRow = 0;
+  if (Object.keys(map).length) {
+    startRow = 1;
+    if (map.name == null) {
+      tfCState.importPreview = { kind: kind, saved: 0, fileName: fileName,
+        errors: [{ row: 1, name: '', reason: 'لا يوجد عمود اسم (name / الاسم) في ترويسة الملف' }] };
+      render(); return;
+    }
+  } else {
+    /* بلا ترويسة: العمود الأول هو الاسم، والثاني الكود إن وُجد */
+    map = { name: 0, code: 1 };
+  }
+  function cell(row, field) { return map[field] == null ? '' : String(row[map[field]] || '').trim(); }
+  function numCell(row, field, label, allowNegative, rowNo, name) {
+    var raw = cell(row, field);
+    if (raw === '') return { ok: true, value: 0, present: false };
+    var n = parseFloat(raw.replace(/,/g, ''));
+    if (!isFinite(n)) { errors.push({ row: rowNo, name: name, reason: label + ' ليست رقمًا: «' + raw + '»' }); return { ok: false }; }
+    if (!allowNegative && n < 0) { errors.push({ row: rowNo, name: name, reason: label + ' لا تكون سالبة: ' + raw }); return { ok: false }; }
+    return { ok: true, value: n, present: true };
+  }
+  var seenNames = {}, seenCodes = {};
+  tfCPartyNames(kind === 'items' ? 'customers' : kind); /* تهيئة فقط */
+  var existingNames = {};
+  if (kind === 'items') {
+    allItemNames().forEach(function (n) { existingNames[norm(n)] = 1; });
+    tfCArr(db.items).forEach(function (i) { if (i.code) seenCodes[String(i.code).trim()] = 'موجود مسبقًا'; });
+  } else {
+    tfCPartyNames(kind).forEach(function (n) { existingNames[norm(n)] = 1; });
+  }
+  for (var r = startRow; r < rows.length; r++) {
+    var row = rows[r], rowNo = r + 1;
+    var name = cell(row, 'name');
+    if (!name) { errors.push({ row: rowNo, name: '', reason: 'الاسم ناقص' }); continue; }
+    if (seenNames[norm(name)]) { errors.push({ row: rowNo, name: name, reason: 'مكرر داخل الملف (ظهر في صف ' + seenNames[norm(name)] + ')' }); continue; }
+    seenNames[norm(name)] = rowNo;
+    if (existingNames[norm(name)]) { errors.push({ row: rowNo, name: name, reason: 'موجود مسبقًا في النظام — لم يُحفظ' }); continue; }
+    var code = cell(row, 'code');
+    if (kind === 'items' && code && seenCodes[code]) {
+      errors.push({ row: rowNo, name: name, reason: 'الكود/الباركود «' + code + '» مكرر (' + seenCodes[code] + ')' }); continue;
+    }
+    var opening = numCell(row, 'opening', kind === 'items' ? 'رصيد أول المدة' : 'الرصيد الافتتاحي', kind !== 'items', rowNo, name);
+    if (!opening.ok) continue;
+    if (kind === 'items') {
+      var cost = numCell(row, 'cost', 'التكلفة', false, rowNo, name); if (!cost.ok) continue;
+      var price = numCell(row, 'price', 'سعر البيع', false, rowNo, name); if (!price.ok) continue;
+      var min = numCell(row, 'min', 'الحد الأدنى', false, rowNo, name); if (!min.ok) continue;
+      db.items.push({ name: name, code: code, opening: opening.value, cost: cost.value, price: price.value, min: min.value });
+      if (code) seenCodes[code] = 'صف ' + rowNo;
+      tfCWriteMaster('items', name, { code: code, opening: opening.value, cost: cost.value, price: price.value, min: min.value });
+    } else {
+      var details = {};
+      ['phone', 'email', 'address', 'notes'].forEach(function (f) {
+        var v = cell(row, f); if (v) details[f] = v;
+      });
+      var taxNo = cell(row, 'taxNumber'); if (taxNo) details.taxNo = taxNo; /* اسم الحقل في Patch A */
+      var creditLimit = numCell(row, 'creditLimit', 'حد الائتمان', false, rowNo, name);
+      if (!creditLimit.ok) continue;
+      if (creditLimit.present) details.creditLimit = creditLimit.value;
+      var paymentDays = numCell(row, 'paymentDays', 'فترة السداد', false, rowNo, name);
+      if (!paymentDays.ok) continue;
+      if (paymentDays.present) details.paymentDays = paymentDays.value;
+      if (code) details.code = code;
+      if (opening.present) details.opening = opening.value;
+      db[kind].push(name);
+      if (Object.keys(details).length) tfCWriteMaster(kind, name, details);
+    }
+    existingNames[norm(name)] = 1;
+    saved++;
+  }
+  tfCState.importPreview = { kind: kind, saved: saved, errors: errors, fileName: fileName };
+  if (saved) {
+    var kindLabel = kind === 'customers' ? 'عملاء' : kind === 'suppliers' ? 'موردين' : 'أصناف';
+    logAudit('استيراد CSV — ' + kindLabel, 'حُفظ ' + saved + ' صفًا، ورُفض ' + errors.length + ' صفًا من ' + (fileName || 'ملف'));
+    save();
+  }
+  render();
+  toast(saved || errors.length
+    ? 'استيراد CSV: حُفظ ' + saved + ' صفًا سليمًا، ورُفض ' + errors.length + ' صفًا (التفاصيل في لوحة التقارير المتقدمة).'
+    : 'لا صفوف في الملف.', errors.length ? 'warn' : 'success');
+}
+function tfCImportPreviewHtml() {
+  var p = tfCState.importPreview;
+  if (!p) return '';
+  var kindLabel = p.kind === 'customers' ? 'العملاء' : p.kind === 'suppliers' ? 'الموردين' : 'الأصناف';
+  var errBody = p.errors.map(function (e) {
+    return '<tr><td>' + (e.row || '—') + '</td><td>' + esc(e.name || '—') + '</td><td>' + esc(e.reason) + '</td></tr>';
+  }).join('');
+  return '<div class="card"><h4>نتيجة استيراد CSV — ' + kindLabel + (p.fileName ? ' (' + esc(p.fileName) + ')' : '') + '</h4>' +
+    '<p>' + tfCBadge('حُفظ: ' + p.saved, p.saved ? 'ok' : 'info') + ' ' +
+    tfCBadge('رُفض ولم يُحفظ: ' + p.errors.length, p.errors.length ? 'bad' : 'ok') + '</p>' +
+    (p.errors.length ? tfCTbl(errBody, ['رقم الصف', 'الاسم', 'سبب الرفض']) : '<p class="lbl">كل الصفوف سليمة وحُفظت.</p>') +
+    '<p><button class="btn2" onclick="tfCClearImportPreview()">إخفاء النتيجة</button></p></div>';
+}
+function tfCClearImportPreview() { tfCState.importPreview = null; tfCRefreshResults(); }
+
+/* ---------- تصدير CSV ---------- */
+function tfCExportCsv(kind) {
+  var heads, rows, fname;
+  if (kind === 'items') {
+    heads = ['name', 'code', 'opening', 'cost', 'price', 'min', 'qty_now', 'stock_value'];
+    var byName = {};
+    tfCArr(db.items).forEach(function (i) { byName[norm(i.name)] = i; });
+    rows = allItemNames().map(function (n) {
+      var i = itemStats(n), base = byName[norm(n)] || {};
+      return [i.name, i.code || base.code || '', base.opening != null ? base.opening : (i.opening || 0),
+              base.cost != null ? base.cost : (i.cost || 0), base.price != null ? base.price : (i.price || 0),
+              base.min != null ? base.min : (i.min || 0), i.qty, Math.round(i.value * 100) / 100];
+    });
+    fname = 'techfinance-items-';
+  } else {
+    heads = ['name', 'code', 'phone', 'email', 'address', 'taxNumber', 'opening', 'notes', 'balance_now'];
+    rows = tfCPartyNames(kind).map(function (n) {
+      var d = tfCMasterEntry(kind, n) || {};
+      return [n, d.code || '', d.phone || '', d.email || '', d.address || '', d.taxNo || d.taxNumber || '',
+              tfCOpening(kind, n), d.notes || '',
+              Math.round((partyBalance(n, kind) + tfCOpening(kind, n)) * 100) / 100];
+    });
+    fname = 'techfinance-' + kind + '-';
+  }
+  tfCDownload(fname + today() + '.csv', tfCToCsv(heads, rows), 'text/csv;charset=utf-8');
+  toast('تم تصدير CSV (' + rows.length + ' صفًا). الأعمدة الأخيرة للاطلاع فقط وتُتجاهل عند إعادة الاستيراد.', 'success');
+}
+
+/* ---------- نسخة احتياطية JSON ---------- */
+function tfCExportBackup() {
+  var payload = { app: 'TechFinance', kind: 'full-backup', version: 1,
+                  exportedAt: new Date().toISOString(), db: db };
+  tfCDownload('techfinance-backup-' + today() + '.json',
+               JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+  toast('تم تحميل النسخة الاحتياطية الكاملة JSON — احفظها في مكان آمن، فبيانات الجلسة تُمحى عند الخروج.', 'success');
+}
+function tfCValidateBackup(root) {
+  if (!root || typeof root !== 'object' || Array.isArray(root)) return { error: 'الملف ليس كائن JSON صالحًا' };
+  var cand = (root.db && typeof root.db === 'object' && !Array.isArray(root.db)) ? root.db : root;
+  var arrayKeys = ['sales', 'purchases', 'returns', 'vouchers', 'items', 'customers', 'suppliers',
+                   'employees', 'accounts', 'journals', 'assets', 'payroll', 'costCenters',
+                   'closedMonths', 'users', 'audit'];
+  var known = 0;
+  for (var i = 0; i < arrayKeys.length; i++) {
+    var k = arrayKeys[i];
+    if (cand[k] != null) {
+      if (!Array.isArray(cand[k])) return { error: 'الحقل «' + k + '» يجب أن يكون مصفوفة' };
+      known++;
+    }
+  }
+  if (known < 2) return { error: 'لا يبدو هذا ملف نسخة احتياطية من TechFinance (حقول معروفة غير كافية)' };
+  var docKeys = ['sales', 'purchases', 'returns', 'vouchers', 'journals', 'assets', 'payroll', 'items', 'accounts'];
+  for (var j = 0; j < docKeys.length; j++) {
+    var list = cand[docKeys[j]];
+    if (Array.isArray(list) && list.some(function (x) { return !x || typeof x !== 'object'; }))
+      return { error: 'الحقل «' + docKeys[j] + '» يحتوي عناصر غير صالحة' };
+  }
+  ['customers', 'suppliers', 'employees'].forEach(function (k) { /* أسماء نصية أو كائنات بها name */ });
+  var badParty = ['customers', 'suppliers'].some(function (k) {
+    return Array.isArray(cand[k]) && cand[k].some(function (x) {
+      return !(typeof x === 'string' || (x && typeof x === 'object' && x.name));
+    });
+  });
+  if (badParty) return { error: 'قوائم العملاء/الموردين تحتوي عناصر غير صالحة' };
+  if (cand.vatRate != null && !isFinite(parseFloat(cand.vatRate))) return { error: 'نسبة الضريبة غير صالحة' };
+  if (cand.seq != null && !isFinite(parseFloat(cand.seq))) return { error: 'رقم التسلسل seq غير صالح' };
+  return { db: cand };
+}
+function tfCRestoreBackup(input) {
+  if (!requireWrite()) { if (input) input.value = ''; return; }
+  var file = input && input.files && input.files[0];
+  if (!file) return;
+  file.text().then(function (text) {
+    var parsed;
+    try { parsed = JSON.parse(text); }
+    catch (e) { toast('الملف ليس JSON صالحًا — لم يتغير أي شيء.', 'error'); return; }
+    var v = tfCValidateBackup(parsed);
+    if (v.error) { toast('رفض الاستعادة: ' + v.error + ' — لم يتغير أي شيء.', 'error'); return; }
+    var nd = v.db;
+    var summary = 'فواتير بيع: ' + tfCArr(nd.sales).length + '، شراء: ' + tfCArr(nd.purchases).length +
+      '، سندات: ' + tfCArr(nd.vouchers).length + '، عملاء: ' + tfCArr(nd.customers).length +
+      '، موردون: ' + tfCArr(nd.suppliers).length + '، أصناف: ' + tfCArr(nd.items).length;
+    if (!confirm('استعادة النسخة الاحتياطية ستستبدل كل بيانات الجلسة الحالية نهائيًا.\n' + summary + '\nهل تريد المتابعة؟')) {
+      toast('أُلغيت الاستعادة — بياناتك الحالية كما هي.', 'warn'); return;
+    }
+    /* استبدال داخل نفس كائن db حتى لا تنكسر مراجع patches أخرى */
+    Object.keys(db).forEach(function (k) { delete db[k]; });
+    Object.assign(db, nd);
+    ['sales', 'purchases', 'returns', 'vouchers', 'items', 'customers', 'suppliers', 'employees',
+     'accounts', 'journals', 'assets', 'payroll', 'costCenters', 'closedMonths', 'users', 'audit']
+      .forEach(function (k) { if (!Array.isArray(db[k])) db[k] = []; });
+    if (db.vatRate == null) db.vatRate = 15;
+    if (typeof migrate === 'function') { try { migrate(); } catch (e) { /* أكمل */ } }
+    if (typeof ensureAccounts === 'function') { try { ensureAccounts(); } catch (e) { /* أكمل */ } }
+    logAudit('استعادة نسخة احتياطية JSON', summary);
+    save(); render();
+    toast('تمت استعادة النسخة الاحتياطية وتحديث كل الشاشات والتقارير.', 'success');
+  }).catch(function () { toast('تعذّرت قراءة ملف النسخة الاحتياطية.', 'error'); })
+    .then(function () { if (input) input.value = ''; });
+}
+
+/* ---------- لوحة التقارير المتقدمة (قسم reports) ---------- */
+function tfCResultsHtml() {
+  var t = null;
+  try { t = totals(); } catch (e) { t = null; }
+  return tfCImportPreviewHtml() +
+    '<h3>ملخص الفترة</h3>' + tfCPeriodHtml() +
+    '<h3>أعمار ديون العملاء (حسب تاريخ الاستحقاق)</h3>' +
+    tfCAgingTable('sales', tfCState.custQ, 'لا ديون عملاء قائمة مطابقة للبحث') +
+    '<h3>أعمار مستحقات الموردين (حسب تاريخ الاستحقاق)</h3>' +
+    tfCAgingTable('purchases', tfCState.supQ, 'لا مستحقات موردين قائمة مطابقة للبحث') +
+    '<p class="lbl">' + (tfCHasRemainingFn()
+      ? 'المبالغ هي المتبقي غير المسدد من كل فاتورة (tfBDocRemaining)، والفواتير الملغاة والمسودات مستبعدة.'
+      : 'تنبيه: لا توجد دالة متبقٍّ للفواتير بعد، لذا تُعرض إجماليات الفواتير قبل خصم السدادات — راجع أرصدة الأطراف في تقرير المطابقة أسفل. الفواتير الملغاة والمسودات مستبعدة.') + '</p>' +
+    '<h3>تقرير المطابقة مع حسابات التحكم</h3>' + tfCReconTable(t) +
+    '<p class="lbl">الأرصدة الفرعية = partyBalance + الرصيد الافتتاحي من masterDetails إن وُجد. فرقٌ هنا يعني غالبًا رصيدًا افتتاحيًا أو قيدًا يدويًا على حساب التحكم لم ينعكس على الأطراف.</p>' +
+    '<h3>ربحية مختصرة</h3>' + tfCProfitSummaryHtml();
+}
+function tfCRefreshResults() {
+  var box = document.getElementById('tfC-results');
+  if (box) box.innerHTML = tfCResultsHtml();
+}
+function tfCSetFilter(key, value) { tfCState[key] = value; tfCRefreshResults(); }
+function tfCClearPeriod() { tfCState.from = ''; tfCState.to = ''; tfCEnhance(); }
+function tfCPrintPanel() {
+  var box = document.getElementById('tfC-results');
+  if (!box) return;
+  if (typeof printHtml === 'function') printHtml('<h2>التقارير المتقدمة — TechFinance</h2>' + box.innerHTML);
+  else toast('الطباعة غير متاحة في هذه النسخة.', 'warn');
+}
+function tfCReportsPanelHtml() {
+  return '<h3>📊 التقارير المتقدمة — أعمار ديون ومطابقة وربحية وفترة</h3>' +
+    '<div class="row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">' +
+    '<label>من تاريخ <input type="date" id="tfC-from" value="' + esc(tfCState.from) + '" onchange="tfCSetFilter(\'from\',this.value)"></label>' +
+    '<label>إلى تاريخ <input type="date" id="tfC-to" value="' + esc(tfCState.to) + '" onchange="tfCSetFilter(\'to\',this.value)"></label>' +
+    '<button class="btn2" onclick="tfCClearPeriod()">كل الفترة</button>' +
+    '<label>أعمار الديون كما في <input type="date" id="tfC-asOf" value="' + esc(tfCState.asOf || today()) + '" onchange="tfCSetFilter(\'asOf\',this.value)"></label>' +
+    '<label>بحث عميل (الأعمار) <input id="tfC-custQ" placeholder="كل العملاء" value="' + esc(tfCState.custQ) + '" oninput="tfCSetFilter(\'custQ\',this.value)"></label>' +
+    '<label>بحث مورد (الأعمار) <input id="tfC-supQ" placeholder="كل الموردين" value="' + esc(tfCState.supQ) + '" oninput="tfCSetFilter(\'supQ\',this.value)"></label>' +
+    '<button class="btn2" onclick="tfCPrintPanel()">🖨 طباعة هذه اللوحة</button>' +
+    '</div>' +
+    '<div id="tfC-results">' + tfCResultsHtml() + '</div>' +
+    '<h3>💾 الاستيراد والتصدير والنسخ الاحتياطي</h3>' +
+    '<div class="grid">' +
+    '<div class="card"><h4>نسخة احتياطية كاملة</h4>' +
+    '<p class="lbl">تصدير كل بيانات الجلسة ملف JSON، أو استعادة نسخة سابقة (تستبدل البيانات الحالية بعد التأكيد).</p>' +
+    '<p><button class="btn" onclick="tfCExportBackup()">⬇ تصدير نسخة JSON</button></p>' +
+    '<label>استعادة JSON <input type="file" accept=".json,application/json" onchange="tfCRestoreBackup(this)"></label></div>' +
+    '<div class="card"><h4>استيراد CSV</h4>' +
+    '<p class="lbl">الصفوف السليمة تُحفظ فورًا، والمكررة أو الناقصة تُعرض في نتيجة الاستيراد ولا تُحفظ. الترويسة: name, code, phone, email, address, taxNumber, opening, notes — وللأصناف: name, code, opening, cost, price, min (العربية مقبولة أيضًا).</p>' +
+    '<label>عملاء <input type="file" accept=".csv,text/csv" onchange="tfCImportCsv(\'customers\',this)"></label><br>' +
+    '<label>موردون <input type="file" accept=".csv,text/csv" onchange="tfCImportCsv(\'suppliers\',this)"></label><br>' +
+    '<label>أصناف <input type="file" accept=".csv,text/csv" onchange="tfCImportCsv(\'items\',this)"></label></div>' +
+    '<div class="card"><h4>تصدير CSV</h4>' +
+    '<p class="lbl">ملفات جاهزة للفتح في Excel وإعادة الاستيراد لاحقًا.</p>' +
+    '<p><button class="btn2" onclick="tfCExportCsv(\'customers\')">⬇ العملاء CSV</button> ' +
+    '<button class="btn2" onclick="tfCExportCsv(\'suppliers\')">⬇ الموردون CSV</button> ' +
+    '<button class="btn2" onclick="tfCExportCsv(\'items\')">⬇ الأصناف CSV</button></p>' +
+    '<p><button class="btn2" onclick="exportExcel()">تصدير Excel الشامل (الموجود)</button></p></div>' +
+    '</div>';
+}
+
+/* ---------- لوحة المتابعة المتقدمة (قسم advanced) ---------- */
+function tfCVatSummary(t) {
+  if (typeof vatCalc === 'function') {
+    try { var v = vatCalc(t); if (v) return v; } catch (e) { /* بديل */ }
+  }
+  var rate = tfCNum(db.vatRate) / 100, inclusive = db.vatInclusive !== false;
+  var netSales = t ? tfCNum(t.netSales) : 0;
+  var netPurch = t ? tfCNum(t.P) - tfCNum(t.PR) : 0;
+  var output = inclusive ? netSales - netSales / (1 + rate) : netSales * rate;
+  var input = inclusive ? netPurch - netPurch / (1 + rate) : netPurch * rate;
+  return { rate: tfCNum(db.vatRate), output: output, input: input, net: output - input };
+}
+function tfCAssetSummary() {
+  var cost = 0, accum = 0, monthly = 0;
+  tfCArr(db.assets).forEach(function (a) {
+    cost += tfCNum(a.cost);
+    var m, acc;
+    if (typeof assetMonthly === 'function' && typeof assetAccum === 'function') {
+      m = assetMonthly(a); acc = assetAccum(a);
+    } else {
+      var life = tfCNum(a.lifeYears);
+      m = life > 0 ? Math.max(0, (tfCNum(a.cost) - tfCNum(a.salvage)) / (life * 12)) : 0;
+      var start = new Date(a.date || today()), now = new Date();
+      var months = Math.max(0, (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth()));
+      acc = Math.min(Math.max(0, tfCNum(a.cost) - tfCNum(a.salvage)), m * months);
+    }
+    monthly += m; accum += acc;
+  });
+  return { count: tfCArr(db.assets).length, cost: cost, accum: accum, book: cost - accum, monthly: monthly };
+}
+function tfCPayrollSummary() {
+  var rows = tfCArr(db.payroll);
+  if (!rows.length) return null;
+  var month = rows.map(function (x) { return String(x.month || ''); }).sort().pop();
+  var last = rows.filter(function (x) { return String(x.month || '') === month; });
+  return { month: month, count: last.length,
+           gross: last.reduce(function (a, x) { return a + tfCNum(x.gross); }, 0),
+           net: last.reduce(function (a, x) { return a + tfCNum(x.net); }, 0),
+           unpaid: last.filter(function (x) { return x.status !== 'paid'; })
+                       .reduce(function (a, x) { return a + tfCNum(x.net); }, 0) };
+}
+function tfCBankSummary(t) {
+  var cash = t ? tfCNum(t.cash) : 0, adjBank = null, adjBook = null, diff = null;
+  if (typeof bankCalc === 'function') {
+    try { var b = bankCalc(t); adjBank = b.adjBank; adjBook = b.adjBook; diff = b.diff; } catch (e) { /* بديل */ }
+  }
+  if (diff == null) {
+    var rec = db.bankRec || {};
+    adjBank = tfCNum(rec.statement) + tfCNum(rec.transit) - tfCNum(rec.outstanding);
+    adjBook = cash; diff = adjBank - adjBook;
+  }
+  return { cash: cash, adjBank: adjBank, adjBook: adjBook, diff: diff,
+           pendIn: t ? tfCNum(t.pendIn) : 0, pendOut: t ? tfCNum(t.pendOut) : 0,
+           month: (db.bankRec || {}).month || '' };
+}
+function tfCCloseChecklist() {
+  var drafts = 0;
+  ['sales', 'purchases', 'returns', 'vouchers', 'journals'].forEach(function (k) {
+    drafts += tfCArr(db[k]).filter(tfCIsDraft).length;
+  });
+  if (typeof cart !== 'undefined' && cart) {
+    ['sales', 'purchases', 'returns'].forEach(function (k) { if (tfCArr(cart[k]).length) drafts++; });
+  }
+  if (typeof journalCart !== 'undefined' && tfCArr(journalCart).length) drafts++;
+  var negItems = allItemNames().map(function (n) { return itemStats(n); }).filter(function (i) { return i.qty < 0; });
+  var unbalanced = tfCArr(db.journals).filter(function (j) {
+    var d = tfCArr(j.lines).reduce(function (a, l) { return a + tfCNum(l.debit); }, 0);
+    var c = tfCArr(j.lines).reduce(function (a, l) { return a + tfCNum(l.credit); }, 0);
+    return Math.abs(d - c) > 0.01;
+  });
+  return { drafts: drafts, negItems: negItems, unbalanced: unbalanced,
+           closed: tfCArr(db.closedMonths).slice().sort() };
+}
+function tfCGo(id) {
+  var el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function tfCAdvancedPanelHtml() {
+  var t = null;
+  try { t = totals(); } catch (e) { t = null; }
+  var vat = tfCVatSummary(t), assets = tfCAssetSummary(),
+      payroll = tfCPayrollSummary(), bank = tfCBankSummary(t), close = tfCCloseChecklist();
+  var centers = tfCCostCenterRows(), purchByCenter = tfCPurchasesByCenter();
+  var users = tfCArr(db.users), audit = tfCArr(db.audit).slice(0, 20);
+  function miniCard(title, rowsHtml, btnLabel, targetId) {
+    return '<div class="card"><h4>' + esc(title) + '</h4>' + rowsHtml +
+      (targetId ? '<p><button class="btn2" onclick="tfCGo(\'' + targetId + '\')">' + esc(btnLabel) + '</button></p>' : '') + '</div>';
+  }
+  function kv(label, value) { return '<div class="lbl">' + esc(label) + ': <b>' + value + '</b></div>'; }
+  var centerBody = centers.map(function (r) {
+    return '<tr><td>' + esc(r.center) + '</td><td>' + fmt(r.revenue) + '</td><td>' +
+      fmt(purchByCenter[r.center] || 0) + '</td><td>' + fmt(r.expense) + '</td><td>' + fmt(r.net) + '</td></tr>';
+  }).join('') || '<tr><td colspan="5">لا مراكز تكلفة بعد</td></tr>';
+  var auditBody = audit.map(function (a) {
+    return '<tr><td>' + esc(a.time || a.date || '') + '</td><td>' + esc(a.user || a.by || '') +
+      (a.role ? ' (' + esc(a.role) + ')' : '') + '</td><td>' + esc(a.action || '') +
+      '</td><td>' + esc(a.details || '') + '</td></tr>';
+  }).join('') || '<tr><td colspan="4">لا عمليات مسجلة بعد</td></tr>';
+  return '<h3>🧭 لوحة متابعة متقدمة (عرض فقط — الإدخال والترحيل من الأقسام أسفل)</h3>' +
+    '<div class="grid">' +
+    miniCard('ضريبة القيمة المضافة (' + fmt(vat.rate) + '%)',
+      kv('ضريبة المخرجات', fmt(vat.output)) + kv('ضريبة المدخلات', fmt(vat.input)) +
+      kv('صافي مستحق', fmt(vat.net) + ' ' + (vat.net >= 0 ? tfCBadge('يُدفع', 'warn') : tfCBadge('رصيد دائن', 'ok'))),
+      'قسم الضريبة', 'vatBox') +
+    miniCard('الأصول الثابتة والإهلاك',
+      kv('عدد الأصول', fmt(assets.count)) + kv('إجمالي التكلفة', fmt(assets.cost)) +
+      kv('مجمع الإهلاك', fmt(assets.accum)) + kv('القيمة الدفترية', fmt(assets.book)) +
+      kv('إهلاك شهري', fmt(assets.monthly)),
+      'قسم الأصول', 'assetsTbl') +
+    miniCard('الرواتب — آخر مسير',
+      payroll ? kv('الشهر', esc(payroll.month)) + kv('عدد الموظفين', fmt(payroll.count)) +
+        kv('إجمالي المسير', fmt(payroll.gross)) + kv('الصافي', fmt(payroll.net)) +
+        kv('صافي غير مدفوع', fmt(payroll.unpaid))
+        : '<div class="lbl">لا رواتب مسجلة بعد</div>',
+      'قسم الرواتب', 'payrollTbl') +
+    miniCard('النقدية والبنك',
+      kv('النقدية بالدفاتر', fmt(bank.cash)) +
+      kv('كشف البنك المعدل' + (bank.month ? ' (' + bank.month + ')' : ''), fmt(bank.adjBank)) +
+      kv('الدفاتر المعدلة', fmt(bank.adjBook)) +
+      kv('فرق المطابقة', fmt(bank.diff) + ' ' + (Math.abs(bank.diff) < 0.01 ? tfCBadge('مطابقة ✓', 'ok') : tfCBadge('فرق ⚠', 'bad'))) +
+      kv('شيكات واردة معلقة', fmt(bank.pendIn)) + kv('شيكات صادرة معلقة', fmt(bank.pendOut)),
+      'تسوية البنك', 'bankBox') +
+    miniCard('الإقفال الشهري',
+      kv('شهور مقفلة', close.closed.length ? esc(close.closed.join('، ')) : 'لا شيء') +
+      '<div class="lbl">مسودات/سطور غير مرحّلة: <b>' + fmt(close.drafts) + '</b> ' +
+        (close.drafts ? tfCBadge('راجعها قبل الإقفال', 'warn') : tfCBadge('لا مسودات ✓', 'ok')) + '</div>' +
+      '<div class="lbl">مخزون سالب: <b>' + fmt(close.negItems.length) + '</b> ' +
+        (close.negItems.length ? tfCBadge(close.negItems.map(function (i) { return i.name; }).join('، '), 'bad') : tfCBadge('سليم ✓', 'ok')) + '</div>' +
+      '<div class="lbl">قيود غير متوازنة: <b>' + fmt(close.unbalanced.length) + '</b> ' +
+        (close.unbalanced.length ? tfCBadge('قيود: ' + close.unbalanced.map(function (j) { return j.id; }).join('، '), 'bad') : tfCBadge('متوازنة ✓', 'ok')) + '</div>',
+      'قسم الإقفال', 'closeBox') +
+    miniCard('المستخدمون والصلاحيات',
+      users.map(function (u) {
+        return '<div class="lbl"><b>' + esc(u.username) + '</b> — ' + esc(u.role || '') + ' ' +
+          (u.active === false ? tfCBadge('غير نشط', 'bad') : tfCBadge('نشط', 'ok')) +
+          (u.username === db.currentUser ? ' ' + tfCBadge('الحالي', 'gold') : '') + '</div>';
+      }).join('') || '<div class="lbl">لا مستخدمين بعد</div>',
+      'الصلاحيات', 'usersTbl') +
+    '</div>' +
+    '<h4>مراكز التكلفة — إيراد ومصروف</h4>' +
+    tfCTbl(centerBody, ['المركز', 'الإيراد', 'صافي المشتريات (مذكرة)', 'المصروف', 'الصافي']) +
+    '<p><button class="btn2" onclick="tfCGo(\'costCentersTbl\')">قسم مراكز التكلفة</button> ' +
+    '<button class="btn2" onclick="show(\'reports\')">التقارير المتقدمة</button> ' +
+    '<button class="btn2" onclick="show(\'accounts\')">شجرة الحسابات</button></p>' +
+    '<h4>سجل التدقيق — آخر 20 عملية</h4>' +
+    tfCTbl(auditBody, ['الوقت', 'المستخدم', 'الإجراء', 'التفاصيل']) +
+    '<p><button class="btn2" onclick="tfCGo(\'auditTbl\')">السجل الكامل أسفل</button></p>';
+}
+
+/* ---------- الحقن بعد كل render ---------- */
+function tfCInject(sectionId, panelId, html, beforeId) {
+  var sec = document.getElementById(sectionId);
+  if (!sec) return;
+  var panel = document.getElementById(panelId);
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = panelId;
+    panel.className = 'card';
+    var before = beforeId && document.getElementById(beforeId);
+    if (before && before.parentNode === sec) sec.insertBefore(panel, before);
+    else if (sectionId === 'advanced') {
+      /* بعد العنوان والتلميح مباشرة حتى تكون اللوحة ظاهرة */
+      var hint = sec.querySelector('.hint');
+      if (hint && hint.nextSibling) sec.insertBefore(panel, hint.nextSibling);
+      else sec.appendChild(panel);
+    } else sec.appendChild(panel);
+  }
+  panel.innerHTML = html;
+}
+function tfCEnhance() {
+  try {
+    /* حفظ التركيز داخل لوحة التقارير حتى لا يضيع أثناء الكتابة */
+    var active = document.activeElement, activeId = active && active.id,
+        selStart = null;
+    if (activeId && activeId.indexOf('tfC-') === 0 && typeof active.selectionStart === 'number')
+      selStart = active.selectionStart;
+    tfCInject('reports', 'tfC-panel', tfCReportsPanelHtml(), 'docReports');
+    tfCInject('advanced', 'tfC-advanced-panel', tfCAdvancedPanelHtml(), null);
+    tfCInject('companySec', 'tfC-backup-card',
+      '<h3>💾 النسخ الاحتياطي</h3>' +
+      '<p class="lbl">بيانات التجربة تعيش في الجلسة فقط وتُمـحى عند الخروج — حمّل نسخة JSON كاملة أو استعد نسخة سابقة من هنا أو من قسم التقارير.</p>' +
+      '<p><button class="btn" onclick="tfCExportBackup()">⬇ تصدير نسخة JSON كاملة</button> ' +
+      '<label>استعادة JSON <input type="file" accept=".json,application/json" onchange="tfCRestoreBackup(this)"></label></p>',
+      null);
+    if (activeId && activeId.indexOf('tfC-') === 0) {
+      var el = document.getElementById(activeId);
+      if (el && document.activeElement !== el) {
+        el.focus();
+        if (selStart != null && el.setSelectionRange) { try { el.setSelectionRange(selStart, selStart); } catch (e) { /* تجاهل */ } }
+      }
+    }
+  } catch (e) {
+    if (typeof console !== 'undefined') console.warn('tfCEnhance:', e);
+  }
+}
+
+/* ربط تلقائي: بعد كل render() تُحقن اللوحات (سلسلة آمنة مع patches أخرى تلفّ render) */
+if (typeof render === 'function' && !render._tfCWrapped) {
+  var tfCOriginalRender = render;
+  render = function () {
+    var out = tfCOriginalRender.apply(this, arguments);
+    tfCEnhance();
+    return out;
+  };
+  render._tfCWrapped = true;
+}
+
+
+/* ===== تكامل الموديولات: أرصدة افتتاحية محاسبية + أصناف + ربط render ===== */
+function tfOpeningSum(kind){try{tfAEnsure();return Object.values(db.masterDetails[kind]||{}).reduce((a,d)=>a+(+d.opening||0),0)}catch(e){return 0}}
+function tfEnsureOpeningAccount(){try{ensureAccounts();if(!db.accounts.some(a=>String(a.code)==='3002'))db.accounts.push({code:'3002',name:'أرصدة افتتاحية — عملاء وموردون وعهد',type:'حقوق ملكية',cls:'حقوق الملكية',parent:'3000',openD:0,openC:0,note:'يقابل الأرصدة الافتتاحية في بطاقات العملاء والموردين والموظفين',system:'openingParties'})}catch(e){}}
+if(typeof totals==='function'&&!totals.__tfGlue){var tfOrigTotals=totals;totals=function(){var t=tfOrigTotals();var co=tfOpeningSum('customers'),so=tfOpeningSum('suppliers'),eo=tfOpeningSum('employees');t.recv+=co;t.payables+=so;t.custody+=eo;t.openingParties=-(co+eo)+so;return t};totals.__tfGlue=true}
+var tfItemQuery='',tfItemFilter='all';
+function tfItemSearch(v){tfItemQuery=v;tfRenderItemsPanel()}
+function tfItemSetFilter(v){tfItemFilter=v;tfRenderItemsPanel()}
+function tfEditItem(name){if(!requireWrite())return;var it=findItem(name);if(!it)return;
+var code=prompt('باركود / كود الصنف',it.code||'');if(code===null)return;
+var price=prompt('سعر البيع',it.price||0);if(price===null)return;
+var cost=prompt('التكلفة',it.cost||0);if(cost===null)return;
+var min=prompt('الحد الأدنى',it.min||0);if(min===null)return;
+var cat=prompt('التصنيف',it.category||'');if(cat===null)return;
+var unit=prompt('وحدة القياس',it.unit||'حبة');if(unit===null)return;
+if([price,cost,min].some(v=>isNaN(+v)||+v<0))return toast('القيم يجب أن تكون أرقامًا غير سالبة','error');
+it.code=code.trim();it.price=+price;it.cost=+cost;it.min=+min;it.category=cat.trim();it.unit=unit.trim();
+logAudit('تعديل صنف',it.name);save();render();toast('تم تعديل الصنف '+it.name,'success')}
+function tfToggleItem(name){if(!requireWrite())return;var it=findItem(name);if(!it)return;it.active=it.active===false?true:false;logAudit(it.active?'تفعيل صنف':'تعطيل صنف',it.name);save();render()}
+function tfDeleteItem(name){if(!requireWrite())return;var used=[...db.sales,...db.purchases,...db.returns].some(x=>linesOf(x).some(l=>norm(l.item)===norm(name)));
+if(used)return toast('لا يُحذف صنف له حركات؛ عطّله بدلًا من حذفه','warn');
+if(!confirm('حذف الصنف '+name+' نهائيًا؟'))return;db.items=db.items.filter(i=>norm(i.name)!==norm(name));logAudit('حذف صنف',name);save();render()}
+function tfRenderItemsPanel(){var sec=document.getElementById('inventory');if(!sec)return;
+var old=document.getElementById('tf-items-panel');if(old)old.remove();
+var q=norm(tfItemQuery);
+var rows=allItemNames().map(n=>itemStats(n)).filter(i=>{
+ if(q&&!(norm(i.name).includes(q)||String(i.code||'').includes(tfItemQuery)||norm(i.category||'').includes(q)))return false;
+ if(tfItemFilter==='low')return i.qty<=i.min;
+ if(tfItemFilter==='out')return i.qty<=0;
+ if(tfItemFilter==='off')return i.active===false;
+ return true});
+var div=document.createElement('div');div.id='tf-items-panel';div.className='card';
+div.innerHTML='<h3>بحث وفلترة وإدارة الأصناف</h3><p><input placeholder="ابحث بالاسم أو الكود أو التصنيف" value="'+esc(tfItemQuery)+'" oninput="tfItemSearch(this.value)"> '+
+'<select onchange="tfItemSetFilter(this.value)"><option value="all"'+(tfItemFilter==='all'?' selected':'')+'>كل الأصناف</option><option value="low"'+(tfItemFilter==='low'?' selected':'')+'>منخفضة</option><option value="out"'+(tfItemFilter==='out'?' selected':'')+'>نافدة</option><option value="off"'+(tfItemFilter==='off'?' selected':'')+'>معطلة</option></select></p>'+
+'<div style="overflow:auto"><table><thead><tr><th>الكود</th><th>الصنف</th><th>التصنيف</th><th>الوحدة</th><th>الكمية</th><th>متوسط التكلفة</th><th>القيمة</th><th>سعر البيع</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>'+
+(rows.map(i=>'<tr><td>'+esc(i.code||'—')+'</td><td>'+esc(i.name)+'</td><td>'+esc(i.category||'—')+'</td><td>'+esc(i.unit||'حبة')+'</td><td>'+fmt(i.qty)+'</td><td>'+fmt(i.avg)+'</td><td>'+money(i.value)+'</td><td>'+money(i.price)+'</td><td>'+(i.active===false?badge('معطل','bad'):i.qty<=0?badge('نافد','bad'):i.qty<=i.min?badge('منخفض','warn'):badge('متوفر','ok'))+'</td><td><button class="btn2" onclick="tfEditItem(\''+esc(i.name).replace(/'/g,"\\'")+'\')">تعديل</button> <button class="btn2" onclick="tfToggleItem(\''+esc(i.name).replace(/'/g,"\\'")+'\')">'+(i.active===false?'تفعيل':'تعطيل')+'</button> <button class="btn2" onclick="tfDeleteItem(\''+esc(i.name).replace(/'/g,"\\'")+'\')">حذف</button></td></tr>').join('')||'<tr><td colspan="10">لا أصناف مطابقة</td></tr>')+
+'</tbody></table></div>';
+sec.appendChild(div)}
+if(typeof render==='function'&&!render.__tfGlue){var tfOrigRender=render;render=function(){tfEnsureOpeningAccount();var r=tfOrigRender();try{tfAEnhance()}catch(e){console.error('tfA',e)}try{tfRenderItemsPanel()}catch(e){console.error('tfItems',e)}return r};render.__tfGlue=true}
+tfEnsureOpeningAccount();
+
 render();
 </script></body></html>
