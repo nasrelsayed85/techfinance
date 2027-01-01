@@ -140,7 +140,7 @@ th{background-image:repeating-linear-gradient(45deg,rgba(232,199,102,.09) 0 1px,
 .modal-back{position:fixed;inset:0;background:rgba(10,31,68,.62);z-index:190;display:grid;place-items:center;padding:16px}
 .modal{background:#fff;border-radius:17px;border-top:6px solid var(--gold);max-width:560px;width:100%;padding:24px;line-height:1.9;box-shadow:0 20px 50px rgba(0,0,0,.35);position:relative;overflow:hidden}
 .modal h3{margin-top:0}.modal .row{display:grid;gap:10px;margin-top:14px}.modal button{width:100%}
-@media(max-width:760px){
+@media screen and (max-width:760px){
  .wrap{padding:11px}header{padding:14px}.logo{font-size:21px}.hero{padding:21px 17px}.hero h1{font-size:23px}
  nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:9px 2px}
  nav::-webkit-scrollbar{display:none}nav button{flex:0 0 auto}
@@ -149,7 +149,8 @@ th{background-image:repeating-linear-gradient(45deg,rgba(232,199,102,.09) 0 1px,
  td .btn,td .btn2,td .btn-danger{width:auto;min-height:42px;margin:2px}
  .grid{grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}.kpi{font-size:21px}
  .chart-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:minmax(76px,1fr) 1.35fr minmax(62px,.7fr);font-size:12px}
- table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;font-size:12.5px}
+ section:not(#forms) table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;font-size:12.5px}
+ .pdoc table,#printArea table,#tfWsPreview table,#tfReportStage table{display:table!important;width:100%!important;overflow:visible!important;white-space:normal!important}
  .doc-head{flex-wrap:wrap}.doc-body{padding:14px}.flow span{width:100%;justify-content:center}.flow b{transform:rotate(-90deg);margin:auto}
  .guide-steps,.steps,.about-feats{grid-template-columns:1fr}.donut-wrap{justify-content:center}
  #toastBox{bottom:10px}.toast{font-size:14.5px}
@@ -390,17 +391,22 @@ html,body{overflow-x:hidden;max-width:100%}
 
 
 /* ===== Print Alignment to Page Width + Non-Movable Designs & Charts Lock ===== */
-.pdoc table{table-layout:fixed;width:100%!important;border-collapse:collapse}
+.pdoc table{display:table!important;table-layout:fixed;width:100%!important;max-width:100%!important;border-collapse:collapse;white-space:normal!important;overflow:visible!important}
 .pdoc th,.pdoc td{overflow-wrap:break-word;word-wrap:break-word;vertical-align:middle}
-.pdoc td.col-item{text-align:right;padding-inline:10px;line-height:1.55}
+.pdoc td.col-item{text-align:right;padding-inline:8px;line-height:1.5}
 .pdoc td.col-num{white-space:nowrap;font-variant-numeric:tabular-nums;direction:ltr;text-align:center}
-.pdoc-tbl-inv th:nth-child(1),.pdoc-tbl-inv td:nth-child(1){width:48%;text-align:right}
-.pdoc-tbl-inv th:nth-child(2),.pdoc-tbl-inv td:nth-child(2){width:14%}
-.pdoc-tbl-inv th:nth-child(3),.pdoc-tbl-inv td:nth-child(3){width:18%}
-.pdoc-tbl-inv th:nth-child(4),.pdoc-tbl-inv td:nth-child(4){width:20%}
-.pdoc-tbl-vch th:nth-child(1),.pdoc-tbl-vch td:nth-child(1){width:56%;text-align:right}
-.pdoc-tbl-vch th:nth-child(2),.pdoc-tbl-vch td:nth-child(2){width:22%}
-.pdoc-tbl-vch th:nth-child(3),.pdoc-tbl-vch td:nth-child(3){width:22%}
+.pdoc-tbl-inv th:nth-child(1),.pdoc-tbl-inv td:nth-child(1){width:5%}
+.pdoc-tbl-inv th:nth-child(2),.pdoc-tbl-inv td:nth-child(2){width:30%;text-align:right}
+.pdoc-tbl-inv th:nth-child(3),.pdoc-tbl-inv td:nth-child(3){width:8%}
+.pdoc-tbl-inv th:nth-child(4),.pdoc-tbl-inv td:nth-child(4){width:8%}
+.pdoc-tbl-inv th:nth-child(5),.pdoc-tbl-inv td:nth-child(5){width:12%}
+.pdoc-tbl-inv th:nth-child(6),.pdoc-tbl-inv td:nth-child(6){width:9%}
+.pdoc-tbl-inv th:nth-child(7),.pdoc-tbl-inv td:nth-child(7){width:14%}
+.pdoc-tbl-inv th:nth-child(8),.pdoc-tbl-inv td:nth-child(8){width:14%}
+.pdoc-tbl-vch th:nth-child(1),.pdoc-tbl-vch td:nth-child(1){width:14%}
+.pdoc-tbl-vch th:nth-child(2),.pdoc-tbl-vch td:nth-child(2){width:46%;text-align:right}
+.pdoc-tbl-vch th:nth-child(3),.pdoc-tbl-vch td:nth-child(3){width:20%}
+.pdoc-tbl-vch th:nth-child(4),.pdoc-tbl-vch td:nth-child(4){width:20%}
 .pdoc-tbl-stmt th:nth-child(1),.pdoc-tbl-stmt td:nth-child(1){width:13%;white-space:nowrap}
 .pdoc-tbl-stmt th:nth-child(2),.pdoc-tbl-stmt td:nth-child(2){width:14%;white-space:nowrap}
 .pdoc-tbl-stmt th:nth-child(3),.pdoc-tbl-stmt td:nth-child(3){width:31%;text-align:right}
@@ -415,18 +421,38 @@ html,body{overflow-x:hidden;max-width:100%}
 img,svg,.tf-shield,.tf-mono,.doc-logo,.chart-svg,.kpi-spark,.perf-area,.barcode-svg,.login-art,.pdoc-banner,.pdoc-stamp,.kpi-ico,.h-ico,.chart-card svg,.panel svg{
   user-select:none!important;-webkit-user-select:none!important;-webkit-user-drag:none!important;-moz-user-select:none!important;touch-action:manipulation;
 }
+/* Discrete A4 multi-page sheets & full-width blank inputs */
+.tf-a4-pages{display:flex;flex-direction:column;gap:18px;width:100%}
+.tf-a4-page{background:#fff;box-shadow:0 12px 32px rgba(10,31,68,.16);min-height:1123px;display:flex;flex-direction:column;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;width:100%;box-sizing:border-box}
+.tf-ws-a4-wrap.is-landscape .tf-a4-page{min-height:794px}
+.tf-a4-page .pdoc{flex:1;display:flex;flex-direction:column;padding:18px 22px 0;width:100%;box-sizing:border-box}
+.tf-a4-page .pdoc-banner{margin:10px -22px 0;padding:14px 22px}
+.tf-a4-page .pdoc-foot{margin:auto -22px 0;padding:10px 22px}
+.tf-a4-page tr.cf-row td{background:#eef4ff!important;font-weight:700;color:#0a1f44;border-top:1.5px solid #0a1f44}
+.tf-a4-page tr.blank-row td{height:26px;color:#475569}
+.tf-party-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.tf-party-box{border:1px solid #cbd5e1;border-top:3px solid #0a1f44;border-radius:8px;padding:8px 11px;background:#f8fafc;font-size:12px;line-height:1.7}
+.tf-party-box.gold{border-top-color:#c9a227}
+.tf-party-box h5{margin:0 0 4px;color:#0a1f44;font-size:12.5px;border-bottom:1px solid #e2e8f0;padding-bottom:3px}
+.tf-qr-wrap{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:5px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+.tf-qr-wrap small{font-size:9px;color:#475569;text-align:center;line-height:1.2}
+.tf-sig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 12px;width:100%}
+.tf-sig-box{border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;background:#fbfcfe;font-size:11.5px;line-height:1.85;text-align:right;break-inside:avoid}
+.tf-sig-box b.sig-role{display:block;color:#0a1f44;font-size:12.5px;text-align:center;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin-bottom:5px}
+.tf-sig-line{display:flex;justify-content:space-between;gap:6px;align-items:baseline;color:#475569}
+.tf-sig-line i{flex:1;border-bottom:1px dotted #64748b;height:14px;display:inline-block}
+.tf-stamp-empty{width:92px;height:92px;border:2px dashed #94a3b8;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#64748b;font-size:10px;margin:6px auto 0;padding:6px;line-height:1.35}
+.tf-blank-full{display:block;width:100%;border-bottom:1.5px dotted #64748b;min-height:18px}
+.tf-blank-in{display:inline-block;width:calc(100% - 10px);min-width:90px;border-bottom:1.5px dotted #64748b;height:16px;vertical-align:bottom}
+.tf-disclaimer-bar{margin:8px 0;padding:7px 10px;border-radius:7px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:11.5px;font-weight:700}
 @media print{
-  @page{size:A4 portrait;margin:10mm}
-  #printArea{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
-  #printArea .doc{width:100%!important;max-width:100%!important;margin:0!important}
-  #printArea .pdoc{width:100%!important;max-width:100%!important;font-size:12px!important}
-  #printArea .pdoc-banner{padding:14px 20px!important;margin:12px 0 0!important}
-  #printArea .pdoc-banner h3{font-size:22px!important}
-  #printArea .pdoc table{width:100%!important;table-layout:fixed!important;font-size:11.5px!important}
-  #printArea .pdoc th,#printArea .pdoc td{padding:7px 6px!important}
-  #printArea .pdoc-foot{margin:12px 0 0!important;padding:9px 16px!important}
   #printArea .tbl-scroll{overflow:visible!important}
   .tf-mod-bar,.tf-form-tabs{display:none!important}
+  .tf-a4-pages{gap:0!important}
+  .tf-a4-page{border:0!important;box-shadow:none!important;border-radius:0!important;min-height:277mm!important;page-break-after:always!important;break-after:page!important}
+  .tf-a4-page:last-child{page-break-after:auto!important;break-after:auto!important}
+  .tf-a4-page .pdoc{padding:0!important}
+  .tf-a4-page .pdoc-banner,.tf-a4-page .pdoc-foot{margin-inline:0!important}
 }
 
 
@@ -1252,7 +1278,7 @@ window.TF_LAUNCH_CONFIG={
         <optgroup label="كشوفات الأطراف والذمم">
           <option value="custStmt">كشف حساب عميل (FIN-CS-01)</option>
           <option value="supStmt">كشف حساب مورد (FIN-CS-01)</option>
-          <option value="aging">أعمار الديون والمستحقات (FIN-AG-01)</option>
+          <option value="aging">أعمار الديون والمستحقات (FIN-AR-01)</option>
           <option value="recon">المطابقة مع حسابات التحكم (FIN-RC-01)</option>
         </optgroup>
         <optgroup label="التحليل والربحية والمخزون">
@@ -1263,7 +1289,7 @@ window.TF_LAUNCH_CONFIG={
           <option value="dues">تنبيهات الاستحقاق والشيكات الآجلة (FIN-DU-01)</option>
         </optgroup>
         <optgroup label="الضريبة والعمليات الإدارية">
-          <option value="vat">إقرار وملخص ضريبة القيمة المضافة VAT (FIN-VT-01)</option>
+          <option value="vat">ملخص ضريبة القيمة المضافة VAT (FIN-VAT-01)</option>
           <option value="assetsRep">تقرير الأصول الثابتة والإهلاك (FIN-FA-01)</option>
           <option value="payrollRep">تقرير مسير الرواتب والأجور (FIN-PR-01)</option>
           <option value="bankRep">تقرير تسوية ومطابقة البنك والشيكات (FIN-BK-01)</option>
@@ -2308,13 +2334,29 @@ function tfPreparePrintFit(inner,opts){
   tfApplyDynamicPageCss(orient);
   var pa=document.getElementById('printArea');
   if(!pa)return {scale:1,pages:1,mode:'onepage',orient:orient};
-  pa.innerHTML='<div class="doc tf-print-root">'+inner+'</div>';
+  var hasPages=String(inner||'').indexOf('tf-a4-pages')>=0;
+  pa.innerHTML=hasPages?inner:('<div class="doc tf-print-root">'+inner+'</div>');
   pa.querySelectorAll('button,input,select,textarea,.entry-actions,.no-print').forEach(function(e){e.remove()});
-  var root=pa.querySelector('.tf-print-root');
-  var pdoc=root?root.querySelector('.pdoc'):null;
-  // Exact A4 printable area at 96 DPI with 8mm margins (194x281mm portrait, 281x194mm landscape)
   var pageW=(orient==='landscape')?1056:732;
   var pageH=(orient==='landscape')?726:1052;
+  if(hasPages){
+    var pgEls=pa.querySelectorAll('.tf-a4-page');
+    var pCount=Math.max(1,pgEls.length);
+    pa.classList.add('tf-print-measure');
+    pa.style.width=pageW+'px';
+    var maxW=pageW;
+    pgEls.forEach(function(pg){
+      pg.style.zoom='1';
+      maxW=Math.max(maxW,pg.scrollWidth||pageW);
+    });
+    var scW=maxW>pageW?Math.max(0.68,+((pageW/maxW)*0.99).toFixed(4)):1;
+    pgEls.forEach(function(pg){pg.style.zoom=String(scW);});
+    pa.classList.remove('tf-print-measure');
+    pa.style.width='';
+    return {scale:scW,pages:pCount,mode:'paginated',orient:orient,realW:maxW,realH:pageH*pCount,pageW:pageW,pageH:pageH};
+  }
+  var root=pa.querySelector('.tf-print-root');
+  var pdoc=root?root.querySelector('.pdoc'):null;
   pa.classList.add('tf-print-measure');
   pa.style.width=pageW+'px';
   root.style.zoom='1';
@@ -2345,16 +2387,21 @@ function tfPreparePrintFit(inner,opts){
 }
 function printHtml(inner,opts){
   var info=tfPreparePrintFit(inner,opts);
-  var msg=info.mode==='onepage'
-    ?('تم ضبط النموذج على صفحة A4 واحدة ('+(info.orient==='landscape'?'أفقي':'عمودي')+' — ملاءمة '+Math.round(info.scale*100)+'%) للطباعة / PDF.')
-    :('تم ضبط عرض التقرير بالكامل على A4 ('+(info.orient==='landscape'?'أفقي':'عمودي')+' — ~'+info.pages+' صفحات) للطباعة / PDF.');
+  var oTxt=info.orient==='landscape'?'أفقي':'عمودي';
+  var msg=info.mode==='paginated'
+    ?('تم تجهيز المستند مقسمًا على '+info.pages+' صفحات A4 ('+oTxt+' — عرض '+Math.round(info.scale*100)+'%) بتكرار الترويسة ومجاميع مرحّلة للطباعة / PDF.')
+    :(info.mode==='onepage'
+      ?('تم ضبط النموذج على صفحة A4 واحدة ('+oTxt+' — ملاءمة '+Math.round(info.scale*100)+'%) للطباعة / PDF.')
+      :('تم ضبط عرض التقرير بالكامل على A4 ('+oTxt+' — ~'+info.pages+' صفحات) للطباعة / PDF.'));
   toast(msg,'success');
   setTimeout(function(){window.print()},90);
 }
 function docFileHtml(title,inner,opts){opts=opts||{};const orient=(opts.orient==='landscape')?'landscape':'portrait';const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
 const sprite=(document.querySelector('.tf-sprite')||{}).outerHTML||'';
 const wPx=orient==='landscape'?'1123px':'794px',hPx=orient==='landscape'?'794px':'1123px';
-return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'@page{size:A4 '+orient+';margin:8mm}body{margin:18px auto;background:#f1f5f9}#printArea{display:block!important}.doc{width:'+wPx+';min-height:'+hPx+';margin:auto;background:#fff;box-shadow:0 8px 24px rgba(10,31,68,.15)}.doc .pdoc{min-height:'+hPx+';display:flex;flex-direction:column}.doc .pdoc-foot{margin-top:auto}@media print{body{margin:0;background:#fff}#printArea,.doc{width:100%!important;min-height:auto!important;box-shadow:none!important}}</style></head><body>'+sprite+'<div id="printArea"><div class="doc tf-print-root tf-fit-onepage">'+inner+'</div></div></body></html>'}
+const hasP=String(inner||'').indexOf('tf-a4-pages')>=0;
+const bodyInner=hasP?inner:('<div class="doc tf-print-root tf-fit-onepage">'+inner+'</div>');
+return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'@page{size:A4 '+orient+';margin:8mm}body{margin:18px auto;background:#f1f5f9}#printArea{display:block!important;width:'+wPx+';margin:auto}.doc{width:'+wPx+';min-height:'+hPx+';margin:auto;background:#fff;box-shadow:0 8px 24px rgba(10,31,68,.15)}.doc .pdoc{min-height:'+hPx+';display:flex;flex-direction:column}.doc .pdoc-foot{margin-top:auto}@media print{body{margin:0;background:#fff}#printArea,.doc{width:100%!important;min-height:auto!important;box-shadow:none!important}}</style></head><body>'+sprite+'<div id="printArea">'+bodyInner+'</div></body></html>'}
 function downloadDocHtml(title,inner,filename,opts){const html=docFileHtml(title,inner,opts);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
 a.download=filename+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
@@ -5844,7 +5891,7 @@ function tfRenderSelectedReport() {
       (typeof tfCAgingTable === 'function' ? tfCAgingTable('sales', '', 'لا ذمم عملاء قائمة') : '') +
       '<h4>أعمار مستحقات الموردين (الذمم الدائنة)</h4>' +
       (typeof tfCAgingTable === 'function' ? tfCAgingTable('purchases', '', 'لا مستحقات موردين قائمة') : '') +
-      signHtml + pdocFoot('FIN-AG-01');
+      signHtml + pdocFoot('FIN-AR-01');
   } else if (tp === 'recon') {
     out = pdocHead('تقرير المطابقة مع حسابات التحكم', 'CONTROL RECONCILIATION', metaBase + barcodeHtml('RC-' + dtRep.slice(0, 7)), 'reports') +
       (typeof tfCReconTable === 'function' ? tfCReconTable(t) : '') +
@@ -5926,7 +5973,7 @@ function tfRenderSelectedReport() {
           '<tr><td style="text-align:right">إجمالي المشتريات الخاضعة للضريبة بالفترة</td><td>' + fmt(pPer) + '</td><td>(' + fmt(inV) + ')</td></tr>' +
           '<tr class="total"><td style="text-align:right">صافي ضريبة القيمة المضافة للفترة</td><td>—</td><td>' + fmt(netV) + '</td></tr>',
           ['البند الضريبي', 'إجمالي المعاملات (' + curSym() + ')', 'مبلغ الضريبة (' + curSym() + ')']) +
-      signHtml + pdocFoot('FIN-VT-01');
+      signHtml + pdocFoot('FIN-VAT-01');
   } else if (tp === 'ops') {
     var ccF = tfRepState.costCenter || '';
     var ccRows = costCenterRows().filter(function (r) { return !ccF || r.center === ccF; });
@@ -8461,9 +8508,10 @@ try { render(); } catch (e) {}
       '</div></div></div><div class="pdoc-meta-box">' + metaHtml + '</div></div>' +
       '<div class="pdoc-banner"><div><h3>' + titleAr + '</h3><div class="en">' + titleEn + '</div></div><div class="doc-ico">' + icon(iconName || 'forms') + '</div></div>';
   };
-  window.pdocFoot = function (formCode) {
+  window.pdocFoot = function (formCode, pageNum, totalPages) {
     var p = tfGetProfile();
-    return '<div class="pdoc-foot"><span>نموذج: ' + esc(formCode) + ' | الفرع: ' + esc(p.branch) + ' | صفحة 1 من 1</span>' +
+    var pg = Math.max(1, +pageNum || 1), tot = Math.max(pg, +totalPages || 1);
+    return '<div class="pdoc-foot"><span>نموذج: ' + esc(formCode) + ' | الفرع: ' + esc(p.branch) + ' | صفحة ' + pg + ' من ' + tot + '</span>' +
       '<span style="display:inline-flex;align-items:center;gap:6px">' + TF_MONO_SVG.replace('width="38" height="38"', 'width="20" height="20"') + '<a href="https://www.techfinance-ar.com">www.techfinance-ar.com</a></span>' +
       '<span>' + esc(p.companyAr) + '</span></div></div>';
   };
@@ -8546,7 +8594,7 @@ try { render(); } catch (e) {}
   }
 
   // 3) Complete 28-Template Catalog (Core 5 Fixed + Priority 1 [10] + Priority 2 Financial & HR [13])
-  var TF_LIBRARY = [
+  var TF_LIBRARY = window.TF_LIBRARY = [
     // --- Core 5 (Fixed) ---
     { id: 'rv', code: 'FIN-RV-01', cat: 'fin', name: 'سند قبض مالي', en: 'RECEIPT VOUCHER', desc: 'إثبات تحصيل نقدي أو بنكي من عميل أو جهة مع قيد مزدوج وتفقيط' },
     { id: 'pv', code: 'FIN-PV-01', cat: 'fin', name: 'سند صرف مالي', en: 'PAYMENT VOUCHER', desc: 'إثبات سداد لمورد أو مصروفات مع توقيعات الصرف والاعتماد' },
@@ -9141,6 +9189,1411 @@ try { render(); } catch (e) {}
   }
 
   try { syncProfileInputs(); tfLibRenderGrid(); } catch (e) {}
+})();
+
+
+/* =====================================================================
+   TechFinance Web v10: Enterprise 28-Template Forms Library Overhaul
+   1) Genuine ISO/IEC 18004 Scannable QR Code SVG (Pure JS, Offline)
+   2) Real Multi-Page A4 Pagination with Repeating thead, Carry-Forward
+      Totals (ما قبله / يُرحّل لما بعده), and Dynamic Page X of Y Footers
+   3) Full-Width Tables (100% A4), Full Signatures (Name/Sig/Date),
+      12–18 Sequentially Numbered Blank Rows, Zero Stamp on Blank Forms
+   4) Complete Enterprise Upgrade of ALL 28 Templates (17 High + 9 Med + 2 Low)
+   ===================================================================== */
+(function () {
+  if (window.__tfV10FormsOverhaul) return;
+  window.__tfV10FormsOverhaul = true;
+
+  // Extra v10 CSS polish (paginated preview shell, full-width writing lines, structured HR & finance blocks)
+  var css10 = document.createElement('style');
+  css10.textContent =
+    '#tfWsPreview.is-paginated{border:0!important;background:transparent!important;box-shadow:none!important;min-height:auto!important;overflow:visible!important}' +
+    '.pdoc table,.tf-a4-page table{display:table!important;width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;white-space:normal!important}' +
+    '.pdoc th,.pdoc td{font-size:12px;padding:7px 6px}' +
+    '.tf-meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}' +
+    '.tf-meta-cell{border:1px solid #cbd5e1;border-radius:7px;padding:6px 9px;background:#f8fafc;font-size:11.5px;line-height:1.55}' +
+    '.tf-meta-cell span{display:block;color:#64748b;font-size:10.5px}' +
+    '.tf-meta-cell b{display:block;color:#0a1f44;font-size:12px;margin-top:2px}' +
+    '.tf-check-strip{display:flex;flex-wrap:wrap;gap:12px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#fbfcfe;margin:8px 0;font-size:12px;color:#0a1f44;font-weight:700}' +
+    '.tf-note-box{border:1px solid #cbd5e1;border-inline-start:4px solid #c9a227;border-radius:8px;padding:9px 12px;background:#fffdf7;margin:9px 0;font-size:12px;line-height:1.75}' +
+    '.tf-empty-alert{border:1.5px dashed #c9a227;background:#fffbeb;color:#0a1f44;border-radius:10px;padding:18px;text-align:center;margin:14px 0;font-size:13px;line-height:1.85}' +
+    '.tf-sum-wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:10px 0;flex-wrap:nowrap}' +
+    '.tf-sum-tbl{width:54%!important;margin-top:0!important;flex:0 0 54%}' +
+    '.tf-sum-side{flex:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start}' +
+    '.tf-write-lines{display:grid;gap:10px;margin:8px 0;width:100%}' +
+    '.tf-write-lines span{display:block;width:100%;border-bottom:1.5px dotted #64748b;height:20px}';
+  document.head.appendChild(css10);
+
+  // =========================================================================
+  // 1) Genuine ISO/IEC 18004 QR Code Generator (Versions 1..5, ECC L, Byte)
+  // =========================================================================
+  var GF_EXP = new Array(512), GF_LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      GF_EXP[i] = x; GF_LOG[x] = i;
+      x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+    }
+    for (var j = 255; j < 512; j++) GF_EXP[j] = GF_EXP[j - 255];
+  })();
+  function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+  function rsGenPoly(ecLen) {
+    var p = [1];
+    for (var i = 0; i < ecLen; i++) {
+      var np = new Array(p.length + 1).fill(0);
+      var f = GF_EXP[i];
+      for (var j = 0; j < p.length; j++) { np[j] ^= p[j]; np[j + 1] ^= gfMul(p[j], f); }
+      p = np;
+    }
+    return p;
+  }
+  function rsEncode(data, ecLen) {
+    var gen = rsGenPoly(ecLen);
+    var msg = data.slice().concat(new Array(ecLen).fill(0));
+    for (var i = 0; i < data.length; i++) {
+      var coef = msg[i];
+      if (coef !== 0) {
+        for (var j = 0; j < gen.length; j++) msg[i + j] ^= gfMul(gen[j], coef);
+      }
+    }
+    return msg.slice(data.length);
+  }
+  function utf8Bytes(str) {
+    var out = [], s = String(str || '');
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    return out;
+  }
+  var QR_VERS = [
+    null,
+    { size: 21, dataCw: 19, ecCw: 7, align: [] },
+    { size: 25, dataCw: 34, ecCw: 10, align: [6, 18] },
+    { size: 29, dataCw: 55, ecCw: 15, align: [6, 22] },
+    { size: 33, dataCw: 80, ecCw: 20, align: [6, 26] },
+    { size: 37, dataCw: 108, ecCw: 26, align: [6, 30] }
+  ];
+  window.tfQrSvg = function (text, pxSize, caption) {
+    pxSize = pxSize || 84;
+    var bytes = utf8Bytes(text);
+    if (bytes.length > 105) bytes = bytes.slice(0, 105);
+    var ver = 1;
+    while (ver < 5 && (bytes.length + 2) > QR_VERS[ver].dataCw) ver++;
+    var cfg = QR_VERS[ver], N = cfg.size;
+    // Build bitstream (Byte mode 0100 + 8-bit length + bytes + terminator + pad)
+    var bits = [];
+    function pushBits(val, len) { for (var k = len - 1; k >= 0; k--) bits.push((val >> k) & 1); }
+    pushBits(4, 4);
+    pushBits(bytes.length, 8);
+    for (var i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+    var maxBits = cfg.dataCw * 8;
+    for (var t = 0; t < 4 && bits.length < maxBits; t++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    var padBytes = [0xec, 0x11], pi = 0;
+    while (bits.length < maxBits) { pushBits(padBytes[pi % 2], 8); pi++; }
+    var dataCw = [];
+    for (var b = 0; b < bits.length; b += 8) {
+      var v = 0;
+      for (var k2 = 0; k2 < 8; k2++) v = (v << 1) | bits[b + k2];
+      dataCw.push(v);
+    }
+    var ecCw = rsEncode(dataCw, cfg.ecCw);
+    var fullCw = dataCw.concat(ecCw);
+    var allBits = [];
+    for (var ci = 0; ci < fullCw.length; ci++) {
+      for (var bk = 7; bk >= 0; bk--) allBits.push((fullCw[ci] >> bk) & 1);
+    }
+    // Matrix & reserved mask
+    var mat = [], res = [];
+    for (var r = 0; r < N; r++) { mat.push(new Array(N).fill(0)); res.push(new Array(N).fill(0)); }
+    function setMod(r, c, val, isRes) {
+      if (r < 0 || c < 0 || r >= N || c >= N) return;
+      mat[r][c] = val ? 1 : 0;
+      if (isRes) res[r][c] = 1;
+    }
+    function drawFinder(r0, c0) {
+      for (var dr = -1; dr <= 7; dr++) {
+        for (var dc = -1; dc <= 7; dc++) {
+          var rr = r0 + dr, cc = c0 + dc;
+          if (rr < 0 || cc < 0 || rr >= N || cc >= N) continue;
+          var on = (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) &&
+            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setMod(rr, cc, on ? 1 : 0, true);
+        }
+      }
+    }
+    drawFinder(0, 0); drawFinder(0, N - 7); drawFinder(N - 7, 0);
+    // Timing patterns
+    for (var ti = 8; ti < N - 8; ti++) {
+      setMod(6, ti, ti % 2 === 0 ? 1 : 0, true);
+      setMod(ti, 6, ti % 2 === 0 ? 1 : 0, true);
+    }
+    // Alignment patterns
+    if (cfg.align.length) {
+      for (var ai = 0; ai < cfg.align.length; ai++) {
+        for (var aj = 0; aj < cfg.align.length; aj++) {
+          var ar = cfg.align[ai], ac = cfg.align[aj];
+          if (res[ar][ac]) continue;
+          for (var dr2 = -2; dr2 <= 2; dr2++) {
+            for (var dc2 = -2; dc2 <= 2; dc2++) {
+              var on2 = Math.max(Math.abs(dr2), Math.abs(dc2)) !== 1;
+              setMod(ar + dr2, ac + dc2, on2 ? 1 : 0, true);
+            }
+          }
+        }
+      }
+    }
+    // Reserve format info + Dark Module
+    for (var fi = 0; fi < 9; fi++) { res[8][fi] = 1; res[fi][8] = 1; }
+    for (var fi2 = N - 8; fi2 < N; fi2++) { res[8][fi2] = 1; res[fi2][8] = 1; }
+    setMod(N - 8, 8, 1, true);
+    // Place data bits (zigzag upward/downward, Mask 0: (r+c)%2 === 0)
+    var bitIdx = 0, up = true;
+    for (var col = N - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (var step = 0; step < N; step++) {
+        var row = up ? (N - 1 - step) : step;
+        for (var d = 0; d < 2; d++) {
+          var cc2 = col - d;
+          if (!res[row][cc2]) {
+            var bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+            if (((row + cc2) % 2) === 0) bit ^= 1; // Mask 0
+            mat[row][cc2] = bit;
+          }
+        }
+      }
+      up = !up;
+    }
+    // Write Format Info for ECC L (01) + Mask 0 (000) => 0x77c4 (111011111000100)
+    var fmtBits = '111011111000100';
+    var fCoords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    var fCoords2 = [[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+    for (var fk = 0; fk < 15; fk++) {
+      var fb = fmtBits.charAt(fk) === '1' ? 1 : 0;
+      mat[fCoords1[fk][0]][fCoords1[fk][1]] = fb;
+      mat[fCoords2[fk][0]][fCoords2[fk][1]] = fb;
+    }
+    // Render crisp SVG with 2-module quiet zone
+    var q = 2, vb = N + q * 2, path = '';
+    for (var yr = 0; yr < N; yr++) {
+      for (var xc = 0; xc < N; xc++) {
+        if (mat[yr][xc]) path += 'M' + (xc + q) + ',' + (yr + q) + 'h1v1h-1z';
+      }
+    }
+    var svg = '<svg class="tf-qr-svg" xmlns="http://www.w3.org/2000/svg" width="' + pxSize + '" height="' + pxSize + '" viewBox="0 0 ' + vb + ' ' + vb + '" shape-rendering="crispEdges" role="img" aria-label="رمز QR تعريفي للمستند">' +
+      '<rect width="' + vb + '" height="' + vb + '" fill="#ffffff"/>' +
+      '<path d="' + path + '" fill="#0a1f44"/></svg>';
+    return '<div class="tf-qr-wrap">' + svg + '<small>' + esc(caption || 'QR تعريفي للمستند') + '</small></div>';
+  };
+
+  // =========================================================================
+  // 2) Unified Full Signatures (Role + Name + Signature + Date) & Zero-Stamp Blank
+  // =========================================================================
+  window.tfSignBlock = function (roles, opts) {
+    opts = opts || {};
+    var p = tfGetProfile();
+    var isBlank = !!opts.isBlank;
+    var dt = isBlank ? '____ / ____ / 202__' : (opts.date || today());
+    var cols = (roles || []).map(function (r) {
+      var roleTitle = typeof r === 'string' ? r : r.role;
+      var personName = (typeof r === 'object' && r.name && !isBlank) ? r.name : '';
+      return '<div class="tf-sig-box">' +
+        '<b class="sig-role">' + esc(roleTitle) + '</b>' +
+        '<div class="tf-sig-line"><span>الاسم:</span><i>' + esc(personName) + '</i></div>' +
+        '<div class="tf-sig-line"><span>التوقيع:</span><i></i></div>' +
+        '<div class="tf-sig-line"><span>التاريخ:</span><span dir="ltr" style="font-size:11px">' + esc(dt) + '</span></div>' +
+      '</div>';
+    });
+    if (opts.showStamp !== false) {
+      var stampCell = isBlank
+        ? '<div class="tf-sig-box" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><b class="sig-role" style="width:100%">ختم المنشأة</b><div class="tf-stamp-empty">ختم المنشأة<br>والاعتماد<br>(بعد التوقيع)</div></div>'
+        : '<div class="tf-sig-box" style="display:flex;flex-direction:column;align-items:center;justify-content:center"><b class="sig-role" style="width:100%">الاعتماد الإلكتروني</b><div class="pdoc-stamp" style="width:82px;height:82px;font-size:10.5px;margin-top:4px">' + esc(p.stampText) + '</div></div>';
+      cols.splice(Math.min(2, cols.length), 0, stampCell);
+    }
+    return '<div class="tf-sig-grid">' + cols.join('') + '</div>';
+  };
+
+  window.tfBlankRows = function (count, colCount, startSeq) {
+    var html = '';
+    for (var i = 1; i <= count; i++) {
+      var tds = startSeq ? ('<td class="col-num">' + i + '</td>') : '';
+      var rem = startSeq ? (colCount - 1) : colCount;
+      for (var c = 0; c < rem; c++) tds += '<td></td>';
+      html += '<tr class="blank-row">' + tds + '</tr>';
+    }
+    return html;
+  };
+
+  function bFull() { return '<span class="tf-blank-full"></span>'; }
+  function bIn(minW) { return '<span class="tf-blank-in"' + (minW ? ' style="min-width:' + minW + 'px"' : '') + '></span>'; }
+  function addDaysIso(iso, days) {
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    d.setDate(d.getDate() + (+days || 0));
+    return d.toISOString().slice(0, 10);
+  }
+
+  // =========================================================================
+  // 3) Real Multi-Page A4 Pagination Engine (Repeating thead + Carry-Forward)
+  // =========================================================================
+  window.tfPaginateDoc = function (cfg) {
+    var rows = cfg.rows || [];
+    var rFirst = cfg.rowsPerPageFirst || 14;
+    var rNext = cfg.rowsPerPageNext || 22;
+    var chunks = [];
+    if (rows.length <= rFirst) {
+      chunks.push(rows);
+    } else {
+      chunks.push(rows.slice(0, rFirst));
+      var idx = rFirst;
+      while (idx < rows.length) {
+        chunks.push(rows.slice(idx, idx + rNext));
+        idx += rNext;
+      }
+    }
+    var totalPages = Math.max(1, chunks.length);
+    var cf = cfg.carryForward || null;
+    var runDr = 0, runCr = 0, runBal = cf ? (+cf.openingBal || 0) : 0;
+    var runVals = cf && cf.sumCount ? new Array(cf.sumCount).fill(0) : null;
+
+    var pagesHtml = chunks.map(function (chunk, pIdx) {
+      var pgNum = pIdx + 1;
+      var isFirst = (pgNum === 1);
+      var isLast = (pgNum === totalPages);
+      var headTitle = isFirst ? cfg.titleAr : (cfg.titleAr + ' — تابع');
+      var headEn = isFirst ? cfg.titleEn : (cfg.titleEn + ' (CONT.)');
+      var pgMeta = cfg.metaHtml + '<br>الصفحة: <b>' + pgNum + ' من ' + totalPages + '</b>';
+      var bodyRows = '';
+
+      // Carry-forward row at top of pages 2..N
+      if (!isFirst && cf) {
+        if (cf.mode === 'dr_cr_bal') {
+          bodyRows += '<tr class="cf-row"><td colspan="' + cf.labelColspan + '" style="text-align:right">ما قبله (مرحل من صفحة ' + (pgNum - 1) + ')</td>' +
+            '<td class="col-num">' + fmt(runDr) + '</td><td class="col-num">' + fmt(runCr) + '</td><td class="col-num">' + fmt(runBal) + '</td></tr>';
+        } else if (cf.mode === 'dr_cr') {
+          bodyRows += '<tr class="cf-row"><td colspan="' + cf.labelColspan + '" style="text-align:right">ما قبله (مرحل من صفحة ' + (pgNum - 1) + ')</td>' +
+            '<td class="col-num">' + fmt(runDr) + '</td><td class="col-num">' + fmt(runCr) + '</td></tr>';
+        } else if (cf.mode === 'sum_cols' && runVals) {
+          bodyRows += '<tr class="cf-row"><td colspan="' + cf.labelColspan + '" style="text-align:right">ما قبله (مرحل من صفحة ' + (pgNum - 1) + ')</td>' +
+            runVals.map(function (v) { return '<td class="col-num">' + fmt(v) + '</td>'; }).join('') +
+            (cf.trailCols ? '<td>—</td>'.repeat(cf.trailCols) : '') + '</tr>';
+        }
+      }
+
+      // Opening row on Page 1 if provided
+      if (isFirst && cfg.openingRowHtml) bodyRows += cfg.openingRowHtml;
+
+      // Actual rows on this page
+      chunk.forEach(function (r) {
+        bodyRows += (typeof r === 'string') ? r : r.html;
+        if (cf && typeof r === 'object') {
+          if (cf.mode === 'dr_cr_bal') {
+            runDr += (+r.dr || 0); runCr += (+r.cr || 0);
+            runBal = (r.bal != null) ? r.bal : (runBal + (+r.dr || 0) - (+r.cr || 0));
+          } else if (cf.mode === 'dr_cr') {
+            runDr += (+r.dr || 0); runCr += (+r.cr || 0);
+          } else if (cf.mode === 'sum_cols' && runVals && r.vals) {
+            for (var k = 0; k < runVals.length; k++) runVals[k] += (+r.vals[k] || 0);
+          }
+        }
+      });
+
+      // Carry-forward subtotal at bottom of pages 1..N-1
+      if (!isLast && cf) {
+        if (cf.mode === 'dr_cr_bal') {
+          bodyRows += '<tr class="cf-row"><td colspan="' + cf.labelColspan + '" style="text-align:right">إجمالي الصفحة — يُرحّل لصفحة ' + (pgNum + 1) + '</td>' +
+            '<td class="col-num">' + fmt(runDr) + '</td><td class="col-num">' + fmt(runCr) + '</td><td class="col-num">' + fmt(runBal) + '</td></tr>';
+        } else if (cf.mode === 'dr_cr') {
+          bodyRows += '<tr class="cf-row"><td colspan="' + cf.labelColspan + '" style="text-align:right">إجمالي الصفحة — يُرحّل لصفحة ' + (pgNum + 1) + '</td>' +
+            '<td class="col-num">' + fmt(runDr) + '</td><td class="col-num">' + fmt(runCr) + '</td></tr>';
+        } else if (cf.mode === 'sum_cols' && runVals) {
+          bodyRows += '<tr class="cf-row"><td colspan="' + cf.labelColspan + '" style="text-align:right">إجمالي الصفحة — يُرحّل لصفحة ' + (pgNum + 1) + '</td>' +
+            runVals.map(function (v) { return '<td class="col-num">' + fmt(v) + '</td>'; }).join('') +
+            (cf.trailCols ? '<td>—</td>'.repeat(cf.trailCols) : '') + '</tr>';
+        }
+      }
+
+      // Final grand total row on Last Page
+      if (isLast && cfg.finalTotalRowHtml) bodyRows += cfg.finalTotalRowHtml;
+
+      var tableHtml = tbl(bodyRows || ('<tr><td colspan="' + cfg.heads.length + '">لا توجد بيانات</td></tr>'), cfg.heads);
+      if (cfg.tableClass) tableHtml = tableHtml.replace('<table>', '<table class="' + cfg.tableClass + '">');
+
+      return '<div class="tf-a4-page">' +
+        pdocHead(headTitle, headEn, pgMeta, cfg.iconName || 'reports') +
+        (isFirst ? (cfg.topHtml || '') : '') +
+        tableHtml +
+        (isLast ? (cfg.bottomHtml || '') : '<p style="font-size:11px;color:#64748b;margin:8px 0 0;text-align:left">يتبع في الصفحة التالية (' + (pgNum + 1) + ' من ' + totalPages + ') ←</p>') +
+        pdocFoot(cfg.formCode, pgNum, totalPages) +
+      '</div>';
+    }).join('');
+
+    return '<div class="tf-a4-pages">' + pagesHtml + '</div>';
+  };
+
+  // =========================================================================
+  // 4) Upgrade Core Document Builders (Invoice, Voucher, Statement, Journal)
+  // =========================================================================
+  window.invoiceDoc = function (kind, x) {
+    var sale = (kind === 'sales');
+    var no = (sale ? 'INV-' : 'PUR-') + (x.no || x.id);
+    var p = tfGetProfile();
+    var ratePct = (+db.vatRate || 15), rate = ratePct / 100;
+    var inc = (db.vatInclusive !== false);
+    var lines = linesOf(x);
+    var rawTot = +x.total || lines.reduce(function (a, l) { return a + (+l.qty || 0) * (+l.price || 0); }, 0);
+    var subTot = inc ? +(rawTot / (1 + rate)).toFixed(2) : +rawTot.toFixed(2);
+    var vatAmt = inc ? +(rawTot - subTot).toFixed(2) : +(rawTot * rate).toFixed(2);
+    var grandTot = inc ? +rawTot.toFixed(2) : +(rawTot + vatAmt).toFixed(2);
+    var qrPayload = 'TF|' + no + '|' + (x.date || today()) + '|T:' + grandTot.toFixed(2) + '|V:' + vatAmt.toFixed(2) + (p.taxNo ? ('|TRN:' + p.taxNo) : '');
+
+    var sellerBox = '<div class="tf-party-box">' +
+      '<h5>' + (sale ? 'بيانات البائع (المُصدر)' : 'بيانات المشتري (الشركة)') + '</h5>' +
+      '<div><b>الاسم:</b> ' + esc(p.companyAr) + '</div>' +
+      '<div><b>الرقم الضريبي:</b> ' + esc(p.taxNo || 'غير محدد — يُضبط من هوية الشركة') + '</div>' +
+      '<div><b>السجل التجاري:</b> ' + esc(p.crNo || '—') + ' | <b>الفرع:</b> ' + esc(p.branch) + '</div>' +
+      '<div><b>العنوان والهاتف:</b> ' + esc([p.address || 'الرياض', p.phone].filter(Boolean).join(' — ')) + '</div>' +
+    '</div>';
+    var buyerBox = '<div class="tf-party-box gold">' +
+      '<h5>' + (sale ? 'بيانات العميل (المشتري)' : 'بيانات المورد (البائع)') + '</h5>' +
+      '<div><b>الاسم:</b> ' + esc(x.name || '—') + '</div>' +
+      '<div><b>الرقم الضريبي للطرف:</b> ' + esc(x.partyTaxNo || '—') + '</div>' +
+      '<div><b>شروط الدفع:</b> ' + esc(x.pay || x.method || 'آجل') + ' | <b>الاستحقاق:</b> ' + esc(x.due || '—') + '</div>' +
+      '<div><b>المخزن / مركز التكلفة:</b> ' + esc((x.wh || 'المخزن الرئيسي') + ' / ' + (x.costCenter || 'عام')) + '</div>' +
+    '</div>';
+
+    var rowObjs = lines.map(function (l, idx) {
+      var qty = +l.qty || 0, pr = +l.price || 0, disc = +l.disc || 0;
+      var lineTot = +(qty * pr * (1 - disc / 100)).toFixed(2);
+      var lineNet = inc ? +(lineTot / (1 + rate)).toFixed(2) : lineTot;
+      return {
+        html: '<tr><td class="col-num">' + (idx + 1) + '</td>' +
+          '<td class="col-item"><b>' + esc(l.item) + '</b></td>' +
+          '<td>' + esc(l.unit || 'وحدة') + '</td>' +
+          '<td class="col-num">' + fmt(qty) + '</td>' +
+          '<td class="col-num">' + fmt(pr) + '</td>' +
+          '<td class="col-num">' + (disc ? (fmt(disc) + '%') : '—') + '</td>' +
+          '<td class="col-num">' + fmt(lineNet) + '</td>' +
+          '<td class="col-num"><b>' + fmt(lineTot) + '</b></td></tr>',
+        vals: [lineNet, lineTot]
+      };
+    });
+
+    var sumHtml = '<div class="tf-sum-wrap">' +
+      '<div class="tf-sum-side">' +
+        tfQrSvg(qrPayload, 88, 'QR تعريفي — غير مربوط بـ ZATCA') +
+        '<div class="tf-note-box" style="width:100%;margin:0"><b>المبلغ بالحروف:</b> ' + esc(tafqeet(grandTot)) + ' ' + curName() + ' فقط لا غير.<br><small style="color:#64748b">مستند محاسبي صادر من نظام TechFinance (ليس فاتورة إلكترونية مربوطة بمنصة فاتورة ZATCA).</small></div>' +
+      '</div>' +
+      '<table class="tf-sum-tbl"><tbody>' +
+        (inc ? '<tr><td style="text-align:right;font-weight:700">إجمالي البنود (شامل ضريبة ' + fmt(ratePct) + '%)</td><td class="col-num">' + fmt(grandTot) + '</td></tr>' : '') +
+        '<tr><td style="text-align:right;font-weight:700">' + (inc ? 'منها: ' : '') + 'المجموع الصافي قبل ضريبة القيمة المضافة</td><td class="col-num">' + fmt(subTot) + '</td></tr>' +
+        '<tr><td style="text-align:right;font-weight:700">' + (inc ? 'منها: ' : '') + 'ضريبة القيمة المضافة (' + fmt(ratePct) + '%) — مطابقة لقيد 2003</td><td class="col-num">' + fmt(vatAmt) + '</td></tr>' +
+        '<tr class="total"><td style="text-align:right">الإجمالي النهائي المستحق شامل الضريبة</td><td class="col-num">' + money(grandTot) + '</td></tr>' +
+      '</tbody></table>' +
+    '</div>';
+
+    var sigs = tfSignBlock([
+      { role: 'إعداد / المحاسب', name: p.sigAcc },
+      { role: 'اعتماد / المدير المالي', name: p.sigCfo },
+      { role: sale ? 'توقيع واستلام العميل' : 'توقيع المورد / أمين المخزن', name: '' }
+    ], { isBlank: false, date: x.date || today(), showStamp: true });
+
+    var meta = 'رقم الفاتورة: <b>' + no + '</b><br>التاريخ الهجري: <b>' + hijri(x.date) + '</b><br>التاريخ: <b>' + (x.date || today()) + ' م</b>' + barcodeHtml(no);
+    var heads = ['#', 'الصنف والبيان', 'الوحدة', 'الكمية', inc ? ('السعر (شامل ' + fmt(ratePct) + '%)') : 'السعر', 'الخصم', 'الصافي قبل الضريبة', inc ? ('الإجمالي (شامل ' + fmt(ratePct) + '%)') : 'الإجمالي'];
+
+    if (rowObjs.length > 12) {
+      return tfPaginateDoc({
+        titleAr: sale ? 'فاتورة مبيعات' : 'فاتورة مشتريات',
+        titleEn: sale ? 'SALES INVOICE' : 'PURCHASE INVOICE',
+        iconName: 'invoices',
+        formCode: sale ? 'FIN-INV-01' : 'FIN-PUR-01',
+        metaHtml: meta,
+        topHtml: '<div class="tf-party-grid">' + sellerBox + buyerBox + '</div>',
+        heads: heads,
+        tableClass: 'pdoc-tbl-inv',
+        rows: rowObjs,
+        rowsPerPageFirst: 10,
+        rowsPerPageNext: 18,
+        carryForward: { mode: 'sum_cols', labelColspan: 6, sumCount: 2 },
+        bottomHtml: sumHtml + sigs
+      });
+    }
+
+    return pdocHead(sale ? 'فاتورة مبيعات' : 'فاتورة مشتريات', sale ? 'SALES INVOICE' : 'PURCHASE INVOICE', meta, 'invoices') +
+      '<div class="tf-party-grid">' + sellerBox + buyerBox + '</div>' +
+      tbl(rowObjs.map(function (r) { return r.html; }).join(''), heads).replace('<table>', '<table class="pdoc-tbl-inv">') +
+      sumHtml + sigs + pdocFoot(sale ? 'FIN-INV-01' : 'FIN-PUR-01', 1, 1);
+  };
+
+  window.voucherDoc = function (title, verb, v) {
+    var receipt = (title.indexOf('قبض') >= 0);
+    var p = tfGetProfile();
+    var no = (receipt ? 'RV-' : 'PV-') + (v ? v.id : '1001');
+    var dt = v ? v.date : today();
+    var party = esc(v ? v.name : '—');
+    var amt = v ? (+v.amt || 0) : 0;
+    var method = v ? (v.method || 'نقدًا') : 'نقدًا';
+    var note = esc((v && v.note) || 'سداد / تحصيل مالي');
+    var cost = (v && v.costCenter) || 'عام';
+    var cashCode = (v && v.accountCode) || '1001';
+    var cashAcc = findAccount(cashCode);
+    var cashLabel = cashAcc ? (cashAcc.code + ' — ' + cashAcc.name) : '1001 — النقدية والبنوك';
+    var partyCode = receipt ? '1101' : '2001';
+    var partyLabel = (receipt ? 'حساب العميل — ' : 'حساب المورد / المصروف — ') + (v ? v.name : '—');
+    var qrPayload = 'TF|' + no + '|' + dt + '|' + amt.toFixed(2) + '|' + (v ? v.name : '');
+
+    var jRows = receipt
+      ? ('<tr><td class="col-num">' + esc(cashCode) + '</td><td class="col-item">' + esc(cashLabel) + '</td><td class="col-num">' + fmt(amt) + '</td><td class="col-num">—</td></tr>' +
+         '<tr><td class="col-num">' + partyCode + '</td><td class="col-item">' + esc(partyLabel) + '</td><td class="col-num">—</td><td class="col-num">' + fmt(amt) + '</td></tr>')
+      : ('<tr><td class="col-num">' + partyCode + '</td><td class="col-item">' + esc(partyLabel) + '</td><td class="col-num">' + fmt(amt) + '</td><td class="col-num">—</td></tr>' +
+         '<tr><td class="col-num">' + esc(cashCode) + '</td><td class="col-item">' + esc(cashLabel) + '</td><td class="col-num">—</td><td class="col-num">' + fmt(amt) + '</td></tr>');
+    jRows += '<tr class="total"><td colspan="2">الإجمالي — متوازن ✓</td><td class="col-num">' + fmt(amt) + '</td><td class="col-num">' + fmt(amt) + '</td></tr>';
+
+    var meta = 'رقم السند: <b>' + no + '</b><br>التاريخ الهجري: <b>' + hijri(dt) + '</b><br>التاريخ: <b>' + dt + ' م</b>' + barcodeHtml(no);
+    return pdocHead(title, receipt ? 'RECEIPT VOUCHER' : 'PAYMENT VOUCHER', meta, 'vouchers') +
+      '<div class="pdoc-strip"><div>الفرع:<b>' + esc(p.branch) + '</b></div><div>رقم السند:<b>' + no + '</b></div><div>التاريخ:<b>' + dt + ' م</b></div><div>طريقة الدفع:<b>' + esc(method) + '</b></div><div>مركز التكلفة:<b>' + esc(cost) + '</b></div></div>' +
+      '<div class="tf-sum-wrap" style="align-items:stretch">' +
+        '<div class="pdoc-rows" style="flex:1;margin:0">' +
+          '<div class="r"><span class="k">' + verb + '</span><span><b>' + party + '</b></span></div>' +
+          '<div class="r"><span class="k">المبلغ وقدره</span><span>' + esc(tafqeet(amt)) + ' ' + curName() + ' فقط &nbsp; <span class="pdoc-amt">' + money(amt) + '</span></span></div>' +
+          '<div class="r"><span class="k">وذلك عن / المرجع</span><span>' + (v && vn[v.type] ? vn[v.type] + ' — ' : '') + note + (v && v.ref ? ' (مرجع: ' + esc(v.ref) + ')' : '') + '</span></div>' +
+          '<div class="r"><span class="k">' + (receipt ? 'حساب التحصيل' : 'حساب الصرف') + '</span><span>' + esc(cashLabel) + '</span></div>' +
+        '</div>' +
+        '<div style="flex:0 0 auto;display:flex;align-items:center">' + tfQrSvg(qrPayload, 88, 'QR تعريفي للسند') + '</div>' +
+      '</div>' +
+      tbl(jRows, ['رقم الحساب', 'البيان المحاسبي', 'مدين (' + curSym() + ')', 'دائن (' + curSym() + ')']).replace('<table>', '<table class="pdoc-tbl-vch">') +
+      tfSignBlock([
+        { role: 'أمين الصندوق / المحاسب', name: p.sigAcc },
+        { role: 'المراجع المالي', name: '' },
+        { role: 'اعتماد المدير المالي', name: p.sigCfo },
+        { role: receipt ? 'توقيع المُسلِّم' : 'توقيع المستلم', name: '' }
+      ], { isBlank: false, date: dt, showStamp: true }) +
+      pdocFoot(receipt ? 'FIN-RV-01' : 'FIN-PV-01', 1, 1);
+  };
+
+  window.statementDoc = function (party, from, to) {
+    var st = statementMovements(party, from, to);
+    var p = tfGetProfile();
+    var isCust = (db.customers || []).some(function (n) { return norm(n) === norm(party); });
+    var kind = isCust ? 'عميل' : (db.suppliers || []).some(function (n) { return norm(n) === norm(party); }) ? 'مورد' : 'حساب';
+    var code = (isCust ? 'CUST-' : 'SUP-') + String(Math.max(1, (isCust ? db.customers : db.suppliers).findIndex(function (n) { return norm(n) === norm(party); }) + 1)).padStart(4, '0');
+    var bal = st.opening, td = 0, tc = 0;
+    var rowObjs = st.rows.map(function (m) {
+      bal += (m.debit - m.credit); td += m.debit; tc += m.credit;
+      return {
+        html: '<tr><td>' + esc(m.date || '') + '</td><td>' + esc(m.no || '—') + '</td><td class="col-item">' + esc(m.label) + '</td><td class="col-num">' + (m.debit ? fmt(m.debit) : '—') + '</td><td class="col-num">' + (m.credit ? fmt(m.credit) : '—') + '</td><td class="col-num"><b>' + fmt(bal) + '</b></td></tr>',
+        dr: m.debit, cr: m.credit, bal: bal
+      };
+    });
+    var openRow = st.opening
+      ? ('<tr><td>' + esc(from || '') + '</td><td>—</td><td class="col-item"><b>رصيد مرحّل من السابق</b></td><td class="col-num">—</td><td class="col-num">—</td><td class="col-num"><b>' + fmt(st.opening) + '</b></td></tr>')
+      : '';
+    var finalRow = '<tr class="total"><td colspan="3">الإجمالي والرصيد الختامي المرحّل</td><td class="col-num">' + fmt(td) + '</td><td class="col-num">' + fmt(tc) + '</td><td class="col-num">' + fmt(bal) + '</td></tr>';
+
+    var pend = (db.vouchers || []).filter(function (v) { return v.status === 'pending' && norm(v.name) === norm(party); });
+    var pendHtml = '';
+    if (pend.length) {
+      var pSum = pend.reduce(function (a, v) { return a + (receiptTypes.includes(v.type) ? -v.amt : v.amt); }, 0);
+      var proj = bal + pSum;
+      pendHtml = '<div style="margin:10px 0;padding:10px 12px;border:1.5px solid #c9a227;background:#fffbeb;border-radius:8px">' +
+        '<b style="color:#0a1f44;display:block;margin-bottom:6px">📌 شيكات مؤجلة / قيد التحصيل أو الصرف (مذكّرة — لا تدخل بالرصيد قبل التحصيل الفعلي)</b>' +
+        tbl(pend.map(function (v) { return '<tr><td>' + esc(v.date || '') + '</td><td>CHQ-' + v.id + '</td><td class="col-item">' + esc(vn[v.type] || v.type) + ' — ' + esc(v.note || '') + '</td><td>' + esc(v.due || '—') + '</td><td class="col-num"><b>' + money(v.amt) + '</b></td><td>قيد التحصيل/الصرف</td></tr>'; }).join(''),
+          ['التاريخ', 'المرجع', 'البيان', 'الاستحقاق', 'المبلغ', 'الحالة']) +
+        '<p style="margin:6px 0 0;font-size:12px;color:#0a1f44"><b>الرصيد المتوقع بعد تحصيل/صرف الشيكات المعلقة:</b> ' + money(Math.abs(proj)) + ' ' + (proj > 0 ? '(مدين)' : proj < 0 ? '(دائن)' : '') + '</p></div>';
+    }
+
+    var bottom = '<p style="margin:10px 0 4px"><span class="pdoc-amt">الرصيد الختامي المرحّل ' + (bal > 0 ? '(مدين)' : bal < 0 ? '(دائن)' : '') + ': ' + money(Math.abs(bal)) + '</span></p>' +
+      pendHtml +
+      '<p class="lbl" style="font-size:11.5px">ملاحظة: هذا الكشف صادر وفق الحركات المرحّلة حتى تاريخه، وفي حال وجود أي ملاحظات يرجى التواصل خلال 7 أيام عمل.</p>' +
+      tfSignBlock([
+        { role: 'إعداد / المحاسب', name: p.sigAcc },
+        { role: 'اعتماد / المدير المالي', name: p.sigCfo },
+        { role: 'مطابقة وتوقيع ال' + kind, name: '' }
+      ], { isBlank: false, date: to || today(), showStamp: true });
+
+    var meta = 'رقم الحساب: <b>' + code + '</b><br>من: <b>' + esc(from || 'البداية') + '</b><br>إلى: <b>' + esc(to || today()) + '</b>' + barcodeHtml(code);
+    var topStrip = '<div class="pdoc-strip"><div>بيانات ال' + kind + ':<b>' + esc(party || '—') + '</b></div>' +
+      '<div>فترة الكشف:<b>' + esc(from || 'البداية') + ' إلى ' + esc(to || today()) + '</b></div>' +
+      '<div>العملة:<b>' + curName() + ' (' + curSym() + ')</b></div>' +
+      '<div>الرصيد الافتتاحي:<b>' + money(st.opening) + ' ' + (st.opening > 0 ? 'مدين' : st.opening < 0 ? 'دائن' : '') + '</b></div></div>';
+
+    return tfPaginateDoc({
+      titleAr: 'كشف حساب ' + kind,
+      titleEn: isCust ? 'CUSTOMER STATEMENT' : 'SUPPLIER STATEMENT',
+      iconName: 'customers',
+      formCode: 'FIN-CS-01',
+      metaHtml: meta,
+      topHtml: topStrip,
+      heads: ['التاريخ', 'رقم المستند', 'البيان', 'مدين (' + curSym() + ')', 'دائن (' + curSym() + ')', 'الرصيد (' + curSym() + ')'],
+      tableClass: 'pdoc-tbl-stmt',
+      rows: rowObjs.length ? rowObjs : [{ html: '<tr><td colspan="6">لا حركات مرحّلة لهذا الطرف في الفترة المحددة</td></tr>', dr: 0, cr: 0, bal: bal }],
+      openingRowHtml: openRow,
+      rowsPerPageFirst: 12,
+      rowsPerPageNext: 20,
+      carryForward: { mode: 'dr_cr_bal', labelColspan: 3, openingBal: st.opening },
+      finalTotalRowHtml: finalRow,
+      bottomHtml: bottom
+    });
+  };
+
+  window.journalDoc = function (j) {
+    var p = tfGetProfile();
+    var lines = j.lines || [];
+    var td = lines.reduce(function (a, l) { return a + (+l.debit || 0); }, 0);
+    var tc = lines.reduce(function (a, l) { return a + (+l.credit || 0); }, 0);
+    var no = 'JV-' + String(j.id || 1).padStart(4, '0');
+    var meta = 'رقم القيد: <b>' + no + '</b><br>التاريخ الهجري: <b>' + hijri(j.date) + '</b><br>التاريخ: <b>' + esc(j.date || today()) + ' م</b>' + barcodeHtml(no);
+    var rowObjs = lines.map(function (l, idx) {
+      var a = findAccount(l.accountCode);
+      return {
+        html: '<tr><td class="col-num">' + (idx + 1) + '</td><td class="col-num">' + esc(l.accountCode) + '</td><td class="col-item"><b>' + esc(a ? a.name : '—') + '</b></td><td>' + esc(l.costCenter || j.costCenter || 'عام') + '</td><td class="col-num">' + (l.debit ? fmt(l.debit) : '—') + '</td><td class="col-num">' + (l.credit ? fmt(l.credit) : '—') + '</td></tr>',
+        dr: +l.debit || 0, cr: +l.credit || 0
+      };
+    });
+    var finalRow = '<tr class="total"><td colspan="4">الإجمالي ' + (Math.abs(td - tc) < 0.01 ? '— متوازن ✓ BALANCED' : '— غير متوازن ⚠') + '</td><td class="col-num">' + fmt(td) + '</td><td class="col-num">' + fmt(tc) + '</td></tr>';
+    var topHtml = '<div class="pdoc-strip"><div>الفرع:<b>' + esc(p.branch) + '</b></div><div>رقم القيد:<b>' + no + '</b></div><div>المرجع / المستند:<b>' + esc(j.ref || 'قيد يدوي') + '</b></div><div>مركز التكلفة:<b>' + esc(j.costCenter || 'عام') + '</b></div><div>عدد المرفقات:<b>' + esc(j.attachments || '—') + '</b></div></div>' +
+      '<div class="tf-note-box"><b>شرح وبيان القيد:</b> ' + esc(j.note || '—') + '</div>';
+    var bottom = tfSignBlock([
+      { role: 'إعداد / المحاسب', name: p.sigAcc },
+      { role: 'مراجعة / مدير الحسابات', name: '' },
+      { role: 'اعتماد / المدير المالي', name: p.sigCfo }
+    ], { isBlank: false, date: j.date || today(), showStamp: true });
+
+    return tfPaginateDoc({
+      titleAr: 'سند قيد يومية',
+      titleEn: 'JOURNAL ENTRY VOUCHER',
+      iconName: 'journal',
+      formCode: 'FIN-JV-01',
+      metaHtml: meta,
+      topHtml: topHtml,
+      heads: ['#', 'رقم الحساب', 'اسم الحساب', 'مركز التكلفة', 'مدين (' + curSym() + ')', 'دائن (' + curSym() + ')'],
+      rows: rowObjs,
+      rowsPerPageFirst: 14,
+      rowsPerPageNext: 22,
+      carryForward: { mode: 'dr_cr', labelColspan: 4 },
+      finalTotalRowHtml: finalRow,
+      bottomHtml: bottom
+    });
+  };
+
+  // =========================================================================
+  // 5) Realistic Separate Default Manual Fields (NO Misleading Examples!)
+  // =========================================================================
+  Object.assign(tfLibState.m, {
+    bankName: 'البنك التجاري المعتمد',
+    bankBranch: 'الفرع الرئيسي',
+    bankIban: '',
+    bankAccNo: '',
+    partyTaxNo: '',
+    payTerms: 'آجل 30 يومًا',
+    deliveryTerms: 'خلال 5 أيام عمل — مستودع العميل',
+    unit: 'قطعة',
+    disc: 0,
+    refInv: 'INV-1024',
+    dept: 'المبيعات',
+    job: 'محاسب عام',
+    empId: 'EMP-104',
+    empNationalId: '',
+    empManager: 'مدير الإدارة',
+    workLoc: 'المركز الرئيسي',
+    advReason: 'ظروف أسرية والتزام مالي طارئ',
+    advMonths: 5,
+    dedReason: 'تأخر متكرر عن مواعيد الدوام الرسمي وفق لائحة تنظيم العمل',
+    dedDays: 1,
+    incReason: 'أداء متميز وتحقيق مستهدفات التقييم السنوي',
+    leaveBalance: 21,
+    coverEmp: '',
+    leavePhone: '',
+    housingAllow: 1250,
+    transAllow: 500,
+    otherAllow: 250,
+    newHousing: 1500,
+    newTrans: 600,
+    newOther: 300,
+    probationDays: 90,
+    annualLeaveDays: 21,
+    medClass: 'فئة VIP / تأمين طبي شامل',
+    driverName: '',
+    vehicleNo: '',
+    custodySpent: 3450
+  });
+
+  // Update contextual manual controls to match realistic per-form reasons & rich fields
+  var _origControlsV9 = window.tfLibRenderControls;
+  window.tfLibRenderControls = function () {
+    _origControlsV9();
+    var box = document.getElementById('tfWsControls');
+    if (!box) return;
+    var id = tfLibState.activeId, mode = tfLibState.mode, m = tfLibState.m;
+    if (mode === 'blank') {
+      box.innerHTML = '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:12.5px;color:#0a1f44;line-height:1.75"><b>وضع النموذج الفارغ للطباعة اليدوية:</b><br>• جداول كاملة العرض (12–18 صفًا مرقّمًا بالتسلسل).<br>• بدون ختم اعتماد إلكتروني مسبق (خانة ختم فارغة بعد التوقيع).<br>• خانات اسم وتوقيع وتاريخ لكل مسؤول.</div>';
+      return;
+    }
+    if (mode === 'manual') {
+      if (id === 'hr_adv') {
+        box.innerHTML = '<label>رقم الطلب<input value="' + esc(m.no) + '" oninput="tfLibSetM(\'no\',this.value)"></label>' +
+          '<label>التاريخ<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>' +
+          '<label>اسم الموظف<input value="' + esc(m.emp || (db.employees || [])[0] || '') + '" oninput="tfLibSetM(\'emp\',this.value)"></label>' +
+          '<label>الرقم الوظيفي<input value="' + esc(m.empId) + '" oninput="tfLibSetM(\'empId\',this.value)"></label>' +
+          '<label>القسم / الوظيفة<input value="' + esc(m.dept) + '" oninput="tfLibSetM(\'dept\',this.value)"></label>' +
+          '<label>مبلغ السلفة المطلوب<input type="number" value="' + (+m.amt || 0) + '" oninput="tfLibSetM(\'amt\',this.value)"></label>' +
+          '<label>عدد أشهر السداد<input type="number" min="1" value="' + (+m.advMonths || 5) + '" oninput="tfLibSetM(\'advMonths\',this.value)"></label>' +
+          '<label>سبب طلب السلفة<input value="' + esc(m.advReason) + '" oninput="tfLibSetM(\'advReason\',this.value)"></label>';
+      } else if (id === 'hr_ded') {
+        box.innerHTML = '<label>رقم القرار<input value="' + esc(m.no) + '" oninput="tfLibSetM(\'no\',this.value)"></label>' +
+          '<label>تاريخ المخالفة<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>' +
+          '<label>اسم الموظف<input value="' + esc(m.emp || (db.employees || [])[0] || '') + '" oninput="tfLibSetM(\'emp\',this.value)"></label>' +
+          '<label>الرقم الوظيفي<input value="' + esc(m.empId) + '" oninput="tfLibSetM(\'empId\',this.value)"></label>' +
+          '<label>عدد أيام الخصم<input type="number" min="0" step="0.5" value="' + (+m.dedDays || 1) + '" oninput="tfLibSetM(\'dedDays\',this.value)"></label>' +
+          '<label>قيمة الخصم المالي<input type="number" min="0" value="' + (+m.amt || 0) + '" oninput="tfLibSetM(\'amt\',this.value)"></label>' +
+          '<label>سبب المخالفة / الخصم<input value="' + esc(m.dedReason) + '" oninput="tfLibSetM(\'dedReason\',this.value)"></label>';
+      } else if (id === 'hr_lve') {
+        box.innerHTML = '<label>رقم الطلب<input value="' + esc(m.no) + '" oninput="tfLibSetM(\'no\',this.value)"></label>' +
+          '<label>اسم الموظف<input value="' + esc(m.emp || (db.employees || [])[0] || '') + '" oninput="tfLibSetM(\'emp\',this.value)"></label>' +
+          '<label>نوع الإجازة<input value="' + esc(m.leaveType) + '" oninput="tfLibSetM(\'leaveType\',this.value)"></label>' +
+          '<label>تاريخ البداية<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>' +
+          '<label>عدد الأيام<input type="number" min="1" value="' + (+m.days || 10) + '" oninput="tfLibSetM(\'days\',this.value)"></label>' +
+          '<label>رصيد الإجازات الحالي<input type="number" min="0" value="' + (+m.leaveBalance || 21) + '" oninput="tfLibSetM(\'leaveBalance\',this.value)"></label>' +
+          '<label>الموظف البديل لتسليم المهام<input value="' + esc(m.coverEmp) + '" placeholder="اسم الموظف البديل" oninput="tfLibSetM(\'coverEmp\',this.value)"></label>';
+      } else if (id === 'hr_ofr') {
+        box.innerHTML = '<label>رقم العرض<input value="' + esc(m.no) + '" oninput="tfLibSetM(\'no\',this.value)"></label>' +
+          '<label>تاريخ العرض<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>' +
+          '<label>اسم المرشح<input value="' + esc(m.emp || '') + '" placeholder="الاسم الكامل" oninput="tfLibSetM(\'emp\',this.value)"></label>' +
+          '<label>المسمى الوظيفي<input value="' + esc(m.job) + '" oninput="tfLibSetM(\'job\',this.value)"></label>' +
+          '<label>الراتب الأساسي<input type="number" value="' + (+m.oldSalary || 5000) + '" oninput="tfLibSetM(\'oldSalary\',this.value)"></label>' +
+          '<label>بدل السكن<input type="number" value="' + (+m.housingAllow || 1250) + '" oninput="tfLibSetM(\'housingAllow\',this.value)"></label>' +
+          '<label>بدل المواصلات<input type="number" value="' + (+m.transAllow || 500) + '" oninput="tfLibSetM(\'transAllow\',this.value)"></label>' +
+          '<label>بدلات أخرى<input type="number" value="' + (+m.otherAllow || 250) + '" oninput="tfLibSetM(\'otherAllow\',this.value)"></label>';
+      } else if (id === 'bkc') {
+        box.innerHTML = '<label>رقم الخطاب<input value="' + esc(m.no) + '" oninput="tfLibSetM(\'no\',this.value)"></label>' +
+          '<label>تاريخ المصادقة<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>' +
+          '<label>اسم البنك<input value="' + esc(m.bankName) + '" oninput="tfLibSetM(\'bankName\',this.value)"></label>' +
+          '<label>الفرع<input value="' + esc(m.bankBranch) + '" oninput="tfLibSetM(\'bankBranch\',this.value)"></label>' +
+          '<label>رقم الحساب<input dir="ltr" value="' + esc(m.bankAccNo) + '" placeholder="أدخل رقم الحساب الفعلي" oninput="tfLibSetM(\'bankAccNo\',this.value)"></label>' +
+          '<label>رقم الآيبان IBAN<input dir="ltr" value="' + esc(m.bankIban) + '" placeholder="SAxx xxxx xxxx xxxx xxxx xxxx" oninput="tfLibSetM(\'bankIban\',this.value)"></label>';
+      } else if (id === 'cu') {
+        box.innerHTML = '<label>رقم السند<input value="' + esc(m.no) + '" oninput="tfLibSetM(\'no\',this.value)"></label>' +
+          '<label>التاريخ<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>' +
+          '<label>صاحب العهدة<input value="' + esc(m.emp || (db.employees || [])[0] || '') + '" oninput="tfLibSetM(\'emp\',this.value)"></label>' +
+          '<label>مبلغ العهدة المصروف<input type="number" value="' + (+m.amt || 5000) + '" oninput="tfLibSetM(\'amt\',this.value)"></label>' +
+          '<label>المصروفات المؤيدة بفواتير<input type="number" value="' + (+m.custodySpent || 3450) + '" oninput="tfLibSetM(\'custodySpent\',this.value)"></label>' +
+          '<label>غرض العهدة<input value="' + esc(m.note) + '" oninput="tfLibSetM(\'note\',this.value)"></label>';
+      }
+    }
+  };
+
+  // =========================================================================
+  // 6) Complete Enterprise 28-Template Renderer (v10)
+  // =========================================================================
+  window.tfLibBuildDocHtml = function () {
+    var id = tfLibState.activeId, mode = tfLibState.mode, m = tfLibState.m, sel = tfLibState.sel;
+    var tpl = TF_LIBRARY.find(function (x) { return x.id === id; });
+    if (!tpl) return '';
+    var p = tfGetProfile();
+    var isBlank = (mode === 'blank');
+    var dt = isBlank ? '____ / ____ / 202__' : (m.date || today());
+    var docNo = isBlank ? '____________' : (tpl.code + '-' + m.no);
+    var meta = 'رقم المستند: <b>' + esc(docNo) + '</b><br>التاريخ: <b>' + dt + '</b><br>الفرع: <b>' + esc(p.branch) + '</b>' + barcodeHtml(tpl.code);
+    var sigStd = tfSignBlock([
+      { role: 'إعداد / المحاسب', name: p.sigAcc },
+      { role: 'مراجعة / مدير الحسابات', name: '' },
+      { role: 'اعتماد / المدير المالي', name: p.sigCfo }
+    ], { isBlank: isBlank, date: dt, showStamp: true });
+
+    // --- 1 & 2) FIN-RV-01 & FIN-PV-01 (Receipt & Payment Vouchers) ---
+    if (id === 'rv' || id === 'pv') {
+      var isR = (id === 'rv');
+      if (mode === 'posted') {
+        var arr = (db.vouchers || []).filter(function (v) { return isR ? receiptTypes.includes(v.type) : paymentTypes.includes(v.type); });
+        var v = arr.find(function (x) { return String(x.id) === String(sel[id]); }) || arr[arr.length - 1] || null;
+        if (v) return voucherDoc(isR ? 'سند قبض' : 'سند صرف', isR ? 'استلمنا من السيد / الشركة' : 'اصرفوا للسيد / الشركة', v);
+      }
+      if (!isBlank) {
+        return voucherDoc(isR ? 'سند قبض' : 'سند صرف', isR ? 'استلمنا من السيد / الشركة' : 'اصرفوا للسيد / الشركة',
+          { id: m.no, date: m.date, name: m.party || '—', amt: +m.amt || 0, method: m.method, note: m.note, type: isR ? 'receipt' : 'payment', costCenter: 'عام', ref: m.refInv });
+      }
+      return pdocHead(isR ? 'سند قبض مالي' : 'سند صرف مالي', tpl.en, meta, 'vouchers') +
+        '<div class="pdoc-strip"><div>الفرع: <b>' + esc(p.branch) + '</b></div><div>رقم السند: ' + bIn(85) + '</div><div>التاريخ: <b>____/____/202__</b></div><div>مركز التكلفة: ' + bIn(85) + '</div></div>' +
+        '<div class="pdoc-rows">' +
+          '<div class="r"><span class="k">' + (isR ? 'استلمنا من السيد / الشركة' : 'اصرفوا للسيد / الشركة') + '</span><span>' + bFull() + '</span></div>' +
+          '<div class="r"><span class="k">المبلغ بالأرقام (' + curSym() + ')</span><span>' + bFull() + '</span></div>' +
+          '<div class="r"><span class="k">المبلغ بالحروف</span><span>' + bFull() + '</span></div>' +
+          '<div class="r"><span class="k">طريقة الدفع والمرجع</span><span>☐ نقدًا &nbsp; ☐ تحويل بنكي (مرجع: ' + bIn(90) + ') &nbsp; ☐ شيك رقم: ' + bIn(90) + '</span></div>' +
+          '<div class="r"><span class="k">وذلك عن / رقم الفاتورة</span><span>' + bFull() + '</span></div>' +
+          '<div class="r"><span class="k">' + (isR ? 'حساب التحصيل / البنك' : 'حساب الصرف / البنك') + '</span><span>' + bFull() + '</span></div>' +
+        '</div>' +
+        tbl(tfBlankRows(6, 4, false) + '<tr class="total"><td colspan="2">الإجمالي</td><td></td><td></td></tr>',
+          ['رقم الحساب', 'البيان المحاسبي', 'مدين (' + curSym() + ')', 'دائن (' + curSym() + ')']).replace('<table>', '<table class="pdoc-tbl-vch">') +
+        tfSignBlock(['أمين الصندوق / المحاسب', 'المراجع المالي', 'اعتماد المدير المالي', isR ? 'توقيع المُسلِّم' : 'توقيع المستلم'], { isBlank: true, showStamp: true }) +
+        pdocFoot(tpl.code, 1, 1);
+    }
+
+    // --- 3 & 4) FIN-INV-01 & FIN-PUR-01 (Sales & Purchase Invoices) ---
+    if (id === 'inv' || id === 'pur') {
+      var kind = (id === 'inv') ? 'sales' : 'purchases';
+      var isSale = (id === 'inv');
+      if (mode === 'posted') {
+        var list = db[kind] || [];
+        var rec = list.find(function (x) { return String(x.id) === String(sel[id]); }) || list[list.length - 1];
+        if (rec) return invoiceDoc(kind, rec);
+      }
+      if (!isBlank) {
+        var tot = (+m.qty || 1) * (+m.price || 0);
+        return invoiceDoc(kind, { id: m.no, no: m.no, name: m.party || (isSale ? 'عميل نقدي' : 'مورد عام'), partyTaxNo: m.partyTaxNo, pay: m.payTerms, date: m.date, due: m.due, lines: [{ item: m.item, unit: m.unit, qty: +m.qty || 1, price: +m.price || 0, disc: +m.disc || 0 }], total: tot });
+      }
+      var rPctB = fmt(db.vatRate || 15);
+      return pdocHead(tpl.name, tpl.en, meta, 'invoices') +
+        '<div class="tf-party-grid">' +
+          '<div class="tf-party-box"><h5>' + (isSale ? 'بيانات البائع (المُصدر)' : 'بيانات المشتري (الشركة)') + '</h5>' +
+            '<div><b>الاسم:</b> ' + esc(p.companyAr) + '</div><div><b>الرقم الضريبي:</b> ' + esc(p.taxNo || '________________') + '</div><div><b>السجل التجاري:</b> ' + esc(p.crNo || '________________') + '</div><div><b>العنوان:</b> ' + esc(p.address || '________________') + '</div></div>' +
+          '<div class="tf-party-box gold"><h5>' + (isSale ? 'بيانات العميل (المشتري)' : 'بيانات المورد (البائع)') + '</h5>' +
+            '<div><b>الاسم:</b> ' + bIn(180) + '</div><div><b>الرقم الضريبي:</b> ' + bIn(150) + '</div><div><b>العنوان / الهاتف:</b> ' + bIn(160) + '</div><div><b>شروط الدفع / الاستحقاق:</b> ' + bIn(120) + '</div></div>' +
+        '</div>' +
+        tbl(tfBlankRows(14, 8, true) +
+          '<tr><td colspan="7" style="text-align:left;font-weight:700">المجموع الصافي قبل ضريبة القيمة المضافة</td><td></td></tr>' +
+          '<tr><td colspan="7" style="text-align:left;font-weight:700">ضريبة القيمة المضافة (' + rPctB + '%)</td><td></td></tr>' +
+          '<tr class="total"><td colspan="7">الإجمالي النهائي المستحق شامل الضريبة (' + curSym() + ')</td><td></td></tr>',
+          ['#', 'الصنف والبيان', 'الوحدة', 'الكمية', 'السعر', 'الخصم', 'الصافي', 'الإجمالي']).replace('<table>', '<table class="pdoc-tbl-inv">') +
+        '<div class="tf-note-box"><b>المبلغ بالحروف:</b> ' + bFull() + '</div>' +
+        tfSignBlock(['إعداد / المحاسب', 'اعتماد / المدير المالي', isSale ? 'استلام العميل' : 'أمين المخزن / المورد'], { isBlank: true, showStamp: true }) +
+        pdocFoot(tpl.code, 1, 1);
+    }
+
+    // --- 5) FIN-CN-01 (Credit Note / Sales Return) ---
+    if (id === 'cn') {
+      var ret = mode === 'posted' ? ((db.returns || []).find(function (x) { return String(x.id) === String(sel.cn); }) || (db.returns || []).find(function (x) { return x.kind === 'sales'; })) : null;
+      var rPctC = (+db.vatRate || 15);
+      if (isBlank) {
+        return pdocHead('إشعار دائن / مرتجع مبيعات', 'CREDIT NOTE / SALES RETURN', meta, 'returns') +
+          '<div class="tf-party-grid">' +
+            '<div class="tf-party-box"><h5>المُصدر (الشركة)</h5><div><b>الاسم:</b> ' + esc(p.companyAr) + '</div><div><b>الرقم الضريبي:</b> ' + esc(p.taxNo || '________________') + '</div></div>' +
+            '<div class="tf-party-box gold"><h5>العميل والمرجع</h5><div><b>العميل:</b> ' + bIn(170) + '</div><div><b>رقم الفاتورة الأصلية وتاريخها:</b> ' + bIn(140) + '</div><div><b>السبب:</b> ☐ مرتجع بضاعة &nbsp; ☐ خصم تجاري &nbsp; ☐ تسوية سعر</div></div>' +
+          '</div>' +
+          tbl(tfBlankRows(12, 7, true) +
+            '<tr><td colspan="6" style="text-align:left;font-weight:700">الصافي قبل الضريبة</td><td></td></tr>' +
+            '<tr><td colspan="6" style="text-align:left;font-weight:700">ضريبة القيمة المضافة (' + fmt(rPctC) + '%)</td><td></td></tr>' +
+            '<tr class="total"><td colspan="6">إجمالي الإشعار الدائن (' + curSym() + ')</td><td></td></tr>',
+            ['#', 'الصنف / بيان التسوية', 'الوحدة', 'الكمية', 'السعر', 'الصافي', 'الإجمالي']) +
+          '<div class="tf-note-box"><b>المبلغ بالحروف:</b> ' + bFull() + '</div>' + sigStd + pdocFoot('FIN-CN-01', 1, 1);
+      }
+      var cParty = ret ? ret.name : (m.party || 'عميل');
+      var cLines = ret ? linesOf(ret) : [{ item: m.item, qty: +m.qty || 1, price: +m.price || 0 }];
+      var cTot = ret ? (+ret.total || 0) : cLines.reduce(function (s, l) { return s + (+l.qty || 0) * (+l.price || 0); }, 0);
+      var cSub = +(cTot / (1 + rPctC / 100)).toFixed(2), cVat = +(cTot - cSub).toFixed(2);
+      var cQr = 'TF|CN-' + (ret ? ret.id : m.no) + '|' + (ret ? ret.date : dt) + '|T:' + cTot.toFixed(2) + '|V:' + cVat.toFixed(2);
+      return pdocHead('إشعار دائن / مرتجع مبيعات', 'CREDIT NOTE / SALES RETURN', meta, 'returns') +
+        '<div class="tf-party-grid">' +
+          '<div class="tf-party-box"><h5>بيانات المُصدر</h5><div><b>الاسم:</b> ' + esc(p.companyAr) + '</div><div><b>الرقم الضريبي:</b> ' + esc(p.taxNo || '—') + '</div><div><b>السجل التجاري:</b> ' + esc(p.crNo || '—') + '</div></div>' +
+          '<div class="tf-party-box gold"><h5>بيانات العميل والمرجع</h5><div><b>العميل:</b> ' + esc(cParty) + '</div><div><b>مرجع الفاتورة الأصلية:</b> ' + esc((ret && ret.ref) || m.refInv || '—') + '</div><div><b>تاريخ الإشعار:</b> ' + esc(ret ? ret.date : dt) + '</div></div>' +
+        '</div>' +
+        tbl(cLines.map(function (l, i) {
+          var lt = (+l.qty || 0) * (+l.price || 0), ln = +(lt / (1 + rPctC / 100)).toFixed(2), lv = +(lt - ln).toFixed(2);
+          return '<tr><td class="col-num">' + (i + 1) + '</td><td class="col-item"><b>' + esc(l.item) + '</b></td><td class="col-num">' + fmt(l.qty) + '</td><td class="col-num">' + fmt(l.price) + '</td><td class="col-num">' + fmt(ln) + '</td><td class="col-num">' + fmt(lv) + '</td><td class="col-num"><b>' + fmt(lt) + '</b></td></tr>';
+        }).join('') +
+        '<tr class="total"><td colspan="4">الإجمالي بالحروف: ' + esc(tafqeet(cTot)) + ' ' + curName() + '</td><td class="col-num">' + fmt(cSub) + '</td><td class="col-num">' + fmt(cVat) + '</td><td class="col-num">' + money(cTot) + '</td></tr>',
+        ['#', 'الصنف / البيان', 'الكمية', 'السعر (شامل)', 'الصافي', 'الضريبة ' + fmt(rPctC) + '%', 'الإجمالي']) +
+        '<div class="tf-sum-wrap">' +
+          '<div class="tf-sum-side">' + tfQrSvg(cQr, 82, 'QR تعريفي للإشعار') + '</div>' +
+          '<div class="tf-note-box" style="flex:1;margin:0"><b>التوجيه المحاسبي:</b> مدين 4003 (مرتجعات المبيعات: ' + fmt(cSub) + ') + مدين 2003 (ضريبة مخرجات: ' + fmt(cVat) + ') / دائن 1101 (حساب العميل: ' + fmt(cTot) + ').</div>' +
+        '</div>' + sigStd + pdocFoot('FIN-CN-01', 1, 1);
+    }
+
+    // --- 6) FIN-QT-01 (Sales Quotation) ---
+    if (id === 'qt') {
+      var rPctQ = (+db.vatRate || 15);
+      if (isBlank) {
+        return pdocHead('عرض سعر للعميل', 'SALES QUOTATION', meta, 'invoices') +
+          '<div class="tf-party-grid">' +
+            '<div class="tf-party-box"><h5>بيانات المورّد (الشركة)</h5><div><b>الاسم:</b> ' + esc(p.companyAr) + '</div><div><b>الرقم الضريبي:</b> ' + esc(p.taxNo || '________________') + '</div><div><b>الهاتف / البريد:</b> ' + esc([p.phone, p.email].filter(Boolean).join(' • ')) + '</div></div>' +
+            '<div class="tf-party-box gold"><h5>بيانات العميل وشروط العرض</h5><div><b>العميل:</b> ' + bIn(170) + '</div><div><b>صلاحية العرض:</b> _____ يومًا من تاريخه</div><div><b>شروط الدفع والتسليم:</b> ' + bIn(140) + '</div></div>' +
+          '</div>' +
+          tbl(tfBlankRows(14, 7, true) +
+            '<tr><td colspan="6" style="text-align:left;font-weight:700">المجموع قبل الضريبة</td><td></td></tr>' +
+            '<tr><td colspan="6" style="text-align:left;font-weight:700">ضريبة القيمة المضافة (' + fmt(rPctQ) + '%)</td><td></td></tr>' +
+            '<tr class="total"><td colspan="6">الإجمالي النهائي للعرض (' + curSym() + ')</td><td></td></tr>',
+            ['#', 'الصنف / الخدمة والمواصفات', 'الوحدة', 'الكمية', 'سعر الوحدة', 'الضريبة', 'الإجمالي']) +
+          '<div class="tf-note-box"><b>الشروط والأحكام والضمان:</b>' + bFull() + '</div>' +
+          tfSignBlock(['إعداد المبيعات', 'اعتماد المدير التجاري / المالي', 'توقيع قبول العميل'], { isBlank: true, showStamp: true }) +
+          pdocFoot('FIN-QT-01', 1, 1);
+      }
+      var qTot = (+m.qty || 1) * (+m.price || 0);
+      var qSub = +(qTot / (1 + rPctQ / 100)).toFixed(2), qVat = +(qTot - qSub).toFixed(2);
+      var qParty = m.party || (db.customers || [])[0] || '—';
+      return pdocHead('عرض سعر للعميل', 'SALES QUOTATION', meta, 'invoices') +
+        '<div class="tf-party-grid">' +
+          '<div class="tf-party-box"><h5>بيانات الشركة</h5><div><b>الاسم:</b> ' + esc(p.companyAr) + '</div><div><b>الرقم الضريبي:</b> ' + esc(p.taxNo || '—') + '</div><div><b>التواصل:</b> ' + esc([p.phone, p.email].filter(Boolean).join(' • ')) + '</div></div>' +
+          '<div class="tf-party-box gold"><h5>بيانات العميل وشروط العرض</h5><div><b>السادة العميل:</b> ' + esc(qParty) + '</div><div><b>صلاحية العرض:</b> ' + (+m.validDays || 15) + ' يومًا (حتى ' + addDaysIso(m.date || today(), +m.validDays || 15) + ')</div><div><b>الدفع والتسليم:</b> ' + esc(m.payTerms + ' • ' + m.deliveryTerms) + '</div></div>' +
+        '</div>' +
+        tbl('<tr><td class="col-num">1</td><td class="col-item"><b>' + esc(m.item) + '</b></td><td>' + esc(m.unit || 'وحدة') + '</td><td class="col-num">' + fmt(m.qty) + '</td><td class="col-num">' + fmt(m.price) + '</td><td class="col-num">' + fmt(qVat) + '</td><td class="col-num"><b>' + fmt(qTot) + '</b></td></tr>' +
+          '<tr><td colspan="6" style="text-align:left;font-weight:700">المجموع قبل الضريبة</td><td class="col-num">' + fmt(qSub) + '</td></tr>' +
+          '<tr><td colspan="6" style="text-align:left;font-weight:700">ضريبة القيمة المضافة (' + fmt(rPctQ) + '%)</td><td class="col-num">' + fmt(qVat) + '</td></tr>' +
+          '<tr class="total"><td colspan="6">الإجمالي النهائي (' + esc(tafqeet(qTot)) + ' ' + curName() + ')</td><td class="col-num">' + money(qTot) + '</td></tr>',
+          ['#', 'الصنف / الخدمة', 'الوحدة', 'الكمية', 'السعر (شامل)', 'الضريبة ' + fmt(rPctQ) + '%', 'الإجمالي']) +
+        '<div class="tf-sum-wrap">' +
+          '<div class="tf-sum-side">' + tfQrSvg('TF|QT-' + m.no + '|' + dt + '|' + qTot.toFixed(2), 82, 'QR تعريفي للعرض') + '</div>' +
+          '<div class="tf-note-box" style="flex:1;margin:0"><b>الشروط والضمان:</b> ' + esc(m.note) + ' • الأسعار شاملة ضريبة القيمة المضافة ما لم يُذكر خلاف ذلك • يبدأ التنفيذ فور التعميد.</div>' +
+        '</div>' +
+        tfSignBlock([{ role: 'إعداد المبيعات', name: p.sigAcc }, { role: 'اعتماد المدير المالي', name: p.sigCfo }, { role: 'تعميد وقبول العميل', name: '' }], { isBlank: false, date: dt, showStamp: true }) +
+        pdocFoot('FIN-QT-01', 1, 1);
+    }
+
+    // --- 7) FIN-PRQ-01 (Purchase Requisition) ---
+    if (id === 'prq') {
+      var prRows = isBlank ? tfBlankRows(14, 7, true)
+        : ('<tr><td class="col-num">1</td><td class="col-item"><b>' + esc(m.item) + '</b></td><td>' + esc(m.unit || 'وحدة') + '</td><td class="col-num">' + fmt(m.qty) + '</td><td class="col-num">' + fmt(m.price) + '</td><td class="col-num"><b>' + fmt((+m.qty || 1) * (+m.price || 0)) + '</b></td><td>' + esc(m.party || '—') + '</td></tr>' + tfBlankRows(5, 7, false));
+      return pdocHead('نموذج طلب شراء داخلي', 'INTERNAL PURCHASE REQUISITION', meta, 'invoices') +
+        '<div class="tf-meta-grid">' +
+          '<div class="tf-meta-cell"><span>الإدارة الطالبة</span><b>' + (isBlank ? bFull() : esc(m.dept)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>مركز التكلفة / المشروع</span><b>' + (isBlank ? bFull() : 'التشغيل والمخازن') + '</b></div>' +
+          '<div class="tf-meta-cell"><span>تاريخ التوريد المطلوب</span><b>' + (isBlank ? '____ / ____ / 202__' : addDaysIso(m.date || today(), 7)) + '</b></div>' +
+        '</div>' +
+        '<div class="tf-check-strip"><span>درجة الأولوية:</span><span>☐ عادي</span><span>☐ عاجل</span><span>☐ طارئ</span><span>| توفر الميزانية:</span><span>☐ ضمن الموازنة المعتمدة</span><span>☐ يتطلب اعتمادًا إضافيًا</span></div>' +
+        tbl(prRows + '<tr class="total"><td colspan="5">إجمالي التكلفة التقديرية (' + curSym() + ')</td><td class="col-num">' + (isBlank ? '' : money((+m.qty || 1) * (+m.price || 0))) + '</td><td>—</td></tr>',
+          ['#', 'الصنف والمواصفات الفنية', 'الوحدة', 'الكمية', 'التكلفة التقديرية', 'الإجمالي التقديري', 'المورد المقترح']) +
+        '<div class="tf-note-box"><b>مبررات الطلب والاحتياج:</b> ' + (isBlank ? bFull() : esc(m.note)) + '</div>' +
+        tfSignBlock(['مقدم الطلب', 'مدير الإدارة الطالبة', 'مراجعة الميزانية / المحاسب', 'اعتماد المدير المالي'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('FIN-PRQ-01', 1, 1);
+    }
+
+    // --- 8) FIN-CS-01 (Account Statement — Multi-Page Paginated!) ---
+    if (id === 'stmt') {
+      if (isBlank) {
+        return pdocHead('كشف حساب عميل / مورد', 'ACCOUNT STATEMENT', meta, 'customers') +
+          '<div class="pdoc-strip"><div>اسم العميل / المورد: ' + bIn(150) + '</div><div>رقم الحساب: ' + bIn(90) + '</div><div>الفترة: من ____/____ إلى ____/____</div><div>الرصيد الافتتاحي: ' + bIn(90) + '</div></div>' +
+          tbl(tfBlankRows(18, 6, false) + '<tr class="total"><td colspan="3">الإجمالي والرصيد الختامي</td><td></td><td></td><td></td></tr>',
+            ['التاريخ', 'رقم المستند', 'البيان', 'مدين (' + curSym() + ')', 'دائن (' + curSym() + ')', 'الرصيد (' + curSym() + ')']).replace('<table>', '<table class="pdoc-tbl-stmt">') +
+          tfSignBlock(['إعداد / المحاسب', 'اعتماد / المدير المالي', 'مصادقة وتوقيع الطرف'], { isBlank: true, showStamp: true }) +
+          pdocFoot('FIN-CS-01', 1, 1);
+      }
+      var party = mode === 'posted' ? (sel.party || (db.customers || [])[0] || '') : (m.party || (db.customers || [])[0] || '');
+      return statementDoc(party, m.fromDate, m.toDate || today());
+    }
+
+    // --- 9) FIN-TB-01 (Trial Balance — Real Multi-Page Paginated!) ---
+    if (id === 'tb') {
+      if (isBlank) {
+        return pdocHead('تقرير ميزان المراجعة', 'TRIAL BALANCE', meta, 'trial') +
+          '<div class="pdoc-strip"><div>الفترة: <b>من ____/____/202__ إلى ____/____/202__</b></div><div>العملة: <b>' + curName() + '</b></div><div>حالة التوازن: <b>☐ متوازن &nbsp; ☐ يوجد فرق</b></div></div>' +
+          tbl(tfBlankRows(18, 4, false) + '<tr class="total"><td colspan="2">الإجمالي العام — التوازن</td><td></td><td></td></tr>',
+            ['رقم الحساب', 'اسم الحساب', 'مدين (' + curSym() + ')', 'دائن (' + curSym() + ')']).replace('<table>', '<table class="pdoc-tbl-tb">') +
+          sigStd + pdocFoot('FIN-TB-01', 1, 1);
+      }
+      var acc = trialAccounts();
+      var td = acc.filter(function (r) { return r[1] > 0; }).reduce(function (a, r) { return a + r[1]; }, 0);
+      var tc = acc.filter(function (r) { return r[1] < 0; }).reduce(function (a, r) { return a - r[1]; }, 0);
+      var balOk = Math.abs(td - tc) < 0.01;
+      var dtTb = m.toDate || today();
+      var metaTb = 'التاريخ الهجري: <b>' + hijri(dtTb) + '</b><br>حتى تاريخ: <b>' + dtTb + ' م</b><br>العملة: <b>' + curName() + ' (' + curSym() + ')</b>' + barcodeHtml('TB-' + dtTb.slice(0, 7));
+      var topTb = '<div class="tf-rep-kpis">' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي الأرصدة المدينة</div><div class="k-val">' + money(td) + '</div></div>' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي الأرصدة الدائنة</div><div class="k-val">' + money(tc) + '</div></div>' +
+        '<div class="tf-rep-kpi ' + (balOk ? 'pos' : 'neg') + '"><div class="k-lbl">حالة التوازن</div><div class="k-val">' + (balOk ? 'متوازن ✓ (فرق 0)' : 'فرق: ' + money(td - tc)) + '</div></div></div>';
+      var tbRows = acc.map(function (r) {
+        var idx = r[0].indexOf(' — ');
+        var drV = r[1] > 0 ? r[1] : 0, crV = r[1] < 0 ? -r[1] : 0;
+        return {
+          html: '<tr><td class="col-num">' + esc(r[0].slice(0, idx)) + '</td><td class="col-item">' + esc(r[0].slice(idx + 3)) + '</td><td class="col-num">' + (drV ? fmt(drV) : '—') + '</td><td class="col-num">' + (crV ? fmt(crV) : '—') + '</td></tr>',
+          dr: drV, cr: crV
+        };
+      });
+      return tfPaginateDoc({
+        titleAr: 'تقرير ميزان المراجعة',
+        titleEn: 'TRIAL BALANCE',
+        iconName: 'trial',
+        formCode: 'FIN-TB-01',
+        metaHtml: metaTb,
+        topHtml: topTb,
+        heads: ['رقم الحساب', 'اسم الحساب', 'مدين (' + curSym() + ')', 'دائن (' + curSym() + ')'],
+        tableClass: 'pdoc-tbl-tb',
+        rows: tbRows,
+        rowsPerPageFirst: 14,
+        rowsPerPageNext: 22,
+        carryForward: { mode: 'dr_cr', labelColspan: 2 },
+        finalTotalRowHtml: '<tr class="total"><td colspan="2">الإجمالي العام ' + (balOk ? '— متوازن ✓ BALANCED' : '— غير متوازن ⚠') + '</td><td class="col-num">' + fmt(td) + '</td><td class="col-num">' + fmt(tc) + '</td></tr>',
+        bottomHtml: sigStd
+      });
+    }
+
+    // --- 10) FIN-JV-01 (Journal Entry) ---
+    if (id === 'jv') {
+      if (mode === 'posted') {
+        var j = (db.journals || []).find(function (x) { return String(x.id) === String(sel.jv); }) || (db.journals || [])[db.journals.length - 1];
+        if (j) return journalDoc(j);
+      }
+      if (!isBlank) {
+        var ja = +m.amt || 0;
+        return journalDoc({ id: m.no, date: m.date, costCenter: 'عام', ref: m.refInv || 'قيد يدوي', note: m.note || 'قيد يومية يدوي', lines: [{ accountCode: '1001', debit: ja, credit: 0 }, { accountCode: '4005', debit: 0, credit: ja }] });
+      }
+      return pdocHead('سند قيد يومية', 'JOURNAL ENTRY VOUCHER', meta, 'journal') +
+        '<div class="pdoc-strip"><div>رقم القيد: ' + bIn(85) + '</div><div>المرجع / المستند: ' + bIn(100) + '</div><div>مركز التكلفة: ' + bIn(90) + '</div><div>المرفقات: _____</div></div>' +
+        '<div class="tf-note-box"><b>شرح القيد:</b> ' + bFull() + '</div>' +
+        tbl(tfBlankRows(14, 6, true) + '<tr class="total"><td colspan="4">الإجمالي (يجب أن يتساوى المدين والدائن)</td><td></td><td></td></tr>',
+          ['#', 'رقم الحساب', 'اسم الحساب', 'مركز التكلفة', 'مدين (' + curSym() + ')', 'دائن (' + curSym() + ')']) +
+        sigStd + pdocFoot('FIN-JV-01', 1, 1);
+    }
+
+    // --- 11) FIN-WH-01 (Warehouse Transfer / Dispatch — ZERO Fake Item When Empty!) ---
+    if (id === 'wh') {
+      var trs = db.transfers || [];
+      if (mode === 'posted' && !trs.length) {
+        return pdocHead('إذن تحويل / صرف واستلام مخزني', 'WAREHOUSE TRANSFER / DISPATCH NOTE', meta, 'barcode') +
+          '<div class="tf-empty-alert"><b>لا توجد أذونات تحويل مخزني مرحّلة في الجلسة الحالية.</b><br>أنشئ تحويلًا مخزنيًا جديدًا من موديول «المخازن والتحويلات»، أو انتقل إلى وضع «✏️ إدخال يدوي» أو «📄 نموذج فارغ» للطباعة الفورية.</div>' +
+          pdocFoot('FIN-WH-01', 1, 1);
+      }
+      var tr = mode === 'posted' ? (trs.find(function (x) { return String(x.id) === String(sel.wh); }) || trs[0]) : null;
+      var wRows = isBlank ? tfBlankRows(14, 7, true)
+        : (tr ? tr.lines.map(function (l, i) {
+            var itObj = findItem(l.item);
+            return '<tr><td class="col-num">' + (i + 1) + '</td><td class="col-num">' + esc((itObj && itObj.code) || '—') + '</td><td class="col-item"><b>' + esc(l.item) + '</b></td><td>وحدة</td><td class="col-num">' + fmt(l.qty) + '</td><td class="col-num">' + fmt(l.received || 0) + '</td><td>' + esc(l.note || 'سليم') + '</td></tr>';
+          }).join('')
+          : '<tr><td class="col-num">1</td><td class="col-num">—</td><td class="col-item"><b>' + esc(m.item) + '</b></td><td>' + esc(m.unit || 'وحدة') + '</td><td class="col-num">' + fmt(m.qty) + '</td><td class="col-num">' + fmt(m.qty) + '</td><td>تم الفحص بحالة سليمة</td></tr>');
+      return pdocHead('إذن تحويل / صرف واستلام مخزني', 'WAREHOUSE TRANSFER / DISPATCH NOTE', meta, 'barcode') +
+        '<div class="tf-meta-grid">' +
+          '<div class="tf-meta-cell"><span>من مخزن (المصدر)</span><b>' + (isBlank ? bFull() : esc(tr ? tfAWhName(tr.from) : m.whFrom)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>إلى مخزن (الوجهة)</span><b>' + (isBlank ? bFull() : esc(tr ? tfAWhName(tr.to) : m.whTo)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>حالة التحويل / رقم الإذن</span><b>' + (isBlank ? '☐ صرف &nbsp; ☐ تحويل &nbsp; ☐ استلام' : esc(tr ? (tr.no + ' — ' + tr.status) : ('WH-' + m.no))) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>اسم السائق / الناقل</span><b>' + (isBlank ? bFull() : esc(m.driverName || '—')) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>رقم المركبة / الشحنة</span><b>' + (isBlank ? bFull() : esc(m.vehicleNo || '—')) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>تاريخ الصرف والاستلام</span><b>' + dt + '</b></div>' +
+        '</div>' +
+        tbl(wRows, ['#', 'كود الصنف', 'اسم الصنف والمواصفات', 'الوحدة', 'الكمية المصروفة', 'الكمية المستلمة', 'حالة الفحص والملاحظات']) +
+        tfSignBlock(['أمين مخزن المصدر (المُسلِّم)', 'الناقل / السائق', 'أمين مخزن الوجهة (المُستلم)', 'مراجعة مراقب المخزون'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('FIN-WH-01', 1, 1);
+    }
+
+    // --- 12) FIN-CH-01 (Cheque Receipt / Issue Voucher) ---
+    if (id === 'chq') {
+      var ch = mode === 'posted' ? ((db.vouchers || []).find(function (v) { return String(v.id) === String(sel.chq); }) || (db.vouchers || []).find(function (v) { return v.type.startsWith('cheque'); })) : null;
+      var isIn = ch ? (ch.type === 'chequeIn') : true;
+      var chAmt = isBlank ? 0 : (ch ? (+ch.amt || 0) : (+m.amt || 0));
+      return pdocHead(isBlank ? 'سند استلام / صرف شيك' : (isIn ? 'سند استلام شيك وارد' : 'سند صرف شيك صادر'), 'CHEQUE RECEIPT / ISSUE VOUCHER', meta, 'cheques') +
+        '<div class="tf-check-strip"><span>نوع الشيك:</span><span>' + (isBlank ? '☐ شيك وارد من عميل &nbsp;&nbsp; ☐ شيك صادر لمورد' : (isIn ? '☑ شيك وارد من عميل' : '☑ شيك صادر لمورد')) + '</span><span>| التسطير:</span><span>☐ يصرف للمستفيد الأول فقط</span></div>' +
+        '<div class="tf-meta-grid">' +
+          '<div class="tf-meta-cell"><span>اسم الطرف (الساحب / المستفيد)</span><b>' + (isBlank ? bFull() : esc(ch ? ch.name : m.party)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>رقم الشيك</span><b dir="ltr">' + (isBlank ? bFull() : esc(ch ? ('CHQ-' + ch.id) : m.chequeNo)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>البنك المسحوب عليه والفرع</span><b>' + (isBlank ? bFull() : esc(m.bankName + ' — ' + m.bankBranch)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>تاريخ تحرير الشيك</span><b>' + (isBlank ? '____ / ____ / 202__' : esc(ch ? ch.date : dt)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>تاريخ استحقاق الشيك</span><b>' + (isBlank ? '____ / ____ / 202__' : esc(ch ? (ch.due || '—') : m.due)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>حالة الشيك / المرجع</span><b>' + (isBlank ? '☐ قيد التحصيل ☐ محصّل ☐ مرتجع' : esc(ch ? (ch.status === 'done' ? 'محصّل / مصروف ✓' : 'قيد التحصيل/الصرف') : 'قيد التحصيل')) + '</b></div>' +
+        '</div>' +
+        tbl(
+          '<tr><td style="text-align:right;width:32%"><b>قيمة الشيك بالأرقام والحروف</b></td><td style="text-align:right">' + (isBlank ? bFull() : ('<b>' + money(chAmt) + '</b> — ' + esc(tafqeet(chAmt)) + ' ' + curName() + ' فقط')) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>وذلك عن / رقم الفاتورة المرتبطة</b></td><td style="text-align:right">' + (isBlank ? bFull() : esc((ch && ch.note) || m.note)) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>ملاحظات إضافية / شروط الصرف</b></td><td style="text-align:right">' + (isBlank ? bFull() : 'يُتابع الاستحقاق عبر سجل الشيكات المؤجلة ولا يُخصم من الرصيد النقدي قبل التحصيل الفعلي.') + '</td></tr>',
+          ['البند', 'التفاصيل المعتمدة']) +
+        tfSignBlock(['إعداد / أمين الخزينة', 'مراجعة المحاسب', 'اعتماد المدير المالي', 'توقيع المُسلِّم / المستلم'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('FIN-CH-01', 1, 1);
+    }
+
+    // --- 13) FIN-CU-01 (Custody & Complete Petty-Cash Settlement!) ---
+    if (id === 'cu') {
+      var ce = isBlank ? '' : (mode === 'posted' ? (sel.emp || (db.employees || [])[0] || '') : (m.emp || m.party || ''));
+      var cBal = isBlank ? 0 : (mode === 'posted' && ce ? employeeCustody(ce) : (+m.amt || 5000));
+      var cSpent = isBlank ? 0 : (mode === 'posted' ? 0 : (+m.custodySpent || 0));
+      var cNet = +(cBal - cSpent).toFixed(2);
+      var cuRows = isBlank
+        ? tfBlankRows(12, 6, true)
+        : (cSpent > 0
+            ? ('<tr><td class="col-num">1</td><td>' + dt + '</td><td>INV-PC-01</td><td class="col-item">مصروفات تشغيلية ومشتريات عاجلة مؤيدة بفواتير</td><td>التشغيل</td><td class="col-num">' + fmt(cSpent) + '</td></tr>' + tfBlankRows(5, 6, false))
+            : ('<tr><td colspan="6" style="color:#64748b">رصيد العهدة القائمة حاليًا على حساب 1105 — أرفق فواتير الصرف لتسوية وتصفية العهدة في الجدول أدناه</td></tr>' + tfBlankRows(8, 6, true)));
+      return pdocHead('سند صرف وتسوية عهدة مالية', 'PETTY CASH CUSTODY & SETTLEMENT', meta, 'payroll') +
+        '<div class="tf-check-strip"><span>نوع الإجراء:</span><span>☐ صرف عهدة جديدة</span><span>☐ استعاضة عهدة</span><span>☐ تسوية وتصفية عهدة نهائية</span></div>' +
+        '<div class="tf-meta-grid">' +
+          '<div class="tf-meta-cell"><span>اسم الموظف / صاحب العهدة</span><b>' + (isBlank ? bFull() : esc(ce || '—')) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>القسم / رقم الحساب المحاسبي</span><b>' + (isBlank ? '1105 — عهد الموظفين' : esc(m.dept + ' — حساب 1105')) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>مبلغ العهدة المصروف</span><b>' + (isBlank ? bFull() : money(cBal)) + '</b></div>' +
+        '</div>' +
+        tbl(cuRows + '<tr class="total"><td colspan="5">إجمالي المصروفات المؤيدة بالمستندات (' + curSym() + ')</td><td class="col-num">' + (isBlank ? '' : fmt(cSpent)) + '</td></tr>',
+          ['#', 'تاريخ المصروف', 'رقم الفاتورة / الإيصال', 'بيان المصروف', 'مركز التكلفة', 'المبلغ (' + curSym() + ')']) +
+        tbl(
+          '<tr><td style="text-align:right;width:65%"><b>1) إجمالي مبلغ العهدة المستلمة (حساب 1105)</b></td><td class="col-num">' + (isBlank ? bFull() : money(cBal)) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>2) يخصم: إجمالي المصروفات المؤيدة بفواتير أصلية مرفقة</b></td><td class="col-num">' + (isBlank ? bFull() : money(cSpent)) + '</td></tr>' +
+          '<tr class="total"><td style="text-align:right"><b>3) صافي التسوية (متبقي يُعاد للصندوق / مستحق للموظف)</b></td><td class="col-num">' + (isBlank ? '' : (money(Math.abs(cNet)) + (cNet >= 0 ? ' (يُعاد للصندوق)' : ' (يُصرف للموظف)'))) + '</td></tr>',
+          ['ملخص تسوية وتصفية العهدة', 'المبلغ (' + curSym() + ')']) +
+        tfSignBlock(['توقيع صاحب العهدة', 'مراجعة المحاسب (مطابقة الفواتير)', 'اعتماد المدير المالي', 'أمين الصندوق (استلام المتبقي)'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('FIN-CU-01', 1, 1);
+    }
+
+    // --- 14) FIN-BC-01 (Balance Confirmation Letter) ---
+    if (id === 'bc') {
+      var bp = isBlank ? '' : (mode === 'posted' ? (sel.party || (db.customers || [])[0] || '') : (m.party || ''));
+      var isC = (db.customers || []).some(function (n) { return norm(n) === norm(bp); });
+      var bVal = isBlank ? 0 : (bp ? partyBalance(bp, isC ? 'customers' : 'suppliers') : (+m.amt || 0));
+      return pdocHead('خطاب مصادقة رصيد عميل / مورد', 'BALANCE CONFIRMATION LETTER', meta, 'forms') +
+        '<div class="tf-party-grid">' +
+          '<div class="tf-party-box"><h5>الجهة المُرسِلة (الشركة)</h5><div><b>الاسم:</b> ' + esc(p.companyAr) + '</div><div><b>س.ت / ضريبي:</b> ' + esc((p.crNo || '—') + ' / ' + (p.taxNo || '—')) + '</div><div><b>البريد للرد:</b> ' + esc(p.email) + '</div></div>' +
+          '<div class="tf-party-box gold"><h5>الطرف المُصادِق</h5><div><b>السادة:</b> ' + (isBlank ? bIn(170) : esc(bp || '—')) + '</div><div><b>التصنيف:</b> ' + (isBlank ? '☐ عميل &nbsp; ☐ مورد' : (isC ? 'عميل (حساب 1101)' : 'مورد (حساب 2001)')) + '</div><div><b>تاريخ الرصيد كما في:</b> ' + dt + '</div></div>' +
+        '</div>' +
+        '<div class="tf-note-box" style="font-size:12.5px">لأغراض المراجعة المالية الدورية، نرجو التكرم بمطابقة رصيد حسابكم بدفاترنا كما في تاريخ <b>' + dt + '</b> البالغ: <b>' + (isBlank ? bIn(150) + ' ' + curSym() : (money(Math.abs(bVal)) + ' (' + esc(tafqeet(Math.abs(bVal))) + ' ' + curName() + ') — ' + (bVal >= 0 ? 'مدين لصالحنا' : 'دائن لصالحكم'))) + '</b>، والتوقيع على قسيمة المصادقة أدناه وإعادتها خلال 7 أيام عمل.</div>' +
+        '<div style="border:1.5px dashed #0a1f44;border-radius:8px;padding:10px 12px;background:#fff;margin:10px 0">' +
+          '<b style="color:#0a1f44;display:block;margin-bottom:6px">قسيمة رد ومصادقة الطرف (يُعبّأ من قِبل العميل / المورد):</b>' +
+          '<div style="font-size:12.5px;line-height:1.9">☐ نؤكد صحة ومطابقة الرصيد المذكور أعلاه بالكامل.<br>☐ لا نؤكد المطابقة، والرصيد الصحيح بدفاترنا هو: ' + bIn(160) + ' ' + curSym() + ' وفق جدول الفروق أدناه:</div>' +
+          tbl(tfBlankRows(5, 4, false), ['رقم الفاتورة / السند', 'التاريخ', 'بيان سبب الفرق', 'المبلغ (' + curSym() + ')']) +
+        '</div>' +
+        tfSignBlock(['إعداد / المحاسب', 'اعتماد / المدير المالي', 'توقيع وختم الطرف المُصادِق'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('FIN-BC-01', 1, 1);
+    }
+
+    // --- 15) FIN-BK-02 (Bank Confirmation Request — ZERO Dummy SA00 IBAN!) ---
+    if (id === 'bkc') {
+      var bankBal = accountBalance(findAccount('1001') || { code: '1001', system: 'cash' }, totals());
+      var ibanTxt = isBlank ? bFull() : (m.bankIban ? esc(m.bankIban) : '<span style="color:#64748b">يُدخل رقم الآيبان من إعدادات النموذج</span>');
+      var accTxt = isBlank ? bFull() : (m.bankAccNo ? esc(m.bankAccNo) : '—');
+      return pdocHead('خطاب طلب مصادقة بنكية للمراجعة', 'STANDARD BANK CONFIRMATION REQUEST', meta, 'bank') +
+        '<div class="tf-party-grid">' +
+          '<div class="tf-party-box"><h5>بيانات المنشأة</h5><div><b>الاسم:</b> ' + esc(p.companyAr) + '</div><div><b>السجل التجاري:</b> ' + esc(p.crNo || '________________') + '</div><div><b>الرقم الضريبي:</b> ' + esc(p.taxNo || '________________') + '</div></div>' +
+          '<div class="tf-party-box gold"><h5>بيانات البنك الموجَّه إليه</h5><div><b>البنك:</b> ' + (isBlank ? bIn(160) : esc(m.bankName)) + '</div><div><b>الفرع:</b> ' + (isBlank ? bIn(150) : esc(m.bankBranch)) + '</div><div><b>تاريخ الإقفال (كما في):</b> ' + dt + '</div></div>' +
+        '</div>' +
+        '<div class="tf-note-box">نرجو التكرم بموافاة مراجع حساباتنا مباشرةً بشهادة مصادقة رسمية مختومة توضح أرصدة حساباتنا وكافة الودائع والضمانات والتسهيلات الائتمانية والمفوضين بالتوقيع كما في تاريخ <b>' + dt + '</b>:</div>' +
+        tbl(
+          '<tr><td class="col-num">1</td><td class="col-item">الحساب الجاري الرئيسي</td><td dir="ltr">' + accTxt + '</td><td dir="ltr">' + ibanTxt + '</td><td class="col-num">' + (isBlank ? '' : money(bankBal)) + '</td></tr>' +
+          '<tr><td class="col-num">2</td><td class="col-item">حسابات جارية إضافية / عملات أجنبية</td><td></td><td></td><td></td></tr>' +
+          '<tr><td class="col-num">3</td><td class="col-item">ودائع لأجل / مرابحات</td><td></td><td></td><td></td></tr>' +
+          '<tr><td class="col-num">4</td><td class="col-item">تسهيلات ائتمانية / قروض قائمة</td><td></td><td></td><td></td></tr>' +
+          '<tr><td class="col-num">5</td><td class="col-item">خطابات ضمان واعتمادات مستندية</td><td></td><td></td><td></td></tr>' +
+          '<tr><td class="col-num">6</td><td class="col-item">كشف المفوضين بالتوقيع وصلاحياتهم</td><td colspan="3">☐ مرفق بالكشف الرسمي من البنك</td></tr>',
+          ['#', 'نوع الحساب / الالتزام البنكي', 'رقم الحساب', 'رقم الآيبان IBAN', 'الرصيد الدفتري / المؤكد']) +
+        tfSignBlock(['المفوض بالتوقيع (1)', 'المفوض بالتوقيع (2) / المدير المالي', 'توقيع وختم البنك الرسمي'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('FIN-BK-02', 1, 1);
+    }
+
+    // --- 16, 17, 18, 19, 20) Financial Reports (IS, BS, CF, AR Aging, VAT Summary) ---
+    if (id === 'is' || id === 'bs' || id === 'cf' || id === 'ar' || id === 'vat') {
+      var dtR = m.toDate || today();
+      var metaR = 'التاريخ الهجري: <b>' + hijri(dtR) + '</b><br>التاريخ: <b>' + dtR + ' م</b><br>الفترة: <b>' + esc(m.fromDate ? (m.fromDate + ' إلى ' + dtR) : ('حتى ' + dtR)) + '</b>' + barcodeHtml(tpl.code);
+      if (isBlank) {
+        var bHeads = id === 'ar' ? ['#', 'العميل', 'حالي', '1-30 يوم', '31-60 يوم', '61-90 يوم', '+90 يوم', 'الإجمالي']
+          : (id === 'vat' ? ['#', 'البند الضريبي', 'المبلغ الخاضع للضريبة', 'التعديلات / المرتجعات', 'مبلغ الضريبة (15%)']
+            : ['#', 'رقم الحساب / البند', 'البيان', 'المبلغ (' + curSym() + ')', 'النسبة %']);
+        return pdocHead(tpl.name, tpl.en, meta, 'reports') +
+          (id === 'vat' ? '<div class="tf-disclaimer-bar">⚠ تنبيه: هذا ملخص تحليلي داخلي لضريبة القيمة المضافة لأغراض المراجعة، ولا يُعد إقرارًا ضريبيًا رسميًا لدى هيئة الزكاة والضريبة والجمارك (ZATCA).</div>' : '') +
+          tbl(tfBlankRows(16, bHeads.length, true) + '<tr class="total"><td colspan="' + (bHeads.length - 1) + '">الإجمالي النهائي</td><td></td></tr>', bHeads) +
+          sigStd + pdocFoot(tpl.code, 1, 1);
+      }
+      var t = totals();
+      if (id === 'is') {
+        var ab = function (a) { return accountBalance(a, t); };
+        var revAcc = sortedAccounts().filter(function (a) { return !a.group && a.type === 'إيراد'; });
+        var expAcc = sortedAccounts().filter(function (a) { return !a.group && a.type === 'مصروف'; });
+        var totRev = +(revAcc.reduce(function (a, x) { return a - ab(x); }, 0)).toFixed(2);
+        var totExp = +(expAcc.reduce(function (a, x) { return a + ab(x); }, 0)).toFixed(2);
+        var netP = +(totRev - totExp).toFixed(2);
+        var margin = totRev ? (netP / totRev * 100) : 0;
+        var pctR = function (v) { return totRev ? (fmt(v * 100 / totRev) + '%') : '—'; };
+        var isRows = revAcc.map(function (a) { var v = -ab(a); return '<tr><td class="col-num">' + esc(a.code) + '</td><td class="col-item">' + esc(a.name) + '</td><td class="col-num">' + fmt(v) + '</td><td class="col-num">' + pctR(v) + '</td></tr>'; }).join('') +
+          '<tr class="total"><td colspan="2">إجمالي الإيرادات (بدون الضريبة)</td><td class="col-num">' + fmt(totRev) + '</td><td class="col-num">100%</td></tr>' +
+          expAcc.map(function (a) { var v = ab(a); return '<tr><td class="col-num">' + esc(a.code) + '</td><td class="col-item">' + esc(a.name) + '</td><td class="col-num">(' + fmt(v) + ')</td><td class="col-num">' + pctR(v) + '</td></tr>'; }).join('') +
+          '<tr class="total"><td colspan="2">إجمالي المصروفات وتكلفة المبيعات</td><td class="col-num">(' + fmt(totExp) + ')</td><td class="col-num">' + pctR(totExp) + '</td></tr>' +
+          '<tr class="total"><td colspan="2">صافي الربح / (الخسارة)</td><td class="col-num">' + fmt(netP) + '</td><td class="col-num">' + fmt(margin) + '%</td></tr>';
+        return pdocHead('قائمة الدخل والأرباح والخسائر', 'INCOME STATEMENT', metaR, 'reports') +
+          '<div class="tf-rep-kpis">' +
+            '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي الإيرادات</div><div class="k-val">' + money(totRev) + '</div></div>' +
+            '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي المصروفات</div><div class="k-val">' + money(totExp) + '</div></div>' +
+            '<div class="tf-rep-kpi ' + (netP >= 0 ? 'pos' : 'neg') + '"><div class="k-lbl">صافي الربح</div><div class="k-val">' + money(netP) + '</div></div>' +
+            '<div class="tf-rep-kpi"><div class="k-lbl">هامش صافي الربح</div><div class="k-val">' + fmt(margin) + '%</div></div></div>' +
+          tbl(isRows, ['كود الحساب', 'البند', 'المبلغ (' + curSym() + ')', 'النسبة من الإيرادات %']) +
+          sigStd + pdocFoot('FIN-IS-01', 1, 1);
+      }
+      if (id === 'bs') {
+        var ab2 = function (a) { return accountBalance(a, t); };
+        var aAcc = sortedAccounts().filter(function (a) { return !a.group && a.type === 'أصل'; });
+        var lAcc = sortedAccounts().filter(function (a) { return !a.group && a.type === 'التزام'; });
+        var eAcc = sortedAccounts().filter(function (a) { return !a.group && a.type === 'حقوق ملكية'; });
+        var np2 = sortedAccounts().filter(function (a) { return !a.group && a.type === 'إيراد'; }).reduce(function (s, x) { return s - ab2(x); }, 0) -
+          sortedAccounts().filter(function (a) { return !a.group && a.type === 'مصروف'; }).reduce(function (s, x) { return s + ab2(x); }, 0);
+        var totA = aAcc.reduce(function (s, x) { return s + ab2(x); }, 0);
+        var totL = lAcc.reduce(function (s, x) { return s - ab2(x); }, 0);
+        var totE = eAcc.reduce(function (s, x) { return s - ab2(x); }, 0);
+        var rhs = totL + totE + np2, okB = Math.abs(totA - rhs) < 0.01;
+        var pctA = function (v) { return totA ? (fmt(v * 100 / totA) + '%') : '—'; };
+        var bsRows = aAcc.map(function (a) { var v = ab2(a); return '<tr><td class="col-num">' + esc(a.code) + '</td><td class="col-item">' + esc(a.name) + '</td><td class="col-num">' + fmt(v) + '</td><td class="col-num">' + pctA(v) + '</td></tr>'; }).join('') +
+          '<tr class="total"><td colspan="2">إجمالي الأصول</td><td class="col-num">' + fmt(totA) + '</td><td class="col-num">100%</td></tr>' +
+          lAcc.map(function (a) { var v = -ab2(a); return '<tr><td class="col-num">' + esc(a.code) + '</td><td class="col-item">' + esc(a.name) + '</td><td class="col-num">' + fmt(v) + '</td><td class="col-num">' + pctA(v) + '</td></tr>'; }).join('') +
+          '<tr class="total"><td colspan="2">إجمالي الالتزامات</td><td class="col-num">' + fmt(totL) + '</td><td class="col-num">' + pctA(totL) + '</td></tr>' +
+          eAcc.map(function (a) { var v = -ab2(a); return '<tr><td class="col-num">' + esc(a.code) + '</td><td class="col-item">' + esc(a.name) + '</td><td class="col-num">' + fmt(v) + '</td><td class="col-num">' + pctA(v) + '</td></tr>'; }).join('') +
+          '<tr><td class="col-num">—</td><td class="col-item">صافي ربح الفترة الحالية</td><td class="col-num">' + fmt(np2) + '</td><td class="col-num">' + pctA(np2) + '</td></tr>' +
+          '<tr class="total"><td colspan="2">إجمالي الالتزامات وحقوق الملكية</td><td class="col-num">' + fmt(rhs) + '</td><td class="col-num">100%</td></tr>';
+        return pdocHead('قائمة المركز المالي (الميزانية العمومية)', 'BALANCE SHEET', metaR, 'reports') +
+          '<div class="tf-rep-kpis">' +
+            '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي الأصول</div><div class="k-val">' + money(totA) + '</div></div>' +
+            '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي الالتزامات</div><div class="k-val">' + money(totL) + '</div></div>' +
+            '<div class="tf-rep-kpi"><div class="k-lbl">حقوق الملكية والربح</div><div class="k-val">' + money(totE + np2) + '</div></div>' +
+            '<div class="tf-rep-kpi ' + (okB ? 'pos' : 'neg') + '"><div class="k-lbl">توازن الميزانية</div><div class="k-val">' + (okB ? 'متوازنة ✓' : 'فرق ' + fmt(totA - rhs)) + '</div></div></div>' +
+          tbl(bsRows, ['كود الحساب', 'الحساب', 'الرصيد (' + curSym() + ')', 'النسبة من الأصول %']) +
+          sigStd + pdocFoot('FIN-BS-01', 1, 1);
+      }
+      if (id === 'vat') {
+        var rV = (+db.vatRate || 15) / 100;
+        var sGross = (db.sales || []).filter(function (x) { return x.status !== 'cancelled' && tfInRange(x.date, m.fromDate, m.toDate); }).reduce(function (a, x) { return a + (+x.total || 0); }, 0);
+        var sRet = (db.returns || []).filter(function (x) { return x.kind === 'sales' && tfInRange(x.date, m.fromDate, m.toDate); }).reduce(function (a, x) { return a + (+x.total || 0); }, 0);
+        var pGross = (db.purchases || []).filter(function (x) { return x.status !== 'cancelled' && tfInRange(x.date, m.fromDate, m.toDate); }).reduce(function (a, x) { return a + (+x.total || 0); }, 0);
+        var pRet = (db.returns || []).filter(function (x) { return x.kind === 'purchases' && tfInRange(x.date, m.fromDate, m.toDate); }).reduce(function (a, x) { return a + (+x.total || 0); }, 0);
+        var ex = function (v) { return db.vatInclusive !== false ? +(v / (1 + rV)).toFixed(2) : +v.toFixed(2); };
+        var vt = function (v) { return db.vatInclusive !== false ? +(v - ex(v)).toFixed(2) : +(v * rV).toFixed(2); };
+        var outNet = +(vt(sGross) - vt(sRet)).toFixed(2), inNet = +(vt(pGross) - vt(pRet)).toFixed(2), dueV = +(outNet - inNet).toFixed(2);
+        return pdocHead('ملخص ضريبة القيمة المضافة (تحليلي داخلي)', 'VAT SUMMARY REPORT (INTERNAL)', metaR, 'reports') +
+          '<div class="tf-disclaimer-bar">⚠ تنبيه مهم: هذا التقرير ملخص تحليلي داخلي للمطابقة المحاسبية فقط، ولا يُعد إقرارًا ضريبيًا رسميًا لدى هيئة الزكاة والضريبة والجمارك (ZATCA).</div>' +
+          '<div class="tf-rep-kpis">' +
+            '<div class="tf-rep-kpi"><div class="k-lbl">صافي ضريبة المخرجات (2003)</div><div class="k-val">' + money(outNet) + '</div></div>' +
+            '<div class="tf-rep-kpi"><div class="k-lbl">صافي ضريبة المدخلات (1104)</div><div class="k-val">' + money(inNet) + '</div></div>' +
+            '<div class="tf-rep-kpi ' + (dueV >= 0 ? 'neg' : 'pos') + '"><div class="k-lbl">' + (dueV >= 0 ? 'صافي الضريبة المستحقة' : 'رصيد ضريبي مسترد') + '</div><div class="k-val">' + money(Math.abs(dueV)) + '</div></div></div>' +
+          tbl(
+            '<tr><td class="col-num">1</td><td class="col-item">المبيعات الخاضعة للنسبة الأساسية (' + fmt(db.vatRate || 15) + '%)</td><td class="col-num">' + fmt(ex(sGross)) + '</td><td class="col-num">' + fmt(ex(sRet)) + '</td><td class="col-num">' + fmt(outNet) + '</td></tr>' +
+            '<tr><td class="col-num">2</td><td class="col-item">المشتريات الخاضعة للنسبة الأساسية (' + fmt(db.vatRate || 15) + '%)</td><td class="col-num">' + fmt(ex(pGross)) + '</td><td class="col-num">' + fmt(ex(pRet)) + '</td><td class="col-num">(' + fmt(inNet) + ')</td></tr>' +
+            '<tr class="total"><td colspan="2">صافي ضريبة القيمة المضافة للفترة</td><td class="col-num">' + fmt(ex(sGross) - ex(pGross)) + '</td><td class="col-num">' + fmt(ex(sRet) - ex(pRet)) + '</td><td class="col-num">' + money(dueV) + '</td></tr>',
+            ['#', 'البند الضريبي', 'المبلغ بدون الضريبة', 'المرتجعات بدون الضريبة', 'صافي الضريبة (' + curSym() + ')']) +
+          sigStd + pdocFoot('FIN-VAT-01', 1, 1);
+      }
+      // cf or ar -> delegate cleanly to verified Reports Center builder + enforce exact footer code & full signatures!
+      var mapRep = { cf: 'cashflow', ar: 'aging' };
+      var oldType = tfRepState.type, oldF = tfRepState.from, oldT = tfRepState.to;
+      tfRepState.type = mapRep[id]; tfRepState.from = m.fromDate || ''; tfRepState.to = m.toDate || '';
+      var tmpStage = document.getElementById('tfReportStage');
+      var savedStage = tmpStage ? tmpStage.innerHTML : '';
+      tfRenderSelectedReport();
+      var repOut = tmpStage ? tmpStage.innerHTML : '';
+      if (tmpStage) tmpStage.innerHTML = savedStage;
+      tfRepState.type = oldType; tfRepState.from = oldF; tfRepState.to = oldT;
+      return repOut.replace(/FIN-AG-01/g, 'FIN-AR-01').replace(/FIN-VT-01/g, 'FIN-VAT-01');
+    }
+
+    // --- 21) FIN-PR-01 (Payroll Sheet Multi-Page & Detailed Payslip) ---
+    if (id === 'pr') {
+      var prEmp = isBlank ? '' : (mode === 'posted' ? (sel.emp || (db.employees || [])[0] || '') : (m.emp || ''));
+      var prRec = (db.payroll || []).slice().reverse().find(function (x) { return norm(x.employee) === norm(prEmp); });
+      if (isBlank && sel.prType === 'all') {
+        return pdocHead('مسير الرواتب والأجور الشهري', 'MONTHLY PAYROLL SHEET', meta, 'payroll') +
+          '<div class="pdoc-strip"><div>شهر الرواتب: <b>____ / 202__</b></div><div>الفرع: <b>' + esc(p.branch) + '</b></div><div>طريقة الصرف: <b>☐ تحويل بنكي WPS &nbsp; ☐ نقدي</b></div></div>' +
+          tbl(tfBlankRows(16, 8, true) + '<tr class="total"><td colspan="3">الإجمالي العام لمسير الرواتب</td><td></td><td></td><td></td><td></td><td></td></tr>',
+            ['#', 'اسم الموظف', 'القسم', 'الأساسي والبدلات', 'الإجمالي', 'التأمينات', 'الخصومات', 'الصافي المستحق']) +
+          sigStd + pdocFoot('FIN-PR-01', 1, 1);
+      }
+      if (!isBlank && mode === 'posted' && sel.prType === 'all') {
+        var prAll = (db.payroll || []).slice();
+        var totG = 0, totI = 0, totD = 0, totN = 0;
+        var prObjs = prAll.map(function (x, i) {
+          totG += (+x.gross || 0); totI += (+x.insurance || 0); totD += (+x.deductions || 0); totN += (+x.net || 0);
+          return {
+            html: '<tr><td class="col-num">' + (i + 1) + '</td><td class="col-item"><b>' + esc(x.employee) + '</b></td><td>' + esc(x.month) + '</td><td class="col-num">' + fmt(x.gross) + '</td><td class="col-num">' + fmt(x.insurance) + '</td><td class="col-num">' + fmt(x.deductions) + '</td><td class="col-num"><b>' + fmt(x.net) + '</b></td><td></td></tr>',
+            vals: [+x.gross || 0, +x.insurance || 0, +x.deductions || 0, +x.net || 0]
+          };
+        });
+        return tfPaginateDoc({
+          titleAr: 'مسير الرواتب والأجور الشهري',
+          titleEn: 'MONTHLY PAYROLL SHEET',
+          iconName: 'payroll',
+          formCode: 'FIN-PR-01',
+          metaHtml: meta,
+          heads: ['#', 'اسم الموظف', 'الشهر', 'الاستحقاق', 'التأمينات', 'الخصومات', 'الصافي (' + curSym() + ')', 'التوقيع'],
+          rows: prObjs,
+          rowsPerPageFirst: 14,
+          rowsPerPageNext: 20,
+          carryForward: { mode: 'sum_cols', labelColspan: 3, sumCount: 4, trailCols: 1 },
+          finalTotalRowHtml: '<tr class="total"><td colspan="3">الإجمالي العام لمسير الرواتب</td><td class="col-num">' + fmt(totG) + '</td><td class="col-num">' + fmt(totI) + '</td><td class="col-num">' + fmt(totD) + '</td><td class="col-num">' + money(totN) + '</td><td>—</td></tr>',
+          bottomHtml: sigStd
+        });
+      }
+      // Detailed Employee Payslip
+      var bas = isBlank ? 0 : (prRec ? (+prRec.basic || 0) : (+m.oldSalary || 5000));
+      var alw = isBlank ? 0 : (prRec ? (+prRec.allow || 0) : (+m.housingAllow || 1250) + (+m.transAllow || 500));
+      var grossP = bas + alw;
+      var ins = isBlank ? 0 : (prRec ? (+prRec.insurance || 0) : Math.round(bas * 0.0975));
+      var ded = isBlank ? 0 : (prRec ? (+prRec.deductions || 0) : 0);
+      var totDed = ins + ded, netP = grossP - totDed;
+      return pdocHead('قسيمة راتب تفصيلية (Payslip)', 'EMPLOYEE MONTHLY PAYSLIP', meta, 'payroll') +
+        '<div class="tf-meta-grid">' +
+          '<div class="tf-meta-cell"><span>اسم الموظف</span><b>' + (isBlank ? bFull() : esc(prEmp || '—')) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>الرقم الوظيفي / القسم</span><b>' + (isBlank ? bFull() : esc(m.empId + ' — ' + m.dept)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>المسمى الوظيفي</span><b>' + (isBlank ? bFull() : esc(m.job)) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>شهر الراتب</span><b>' + (isBlank ? '____ / 202__' : esc(prRec ? prRec.month : monthOf(today()))) + '</b></div>' +
+          '<div class="tf-meta-cell"><span>أيام العمل الفعلية</span><b>' + (isBlank ? '_____ / 30 يومًا' : ((prRec && prRec.days) || 30) + ' يومًا') + '</b></div>' +
+          '<div class="tf-meta-cell"><span>طريقة الصرف / البنك</span><b>' + (isBlank ? '☐ تحويل بنكي &nbsp; ☐ نقدي' : 'تحويل بنكي (WPS)') + '</b></div>' +
+        '</div>' +
+        tbl(
+          '<tr><td class="col-item"><b>الراتب الأساسي</b></td><td class="col-num">' + (isBlank ? '' : fmt(bas)) + '</td><td class="col-item"><b>التأمينات الاجتماعية (GOSI)</b></td><td class="col-num">' + (isBlank ? '' : fmt(ins)) + '</td></tr>' +
+          '<tr><td class="col-item">بدل السكن والمواصلات</td><td class="col-num">' + (isBlank ? '' : fmt(alw)) + '</td><td class="col-item">خصم غياب وتأخير</td><td class="col-num">' + (isBlank ? '' : fmt(ded)) + '</td></tr>' +
+          '<tr><td class="col-item">بدلات أخرى / عمل إضافي</td><td class="col-num">' + (isBlank ? '' : '0') + '</td><td class="col-item">استقطاع سلف وعهد</td><td class="col-num">' + (isBlank ? '' : '0') + '</td></tr>' +
+          '<tr class="total"><td class="col-item">إجمالي الاستحقاقات</td><td class="col-num">' + (isBlank ? '' : fmt(grossP)) + '</td><td class="col-item">إجمالي الاستقطاعات</td><td class="col-num">' + (isBlank ? '' : fmt(totDed)) + '</td></tr>' +
+          '<tr class="total"><td colspan="3" style="text-align:right">صافي الراتب المستحق للصرف (' + (isBlank ? bIn(180) : esc(tafqeet(netP)) + ' ' + curName()) + ')</td><td class="col-num">' + (isBlank ? '' : money(netP)) + '</td></tr>',
+          ['الاستحقاقات', 'المبلغ (' + curSym() + ')', 'الاستقطاعات والخصومات', 'المبلغ (' + curSym() + ')']) +
+        tfSignBlock(['توقيع الموظف بالاستلام', 'مسؤول الرواتب / المحاسب', 'اعتماد المدير المالي'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('FIN-PR-01', 1, 1);
+    }
+
+    // --- 22..28) All 7 Upgraded HR Executive Forms ---
+    var hEmp = isBlank ? bFull() : esc(mode === 'posted' ? (sel.emp || (db.employees || [])[0] || '—') : (m.emp || (db.employees || [])[0] || '—'));
+    var hId = isBlank ? bFull() : esc(m.empId || '—');
+    var hJob = isBlank ? bFull() : esc(m.job || '—');
+    var hDept = isBlank ? bFull() : esc(m.dept || '—');
+    var empGrid = '<div class="tf-meta-grid">' +
+      '<div class="tf-meta-cell"><span>اسم الموظف</span><b>' + hEmp + '</b></div>' +
+      '<div class="tf-meta-cell"><span>الرقم الوظيفي</span><b>' + hId + '</b></div>' +
+      '<div class="tf-meta-cell"><span>المسمى الوظيفي</span><b>' + hJob + '</b></div>' +
+      '<div class="tf-meta-cell"><span>الإدارة / القسم</span><b>' + hDept + '</b></div>' +
+      '<div class="tf-meta-cell"><span>المدير المباشر</span><b>' + (isBlank ? bFull() : esc(m.empManager)) + '</b></div>' +
+      '<div class="tf-meta-cell"><span>تاريخ النموذج</span><b>' + dt + '</b></div>' +
+    '</div>';
+
+    // 22) HR-ADV-01 — Advance Request (Realistic Reason + Installment Schedule!)
+    if (id === 'hr_adv') {
+      var aAmt = +m.amt || 5000, aMon = Math.max(1, +m.advMonths || 5), aInst = +(aAmt / aMon).toFixed(2);
+      return pdocHead('نموذج طلب سلفة موظف', 'EMPLOYEE ADVANCE REQUEST', meta, 'payroll') + empGrid +
+        tbl(
+          '<tr><td style="text-align:right;width:34%"><b>مبلغ السلفة المطلوب</b></td><td style="text-align:right">' + (isBlank ? bFull() : ('<b>' + money(aAmt) + '</b> — ' + esc(tafqeet(aAmt)) + ' ' + curName())) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>الراتب الشهري / رصيد سلف سابق</b></td><td style="text-align:right">' + (isBlank ? ('الراتب: ' + bIn(100) + ' &nbsp;|&nbsp; رصيد سلف قائم: ' + bIn(100)) : (money(+m.oldSalary || 5000) + ' &nbsp;|&nbsp; رصيد سابق: 0 ' + curSym())) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>جدول الاستقطاع الشهري</b></td><td style="text-align:right">' + (isBlank ? ('على مدار _____ أشهر بواقع قسط شهري ' + bIn(100) + ' ' + curSym() + ' يبدأ من شهر ____/202__') : (aMon + ' أقساط شهرية بواقع <b>' + money(aInst) + '</b> شهريًا اعتبارًا من راتب الشهر القادم')) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>سبب ومبرر طلب السلفة</b></td><td style="text-align:right">' + (isBlank ? bFull() : esc(m.advReason)) + '</td></tr>',
+          ['بيانات السلفة', 'التفاصيل']) +
+        '<div class="tf-note-box"><b>إقرار وتعهد الموظف:</b> أقرّ بموافقتي الصريحة على استقطاع الأقساط الشهرية الموضحة أعلاه من راتبي الشهري أو من مستحقات نهاية الخدمة في حال انتهاء العلاقة التعاقدية قبل سداد كامل الرصيد.</div>' +
+        '<div class="tf-check-strip"><span>قرار الموارد البشرية والمالية:</span><span>☐ موافقة كاملة</span><span>☐ موافقة جزئية بمبلغ: _______</span><span>☐ مرفوض</span></div>' +
+        tfSignBlock(['توقيع الموظف (مقدم الطلب)', 'مراجعة الحسابات (التحقق من الرصيد)', 'الموارد البشرية', 'اعتماد المدير العام / المالي'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('HR-ADV-01', 1, 1);
+    }
+
+    // 23) HR-DED-01 — Deduction / Penalty Notice (Realistic Reason + Defense Lines!)
+    if (id === 'hr_ded') {
+      var dAmt = +m.amt || 250, dDays = +m.dedDays || 1;
+      return pdocHead('نموذج خصم أو عقوبة إدارية', 'DEDUCTION / DISCIPLINARY NOTICE', meta, 'payroll') + empGrid +
+        '<div class="tf-check-strip"><span>تصنيف المخالفة:</span><span>☐ تأخر متكرر</span><span>☐ غياب بدون عذر</span><span>☐ مخالفة تعليمات العمل</span><span>☐ إتلاف عهدة</span><span>☐ أخرى</span></div>' +
+        '<div class="tf-check-strip"><span>نوع الجزاء المعتمد:</span><span>☐ لفت نظر</span><span>☐ إنذار كتابي</span><span>☐ خصم أيام (' + (isBlank ? '___' : fmt(dDays)) + ' يوم)</span><span>☐ خصم مالي (' + (isBlank ? '______' : money(dAmt)) + ')</span></div>' +
+        tbl(
+          '<tr><td style="text-align:right;width:32%"><b>تاريخ وقوع المخالفة</b></td><td style="text-align:right">' + dt + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>المادة النظامية / لائحة العمل</b></td><td style="text-align:right">' + (isBlank ? bFull() : 'لائحة تنظيم العمل الداخلية — جدول المخالفات والجزاءات') + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>وصف وتفاصيل المخالفة</b></td><td style="text-align:right">' + (isBlank ? bFull() : esc(m.dedReason)) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>إفادة الموظف وملاحظاته</b></td><td style="text-align:right"><div class="tf-write-lines"><span></span><span></span></div></td></tr>',
+          ['بند الإجراء الإداري', 'التفاصيل']) +
+        tfSignBlock(['توقيع الموظف بالعلم والاستلام', 'المدير المباشر', 'إدارة الموارد البشرية', 'اعتماد الإدارة / الرواتب'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('HR-DED-01', 1, 1);
+    }
+
+    // 24) HR-LVE-01 — Leave Request (Return Date + Balance Table + Handover!)
+    if (id === 'hr_lve') {
+      var lDays = +m.days || 10, lBal = +m.leaveBalance || 21, lRem = Math.max(0, lBal - lDays);
+      var lStart = m.date || today(), lEnd = addDaysIso(lStart, lDays - 1), lRet = addDaysIso(lStart, lDays);
+      return pdocHead('نموذج طلب إجازة موظف', 'EMPLOYEE LEAVE REQUEST FORM', meta, 'payroll') + empGrid +
+        '<div class="tf-check-strip"><span>نوع الإجازة:</span><span>☐ سنوية</span><span>☐ مرضية (بتقرير)</span><span>☐ اضطرارية</span><span>☐ بدون راتب</span><span>☐ أخرى: ' + (isBlank ? '_______' : esc(m.leaveType)) + '</span></div>' +
+        tbl(
+          '<tr><td class="col-num">' + (isBlank ? '____/____/202__' : lStart) + '</td><td class="col-num">' + (isBlank ? '____/____/202__' : lEnd) + '</td><td class="col-num"><b>' + (isBlank ? '____' : (lDays + ' أيام')) + '</b></td><td class="col-num"><b>' + (isBlank ? '____/____/202__' : lRet) + '</b></td></tr>',
+          ['تاريخ بداية الإجازة', 'تاريخ نهاية الإجازة', 'إجمالي المدة', 'تاريخ العودة والمباشرة المتوقع']) +
+        tbl(
+          '<tr><td class="col-num">' + (isBlank ? '' : (lBal + ' يومًا')) + '</td><td class="col-num">' + (isBlank ? '' : (lDays + ' أيام')) + '</td><td class="col-num"><b>' + (isBlank ? '' : (lRem + ' يومًا')) + '</b></td><td>' + (isBlank ? bFull() : esc(m.leavePhone || 'متاح عبر الجوال المسجل')) + '</td></tr>',
+          ['الرصيد السابق', 'المدة المطلوبة', 'الرصيد المتبقي بعد الإجازة', 'رقم التواصل أثناء الإجازة']) +
+        '<div class="tf-note-box"><b>تسليم المهام والموظف البديل أثناء الإجازة:</b><br>اسم الموظف البديل: <b>' + (isBlank ? bIn(180) : esc(m.coverEmp || 'يُحدد بالاتفاق مع المدير المباشر')) + '</b><br>المهام والملفات المُسلَّمة:' + bFull() + '</div>' +
+        tfSignBlock(['توقيع الموظف (مقدم الطلب)', 'توقيع الموظف البديل بالاستلام', 'المدير المباشر', 'اعتماد الموارد البشرية'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('HR-LVE-01', 1, 1);
+    }
+
+    // 25) HR-OFR-01 — Job Offer Letter (Full Package Table + Candidate Acceptance!)
+    if (id === 'hr_ofr') {
+      var oBas = +m.oldSalary || 5000, oHou = +m.housingAllow || 1250, oTrn = +m.transAllow || 500, oOth = +m.otherAllow || 250;
+      var oTot = oBas + oHou + oTrn + oOth;
+      return pdocHead('خطاب عرض عمل وظيفي', 'OFFICIAL JOB OFFER LETTER', meta, 'payroll') +
+        '<div class="tf-party-grid">' +
+          '<div class="tf-party-box"><h5>بيانات المرشح</h5><div><b>الاسم الكامل:</b> ' + hEmp + '</div><div><b>رقم الهوية / الجواز:</b> ' + (isBlank ? bIn(140) : esc(m.empNationalId || '________________')) + '</div><div><b>الجوال / البريد:</b> ' + (isBlank ? bIn(140) : '________________') + '</div></div>' +
+          '<div class="tf-party-box gold"><h5>تفاصيل الوظيفة والعقد</h5><div><b>المسمى والقسم:</b> ' + (isBlank ? bIn(140) : esc(m.job + ' — ' + m.dept)) + '</div><div><b>مقر العمل ونوع العقد:</b> ' + (isBlank ? '☐ محدد المدة &nbsp; ☐ دوام كامل' : esc(m.workLoc + ' — عقد سنوي متجدد')) + '</div><div><b>فترة التجربة والالتحاق:</b> ' + (isBlank ? '90 يومًا — الالتحاق ____/____/202__' : ((+m.probationDays || 90) + ' يومًا — الالتحاق: ' + dt)) + '</div></div>' +
+        '</div>' +
+        tbl(
+          '<tr><td class="col-item"><b>الراتب الأساسي الشهري</b></td><td class="col-num">' + (isBlank ? '' : fmt(oBas)) + '</td><td class="col-item">الإجازة السنوية المدفوعة</td><td>' + (isBlank ? '_____ يومًا سنويًا' : ((+m.annualLeaveDays || 21) + ' يومًا سنويًا')) + '</td></tr>' +
+          '<tr><td class="col-item">بدل السكن الشهري</td><td class="col-num">' + (isBlank ? '' : fmt(oHou)) + '</td><td class="col-item">التأمين الطبي</td><td>' + (isBlank ? bFull() : esc(m.medClass)) + '</td></tr>' +
+          '<tr><td class="col-item">بدل المواصلات الشهري</td><td class="col-num">' + (isBlank ? '' : fmt(oTrn)) + '</td><td class="col-item">التأمينات الاجتماعية</td><td>وفق نظام العمل والتأمينات</td></tr>' +
+          '<tr><td class="col-item">بدلات أخرى</td><td class="col-num">' + (isBlank ? '' : fmt(oOth)) + '</td><td class="col-item">صلاحية العرض الوظيفي</td><td>7 أيام عمل من تاريخه</td></tr>' +
+          '<tr class="total"><td class="col-item"><b>إجمالي الحزمة الشهرية (Gross Package)</b></td><td class="col-num"><b>' + (isBlank ? '' : money(oTot)) + '</b></td><td colspan="2" style="text-align:right">' + (isBlank ? bFull() : esc(tafqeet(oTot)) + ' ' + curName() + ' شهريًا') + '</td></tr>',
+          ['مكونات الراتب الشهري', 'المبلغ (' + curSym() + ')', 'المزايا والشروط', 'التفاصيل']) +
+        '<div style="border:1.5px dashed #0a1f44;border-radius:8px;padding:10px 12px;background:#f8fafc;margin:10px 0;font-size:12px;line-height:1.9">' +
+          '<b style="color:#0a1f44">قرار وقبول المرشح:</b> &nbsp; ☐ أوافق على العرض الوظيفي بكافة شروطه وألتزم بالمباشرة في الموعد المحدد &nbsp;&nbsp; ☐ أعتذر عن قبول العرض.<br>' +
+          'اسم المرشح: ' + bIn(140) + ' &nbsp; رقم الهوية: ' + bIn(110) + ' &nbsp; التوقيع: ' + bIn(110) + ' &nbsp; التاريخ: ____/____/202__' +
+        '</div>' +
+        tfSignBlock(['إدارة الموارد البشرية', 'المدير المالي (مراجعة الميزانية)', 'اعتماد المدير العام'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('HR-OFR-01', 1, 1);
+    }
+
+    // 26) HR-INC-01 — Salary Increment / Promotion (Side-by-Side Comparison!)
+    if (id === 'hr_inc') {
+      var cBas = +m.oldSalary || 5000, cHou = +m.housingAllow || 1250, cTrn = +m.transAllow || 500, cOth = +m.otherAllow || 250;
+      var nBas = +m.newSalary || 6000, nHou = +m.newHousing || 1500, nTrn = +m.newTrans || 600, nOth = +m.newOther || 300;
+      var cTot = cBas + cHou + cTrn + cOth, nTot = nBas + nHou + nTrn + nOth, dTot = nTot - cTot;
+      var rowCmp = function (lbl, oV, nV) {
+        var df = nV - oV, pc = oV ? (df * 100 / oV) : 0;
+        return '<tr><td class="col-item"><b>' + lbl + '</b></td><td class="col-num">' + (isBlank ? '' : fmt(oV)) + '</td><td class="col-num">' + (isBlank ? '' : fmt(nV)) + '</td><td class="col-num">' + (isBlank ? '' : ((df >= 0 ? '+' : '') + fmt(df))) + '</td><td class="col-num">' + (isBlank ? '' : ((pc >= 0 ? '+' : '') + fmt(pc) + '%')) + '</td></tr>';
+      };
+      return pdocHead('قرار زيادة راتب / تعديل وظيفي', 'SALARY INCREMENT & PROMOTION', meta, 'payroll') + empGrid +
+        tbl(
+          rowCmp('الراتب الأساسي', cBas, nBas) + rowCmp('بدل السكن', cHou, nHou) + rowCmp('بدل المواصلات', cTrn, nTrn) + rowCmp('بدلات أخرى', cOth, nOth) +
+          '<tr class="total"><td class="col-item">إجمالي الحزمة الشهرية</td><td class="col-num">' + (isBlank ? '' : fmt(cTot)) + '</td><td class="col-num">' + (isBlank ? '' : fmt(nTot)) + '</td><td class="col-num">' + (isBlank ? '' : ('+' + fmt(dTot))) + '</td><td class="col-num">' + (isBlank ? '' : ('+' + fmt(dTot * 100 / cTot) + '%')) + '</td></tr>',
+          ['مكونات الراتب', 'الحالي (' + curSym() + ')', 'الجديد (' + curSym() + ')', 'مقدار الزيادة', 'النسبة %']) +
+        '<div class="tf-note-box"><b>تاريخ السريان الفعلي:</b> ' + dt + '<br><b>مبرر التعديل / التقييم السنوي:</b> ' + (isBlank ? bFull() : esc(m.incReason)) + '</div>' +
+        tfSignBlock(['المدير المباشر (التوصية)', 'الموارد البشرية والرواتب', 'المدير المالي', 'اعتماد المدير العام'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('HR-INC-01', 1, 1);
+    }
+
+    // 27) HR-STR-01 — Work Commencement Form (Full Structured Page!)
+    if (id === 'hr_str') {
+      return pdocHead('نموذج مباشرة عمل وتفعيل ملف موظف', 'WORK COMMENCEMENT NOTICE', meta, 'payroll') + empGrid +
+        tbl(
+          '<tr><td style="text-align:right;width:34%"><b>رقم الهوية الوطنية / الإقامة</b></td><td style="text-align:right">' + (isBlank ? bFull() : esc(m.empNationalId || '________________')) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>مرجع العقد / عرض العمل</b></td><td style="text-align:right">' + (isBlank ? bFull() : ('OFFER-' + m.no)) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>مقر العمل وتاريخ المباشرة الفعلي</b></td><td style="text-align:right">' + (isBlank ? ('مقر العمل: ' + bIn(130) + ' &nbsp;|&nbsp; التاريخ: ____/____/202__') : esc(m.workLoc + ' — بتاريخ ' + dt)) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>فترة التجربة (90 يومًا) تنتهي في</b></td><td style="text-align:right">' + (isBlank ? '____ / ____ / 202__' : addDaysIso(m.date || today(), 90)) + '</td></tr>',
+          ['بيانات المباشرة والتعاقد', 'التفاصيل المعتمدة']) +
+        '<div class="tf-check-strip"><span>إجراءات التهيئة والتفعيل:</span><span>☐ تسليم الوصف الوظيفي</span><span>☐ تفعيل البصمة والبريد</span><span>☐ تسليم العهدة/الأجهزة</span><span>☐ إدراج بمسير الرواتب والتأمينات</span></div>' +
+        '<div class="tf-note-box"><b>إقرار المباشرة:</b> نشهد بأن الموظف المذكور أعلاه قد باشر مهام عمله فعليًا في التاريخ المحدد، وعليه يُعتمد تفعيل ملفه الوظيفي وبدء احتساب مستحقاته المالية اعتبارًا من تاريخ المباشرة.</div>' +
+        tfSignBlock(['توقيع الموظف بالمباشرة', 'تأكيد المدير المباشر', 'الموارد البشرية / الرواتب', 'اعتماد الإدارة'], { isBlank: isBlank, date: dt, showStamp: true }) +
+        pdocFoot('HR-STR-01', 1, 1);
+    }
+
+    // 28) HR-RET-01 — Return from Leave Form (Dates Comparison + Delay Check!)
+    var rDays = +m.days || 10, rEnd = addDaysIso(m.date || today(), -1), rStart = addDaysIso(m.date || today(), -rDays);
+    return pdocHead('نموذج العودة ومباشرة العمل بعد الإجازة', 'RETURN FROM LEAVE NOTICE', meta, 'payroll') + empGrid +
+      tbl(
+        '<tr><td>' + (isBlank ? bFull() : esc(m.leaveType)) + '</td><td class="col-num">' + (isBlank ? '____/____/202__' : rStart) + '</td><td class="col-num">' + (isBlank ? '____/____/202__' : rEnd) + '</td><td class="col-num"><b>' + dt + '</b></td><td class="col-num">' + (isBlank ? '_____' : '0 يوم') + '</td></tr>',
+        ['نوع الإجازة', 'تاريخ بداية الإجازة', 'تاريخ نهاية الإجازة', 'تاريخ المباشرة الفعلي', 'أيام التأخير (إن وجدت)']) +
+      '<div class="tf-check-strip"><span>حالة العودة:</span><span>☐ عاد في الموعد المحدد دون تأخير</span><span>☐ تأخر بعذر مقبول</span><span>☐ تأخر بدون عذر (يُحال للائحة)</span></div>' +
+      '<div class="tf-note-box"><b>ملاحظات / مبرر التأخير (إن وجد) وتفعيل الراتب:</b>' + bFull() + '</div>' +
+      tfSignBlock(['توقيع الموظف بالمباشرة', 'تأكيد المدير المباشر', 'إدارة الموارد البشرية', 'قسم الرواتب (إعادة التفعيل)'], { isBlank: isBlank, date: dt, showStamp: true }) +
+      pdocFoot('HR-RET-01', 1, 1);
+  };
+
+  // Update preview shell to support multi-page discrete sheets + accurate page badge
+  window.tfLibRenderWorkspacePreview = function () {
+    var box = document.getElementById('tfWsPreview');
+    if (!box || !tfLibState.activeId) return;
+    var oSel = document.getElementById('tfWsOrientSel');
+    var fSel = document.getElementById('tfWsFitSel');
+    if (oSel) oSel.value = tfLibState.orient || 'portrait';
+    if (fSel) fSel.value = tfLibState.fit || 'auto';
+    var html = tfLibBuildDocHtml();
+    box.classList.toggle('is-paginated', html.indexOf('tf-a4-pages') >= 0);
+    box.innerHTML = html;
+    setTimeout(function () {
+      var wrap = document.getElementById('tfWsA4Wrap');
+      var lbl = document.getElementById('tfZoomLbl');
+      if (lbl) lbl.textContent = Math.round(tfLibState.zoom * 100) + '%';
+      if (wrap) {
+        wrap.classList.toggle('is-landscape', tfLibState.orient === 'landscape');
+        wrap.style.transform = 'scale(' + tfLibState.zoom + ')';
+        var docH = wrap.scrollHeight || 1123;
+        wrap.style.marginBottom = tfLibState.zoom < 1 ? (-Math.round(docH * (1 - tfLibState.zoom)) + 'px') : '0px';
+      }
+      var pill = document.getElementById('tfWsPageInfo');
+      if (pill) {
+        var isMulti = ['stmt', 'tb', 'is', 'bs', 'cf', 'ar', 'pr'].indexOf(tfLibState.activeId) >= 0;
+        var info = tfPreparePrintFit(html, { orient: tfLibState.orient, fit: tfLibState.fit, multiPage: isMulti });
+        var oTxt = info.orient === 'landscape' ? 'A4 أفقي' : 'A4 عمودي';
+        pill.textContent = info.mode === 'paginated'
+          ? (oTxt + ' • ' + info.pages + (info.pages === 1 ? ' صفحة' : ' صفحات') + ' (عرض ' + Math.round(info.scale * 100) + '%)')
+          : (info.mode === 'onepage'
+              ? (oTxt + ' • صفحة 1 (' + Math.round(info.scale * 100) + '%)')
+              : (oTxt + ' • ' + info.pages + ' صفحات (عرض ' + Math.round(info.scale * 100) + '%)'));
+      }
+    }, 25);
+  };
+
+  try { if (tfLibState.activeId) tfLibRenderWorkspacePreview(); } catch (e) {}
 })();
 
 </script></body></html>
