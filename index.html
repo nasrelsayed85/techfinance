@@ -573,6 +573,7 @@ window.TF_LAUNCH_CONFIG={
 <button class="btn" onclick="openEntry('vouchers')">💸 سند قبض / صرف جديد</button>
 <button class="btn" onclick="openEntry('statement')">📄 كشف حساب</button>
 <button class="btn" onclick="openEntry('journal')">📒 إدخال قيد يومية جديد</button>
+<button class="btn2" onclick="show('ratiosSec')">🎯 النسب المالية و KPIs</button>
 </div>
 <div class="flow"><span><svg class="tf-ico" aria-hidden="true"><use href="#i-customers"></use></svg>العملاء والموردون والأصناف</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-invoices"></use></svg>الفواتير والمرتجعات</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-items"></use></svg>المخزون والسندات والشيكات</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-accounts"></use></svg>شجرة الحسابات</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-trial"></use></svg>كشف الحساب وميزان المراجعة</span><b>←</b><span><svg class="tf-ico" aria-hidden="true"><use href="#i-reports"></use></svg>التقارير</span></div>
 <div class="hint">💡 كل حركة تُدخل مرة واحدة فقط: الفاتورة تحدّث المخزون ورصيد العميل أو المورد والتقارير وميزان المراجعة، والسند يحدّث الرصيد والنقدية وكشف الحساب. البيانات الظاهرة الآن افتراضية للتجربة عند الدخول؛ جرّب كل الأقسام، وعندما تريد البدء ببياناتك أنت اضغط زر المسح الأحمر.</div>
@@ -580,6 +581,46 @@ window.TF_LAUNCH_CONFIG={
 <div class="grid" id="kpis"></div>
 <div class="chart-grid" id="dashCharts"></div><div class="orn-divider" aria-hidden="true"><span class="dia sm"></span><span class="dia"></span><span class="dia sm"></span></div><h3><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-check"></use></svg></span>فحص التكامل التلقائي</h3><div id="integrationChecks"></div>
 <h3><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-alert"></use></svg></span>تنبيهات الاستحقاق والمخزون</h3><div id="alerts"></div></section>
+<section id="ratiosSec">
+<h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-reports"></use></svg></span>النسب المالية ومؤشرات الأداء الرئيسية (KPIs)</h2>
+<div class="tf-exec-card" style="margin-bottom:14px">
+  <div class="tf-exec-head">
+    <div><div class="eh-title">🎯 لوحة التحليل المالي الشامل ومؤشرات الأداء (28 مؤشرًا ونسبة)</div><div class="eh-en">FINANCIAL RATIOS &amp; EXECUTIVE KPIs — FIN-KPI-01</div></div>
+    <span class="eh-no" id="kpiPeriodBadge">كامل الفترة</span>
+  </div>
+  <div class="tf-exec-body">
+    <div class="tf-rep-filters" style="margin:0 0 10px">
+      <label>من تاريخ<input type="date" id="kpiFrom" onchange="tfRenderRatiosKpis()"></label>
+      <label>إلى تاريخ<input type="date" id="kpiTo" onchange="tfRenderRatiosKpis()"></label>
+      <div class="tf-rep-qbtns">
+        <button type="button" class="btn2" onclick="tfKpiQuickPeriod('month')">هذا الشهر</button>
+        <button type="button" class="btn2" onclick="tfKpiQuickPeriod('quarter')">هذا الربع</button>
+        <button type="button" class="btn2" onclick="tfKpiQuickPeriod('year')">هذه السنة</button>
+        <button type="button" class="btn2" onclick="tfKpiQuickPeriod('all')">كل الفترة</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-right:auto">
+        <button type="button" class="btn" onclick="tfPrintRatiosReport()">🖨 طباعة التقرير (FIN-KPI-01)</button>
+        <button type="button" class="btn2" onclick="tfDownloadRatiosReport()">⬇ تحميل التقرير</button>
+      </div>
+    </div>
+    <div id="tfKpiHealthHero"></div>
+    <div class="tf-mod-kpis" id="tfKpiTopSummary" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="tf-kpi-tabs" role="tablist" id="tfKpiTabs">
+  <button type="button" class="tf-wh-tab active" data-ktab="all" onclick="tfSelectKpiTab('all')">📊 عرض الكل (28)</button>
+  <button type="button" class="tf-wh-tab" data-ktab="liq" onclick="tfSelectKpiTab('liq')">💧 السيولة (4)</button>
+  <button type="button" class="tf-wh-tab" data-ktab="prof" onclick="tfSelectKpiTab('prof')">📈 الربحية والعوائد (6)</button>
+  <button type="button" class="tf-wh-tab" data-ktab="eff" onclick="tfSelectKpiTab('eff')">⚡ الكفاءة ودورة النقد (7)</button>
+  <button type="button" class="tf-wh-tab" data-ktab="lev" onclick="tfSelectKpiTab('lev')">🏛 المديونية والملاءة (4)</button>
+  <button type="button" class="tf-wh-tab" data-ktab="ops" onclick="tfSelectKpiTab('ops')">🎯 المؤشرات التشغيلية (7)</button>
+</div>
+
+<div id="tfKpiChartsBox" style="margin-bottom:14px"></div>
+<div id="tfKpiCardsContainer"></div>
+</section>
+
 
 <section id="companySec"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-company"></use></svg></span>بيانات الشركة واللوجو</h2>
 <p>اكتب اسم الشركة وارفع شعارها مرة واحدة، ويظهران تلقائيًا في ترويسة الفواتير والسندات وكشف الحساب وميزان المراجعة وكل التقارير.</p>
@@ -1096,6 +1137,7 @@ window.TF_LAUNCH_CONFIG={
           <option value="recon">المطابقة مع حسابات التحكم (FIN-RC-01)</option>
         </optgroup>
         <optgroup label="التحليل والربحية والمخزون">
+          <option value="ratiosRep">النسب المالية ومؤشرات الأداء KPIs (FIN-KPI-01)</option>
           <option value="monthly">مقارنة الأداء الشهري والرسوم البيانية (FIN-MO-01)</option>
           <option value="custProfit">أرصدة وربحية العملاء (FIN-CP-01)</option>
           <option value="itemProfit">ربحية وتقييم المخزون والأصناف (FIN-IP-01)</option>
@@ -1107,6 +1149,22 @@ window.TF_LAUNCH_CONFIG={
           <option value="payrollRep">تقرير مسير الرواتب والأجور (FIN-PR-01)</option>
           <option value="bankRep">تقرير تسوية ومطابقة البنك والشيكات (FIN-BK-01)</option>
           <option value="centersRep">تقرير تحليل مراكز التكلفة (FIN-CC-01)</option>
+        </optgroup>
+        <optgroup label="نماذج قسم الحسابات (المحاسب)">
+          <option value="finCashCountRep">محضر جرد الخزينة والصندوق (FIN-CC-02)</option>
+          <option value="finNotesRep">إشعار مدين / إشعار دائن (FIN-DN/CN-01)</option>
+          <option value="finCustodyRep">طلب سلفة / استلام وتسوية عهدة (FIN-CS-02)</option>
+          <option value="finProcureRep">طلب شراء / أمر شراء / محضر استلام بضاعة (FIN-PO-01)</option>
+        </optgroup>
+        <optgroup label="نماذج مدير الحسابات (الرقابة والإقفال)">
+          <option value="finClosingCheckRep">قائمة التحقق والاعتماد للإقفال الشهري/السنوي (FIN-CL-01)</option>
+          <option value="finBalanceConfirmRep">خطاب مصادقة رصيد عميل / مورد (FIN-BC-01)</option>
+          <option value="finAuditReviewRep">تقرير المراجعة الداخلية وسجل التدقيق (FIN-AU-01)</option>
+        </optgroup>
+        <optgroup label="نماذج المدير المالي (CFO والإدارة العليا)">
+          <option value="finCfoPackRep">التقرير التنفيذي الشهري لمجلس الإدارة — CFO Pack (FIN-CFO-01)</option>
+          <option value="finBudgetVarRep">الموازنة التقديرية وتحليل الانحرافات (FIN-BG-01)</option>
+          <option value="finPayAuthRep">نموذج اعتماد صرف مالي / مصروف رأسمالي (FIN-PA-01)</option>
         </optgroup>
       </select>
     </div>
@@ -1128,6 +1186,7 @@ window.TF_LAUNCH_CONFIG={
     <button type="button" class="tf-rep-pill" data-rep="supStmt" onclick="tfSelectReport('supStmt')">📄 كشف مورد</button>
     <button type="button" class="tf-rep-pill" data-rep="aging" onclick="tfSelectReport('aging')">⏳ أعمار الديون</button>
     <button type="button" class="tf-rep-pill" data-rep="recon" onclick="tfSelectReport('recon')">✅ مطابقة التحكم</button>
+    <button type="button" class="tf-rep-pill" data-rep="ratiosRep" onclick="tfSelectReport('ratiosRep')">🎯 النسب والمؤشرات KPIs</button>
     <button type="button" class="tf-rep-pill" data-rep="monthly" onclick="tfSelectReport('monthly')">📊 مقارنة الشهور</button>
     <button type="button" class="tf-rep-pill" data-rep="custProfit" onclick="tfSelectReport('custProfit')">👥 ربحية العملاء</button>
     <button type="button" class="tf-rep-pill" data-rep="itemProfit" onclick="tfSelectReport('itemProfit')">📦 ربحية المخزون</button>
@@ -1137,6 +1196,16 @@ window.TF_LAUNCH_CONFIG={
     <button type="button" class="tf-rep-pill" data-rep="payrollRep" onclick="tfSelectReport('payrollRep')">👥 الرواتب</button>
     <button type="button" class="tf-rep-pill" data-rep="bankRep" onclick="tfSelectReport('bankRep')">🏦 تسوية البنك</button>
     <button type="button" class="tf-rep-pill" data-rep="centersRep" onclick="tfSelectReport('centersRep')">🎯 مراكز التكلفة</button>
+    <button type="button" class="tf-rep-pill" data-rep="finCashCountRep" onclick="tfSelectReport('finCashCountRep')">💵 جرد الصندوق</button>
+    <button type="button" class="tf-rep-pill" data-rep="finNotesRep" onclick="tfSelectReport('finNotesRep')">📝 إشعار مدين/دائن</button>
+    <button type="button" class="tf-rep-pill" data-rep="finCustodyRep" onclick="tfSelectReport('finCustodyRep')">🧾 سلفة وعهدة</button>
+    <button type="button" class="tf-rep-pill" data-rep="finProcureRep" onclick="tfSelectReport('finProcureRep')">📦 طلب/أمر شراء</button>
+    <button type="button" class="tf-rep-pill" data-rep="finClosingCheckRep" onclick="tfSelectReport('finClosingCheckRep')">✅ قائمة الإقفال</button>
+    <button type="button" class="tf-rep-pill" data-rep="finBalanceConfirmRep" onclick="tfSelectReport('finBalanceConfirmRep')">✉️ مصادقة رصيد</button>
+    <button type="button" class="tf-rep-pill" data-rep="finAuditReviewRep" onclick="tfSelectReport('finAuditReviewRep')">🛡 المراجعة والتدقيق</button>
+    <button type="button" class="tf-rep-pill" data-rep="finCfoPackRep" onclick="tfSelectReport('finCfoPackRep')">👔 تقرير CFO التنفيذي</button>
+    <button type="button" class="tf-rep-pill" data-rep="finBudgetVarRep" onclick="tfSelectReport('finBudgetVarRep')">📉 الموازنة والانحرافات</button>
+    <button type="button" class="tf-rep-pill" data-rep="finPayAuthRep" onclick="tfSelectReport('finPayAuthRep')">✍️ اعتماد صرف مالي</button>
   </div>
   <div class="tf-rep-filters">
     <label id="tfRepFromLbl">من تاريخ <input type="date" id="tfRepFrom" onchange="tfRepPeriodChanged()"></label>
@@ -1460,7 +1529,7 @@ const _ti=document.getElementById('trialInfo');if(_ti)_ti.textContent='تجرب�
 ['fDate','sDate','pDate','rDate','vDate','jDate'].forEach(id=>document.getElementById(id).value=today());
 ['sDue','pDue','vDue'].forEach(id=>document.getElementById(id).value=plus30());
 const navGroups=[
-{label:'لوحة التحكم والمتابعة',icon:'dash',items:[['dash','لوحة التحكم','dash'],['reports','التقارير','reports'],['forms','النماذج المعتمدة','forms']]},
+{label:'لوحة التحكم والمتابعة',icon:'dash',items:[['dash','لوحة التحكم','dash'],['ratiosSec','النسب المالية ومؤشرات KPIs','reports'],['reports','التقارير','reports'],['forms','النماذج المعتمدة','forms']]},
 {label:'الموديولات',icon:'masters',items:[['customers','موديول العملاء','customers'],['suppliers','موديول الموردين','suppliers'],['employees','موديول الموظفين','payroll'],['inventory','موديول المخزون','barcode'],['stocktakeSec','الجرد والتسوية المخزنية','check'],['accounts','شجرة الحسابات','accounts']]},
 {label:'العمليات',icon:'invoices',items:[['sales','فواتير البيع','invoices'],['purchases','فواتير الشراء','suppliers'],['returns','المرتجعات','returns'],['vouchers','السندات والشيكات','cheques'],['journalsSec','قيود اليومية اليدوية','journal']]},
 {label:'المحاسبة والإدارة',icon:'advanced',items:[['vatSec','ضريبة القيمة المضافة','tax'],['assetsSec','الأصول الثابتة والإهلاك','assets'],['payrollSec','الرواتب والأجور','payroll'],['bankSec','تسوية البنك','bank'],['centersSec','مراكز التكلفة','cost'],['fxSec','العملات وإعادة التقييم','advanced'],['closingSec','الإقفال والصلاحيات والتدقيق','close']]},
@@ -6990,6 +7059,977 @@ try { render(); } catch (e) {}
   };
 
   try { tfRefreshVoucherInvoices(); tfARenderWarehouses(); } catch (e) {}
+})();
+
+
+
+/* =====================================================================
+   TechFinance Web v6: Complete Financial Ratios & KPIs Suite (28 Metrics)
+   Dedicated Module (#ratiosSec) + Report #19 (ratiosRep / FIN-KPI-01)
+   ===================================================================== */
+(function () {
+  if (window.__tfV6Ratios) return;
+  window.__tfV6Ratios = true;
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.tf-kpi-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}' +
+    '.tf-health-hero{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center;background:linear-gradient(135deg,#0a1f44 0%,#133163 100%);color:#fff;border-radius:14px;padding:18px 20px;border:1.5px solid #c9a227}' +
+    '.tf-health-gauge{display:flex;flex-direction:column;align-items:center;justify-content:center}' +
+    '.tf-health-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}' +
+    '.tf-pillar{background:rgba(255,255,255,.08);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px}' +
+    '.tf-pillar .pl-t{font-size:12px;color:#e8d391;font-weight:700;margin-bottom:4px}' +
+    '.tf-pillar .pl-v{font-size:16px;font-weight:800;color:#fff;direction:ltr;display:inline-block}' +
+    '.tf-pillar .pl-bar{height:6px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;margin-top:6px}' +
+    '.tf-pillar .pl-fill{height:100%;background:linear-gradient(90deg,#c9a227,#f3d46b);border-radius:99px}' +
+    '.tf-kpi-cat{margin-bottom:16px}' +
+    '.tf-kpi-cat-hd{display:flex;justify-content:space-between;align-items:center;background:#0a1f44;color:#fff;padding:10px 16px;border-radius:12px 12px 0 0;border-bottom:3px solid #c9a227}' +
+    '.tf-kpi-cat-hd h3{margin:0;font-size:15px;color:#fff}' +
+    '.tf-kpi-cat-hd span{font-size:11px;letter-spacing:.7px;color:#f3d46b;font-weight:700}' +
+    '.tf-kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px;background:#f8fafc;border:1px solid #cbd5e1;border-top:none;border-radius:0 0 12px 12px;padding:14px}' +
+    '.tf-ratio-card{background:#fff;border:1px solid #e2e8f0;border-radius:11px;padding:13px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 6px rgba(10,31,68,.05);transition:.15s}' +
+    '.tf-ratio-card:hover{transform:translateY(-2px);border-color:#c9a227;box-shadow:0 6px 14px rgba(10,31,68,.1)}' +
+    '.tf-rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}' +
+    '.tf-rc-name{font-weight:800;font-size:13.5px;color:#0a1f44;line-height:1.35}' +
+    '.tf-rc-en{font-size:10.5px;color:#64748b;direction:ltr;display:inline-block}' +
+    '.tf-rc-val{font-size:22px;font-weight:900;color:#0a1f44;direction:ltr;text-align:right;margin:2px 0}' +
+    '.tf-rc-meta{display:flex;justify-content:space-between;font-size:11.5px;color:#475569;gap:6px}' +
+    '.tf-rc-bar{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden}' +
+    '.tf-rc-fill{height:100%;border-radius:99px}' +
+    '.tf-rc-fill.ok{background:#15803d}.tf-rc-fill.warn{background:#d97706}.tf-rc-fill.bad{background:#b91c1c}.tf-rc-fill.info{background:#0a1f44}' +
+    '.tf-rc-formula{font-size:11px;color:#64748b;border-top:1px dashed #e2e8f0;padding-top:5px;margin-top:2px}' +
+    '.tf-kpi-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}' +
+    '.tf-ccc-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}' +
+    '.tf-ccc-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;text-align:center}' +
+    '.tf-ccc-box.res{background:#0a1f44;color:#fff;border-color:#c9a227}' +
+    '.tf-ccc-box .cb-l{font-size:11px;opacity:.85}.tf-ccc-box .cb-v{font-size:18px;font-weight:900;margin-top:3px;direction:ltr}' +
+    '@media(max-width:720px){.tf-health-hero{grid-template-columns:1fr;text-align:center}.tf-ccc-strip{grid-template-columns:repeat(2,1fr)}}';
+  document.head.appendChild(css);
+
+  window.tfKpiActiveTab = 'all';
+
+  window.tfSelectKpiTab = function (tab) {
+    window.tfKpiActiveTab = tab || 'all';
+    document.querySelectorAll('#tfKpiTabs .tf-wh-tab').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-ktab') === window.tfKpiActiveTab);
+    });
+    tfRenderRatiosKpis();
+  };
+
+  window.tfKpiQuickPeriod = function (mode) {
+    var d = new Date(), y = d.getFullYear(), m = d.getMonth();
+    var iso = function (x) { return x.toISOString().slice(0, 10); };
+    var f = '', t = iso(d);
+    if (mode === 'month') f = iso(new Date(y, m, 1));
+    else if (mode === 'quarter') f = iso(new Date(y, Math.floor(m / 3) * 3, 1));
+    else if (mode === 'year') f = iso(new Date(y, 0, 1));
+    else { f = ''; t = ''; }
+    var ef = document.getElementById('kpiFrom'), et = document.getElementById('kpiTo');
+    if (ef) ef.value = f;
+    if (et) et.value = t;
+    tfRenderRatiosKpis();
+  };
+
+  // Core CPA-grade Calculation Engine (period-aware + Balance Sheet reconciled)
+  window.tfComputeFinancialRatios = function (fromDate, toDate) {
+    ensureAccounts();
+    var t = totals();
+    var hasRange = !!(fromDate || toDate);
+    var inP = function (dt) {
+      if (!hasRange) return true;
+      if (!dt) return false;
+      if (fromDate && dt < fromDate) return false;
+      if (toDate && dt > toDate) return false;
+      return true;
+    };
+
+    // Determine exact days in period for DSO / DPO / DIO / CCC
+    var allDates = [].concat(
+      (db.sales || []).map(function (x) { return x.date; }),
+      (db.purchases || []).map(function (x) { return x.date; }),
+      (db.vouchers || []).map(function (x) { return x.date; }),
+      (db.journals || []).map(function (x) { return x.date; })
+    ).filter(Boolean).sort();
+    var dStart = fromDate || allDates[0] || today();
+    var dEnd = toDate || allDates[allDates.length - 1] || today();
+    var msDiff = Math.max(0, (new Date(dEnd) - new Date(dStart)));
+    var daysInPeriod = Math.max(30, Math.round(msDiff / 86400000) + 1);
+
+    // Balance sheet balances (point-in-time from Chart of Accounts)
+    var leafAccs = sortedAccounts().filter(function (a) { return !a.group; });
+    var balOf = function (a) { return accountBalance(a, t); };
+
+    var curAssets = leafAccs.filter(function (a) { return a.type === 'أصل' && a.cls === 'أصول متداولة'; }).reduce(function (s, a) { return s + balOf(a); }, 0);
+    var nonCurAssets = leafAccs.filter(function (a) { return a.type === 'أصل' && a.cls !== 'أصول متداولة'; }).reduce(function (s, a) { return s + balOf(a); }, 0);
+    var totalAssets = curAssets + nonCurAssets;
+
+    var curLiab = leafAccs.filter(function (a) { return a.type === 'التزام' && a.cls === 'التزامات متداولة'; }).reduce(function (s, a) { return s - balOf(a); }, 0);
+    var nonCurLiab = leafAccs.filter(function (a) { return a.type === 'التزام' && a.cls !== 'التزامات متداولة'; }).reduce(function (s, a) { return s - balOf(a); }, 0);
+    var totalLiab = curLiab + nonCurLiab;
+
+    var baseEquity = leafAccs.filter(function (a) { return a.type === 'حقوق ملكية'; }).reduce(function (s, a) { return s - balOf(a); }, 0);
+
+    var cashBal = balOf(findAccount('1001') || { code: '1001', system: 'cash' });
+    var recvBal = balOf(findAccount('1101') || { code: '1101', system: 'recv' });
+    var invBal = balOf(findAccount('1102') || { code: '1102', system: 'invValue' });
+    var payBal = -balOf(findAccount('2001') || { code: '2001', system: 'payables' });
+
+    // Full-period Income Statement (for Balance Sheet equity reconciliation)
+    var fullRev = leafAccs.filter(function (a) { return a.type === 'إيراد'; }).reduce(function (s, a) { return s - balOf(a); }, 0);
+    var fullExp = leafAccs.filter(function (a) { return a.type === 'مصروف'; }).reduce(function (s, a) { return s + balOf(a); }, 0);
+    var fullNetProfit = fullRev - fullExp;
+    var totalEquity = baseEquity + fullNetProfit;
+
+    // Period-filtered P&L & Operational metrics
+    var pSalesArr = (db.sales || []).filter(function (x) { return inP(x.date); });
+    var pPurchArr = (db.purchases || []).filter(function (x) { return inP(x.date); });
+    var pSalesRetArr = (db.returns || []).filter(function (x) { return x.kind === 'sales' && inP(x.date); });
+    var pPurchRetArr = (db.returns || []).filter(function (x) { return x.kind === 'purchases' && inP(x.date); });
+
+    var grossSales = pSalesArr.reduce(function (s, x) { return s + (+x.total || 0); }, 0);
+    var salesReturns = pSalesRetArr.reduce(function (s, x) { return s + (+x.total || 0); }, 0);
+    var netSales = grossSales - salesReturns;
+    var netPurchases = pPurchArr.reduce(function (s, x) { return s + (+x.total || 0); }, 0) - pPurchRetArr.reduce(function (s, x) { return s + (+x.total || 0); }, 0);
+
+    var cogs = 0, opEx = 0, otherNet = 0, netProfit = 0;
+    if (!hasRange) {
+      cogs = balOf(findAccount('5001') || { code: '5001', system: 'cogs' });
+      opEx = leafAccs.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات تشغيلية'; }).reduce(function (s, a) { return s + balOf(a); }, 0);
+      var otherRev = leafAccs.filter(function (a) { return a.type === 'إيراد' && !['4001', '4003'].includes(a.code); }).reduce(function (s, a) { return s - balOf(a); }, 0);
+      var otherExp = leafAccs.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات أخرى'; }).reduce(function (s, a) { return s + balOf(a); }, 0);
+      otherNet = otherRev - otherExp;
+      netProfit = fullNetProfit;
+    } else {
+      // Exact period COGS from sales/returns lines * item avg cost
+      pSalesArr.forEach(function (x) { linesOf(x).forEach(function (l) { cogs += (+l.qty || 0) * itemStats(l.item).avg; }); });
+      pSalesRetArr.forEach(function (x) { linesOf(x).forEach(function (l) { cogs -= (+l.qty || 0) * itemStats(l.item).avg; }); });
+      var pVouch = (db.vouchers || []).filter(function (v) { return v.status === 'done' && inP(v.date); });
+      var pJrns = (db.journals || []).filter(function (j) { return inP(j.date); });
+      pVouch.forEach(function (v) {
+        if (v.type === 'paymentPetty') opEx += (+v.amt || 0);
+        else if (v.type === 'paymentOther') otherNet -= (+v.amt || 0);
+        else if (v.type === 'receiptOther') otherNet += (+v.amt || 0);
+      });
+      pJrns.forEach(function (j) {
+        (j.lines || []).forEach(function (l) {
+          var a = findAccount(l.accountCode);
+          if (!a) return;
+          var dlt = (+l.debit || 0) - (+l.credit || 0);
+          if (a.type === 'مصروف' && a.cls === 'مصروفات تشغيلية') opEx += dlt;
+          else if (a.type === 'مصروف' && a.cls === 'مصروفات أخرى') otherNet -= dlt;
+          else if (a.type === 'إيراد' && !['4001', '4003'].includes(a.code)) otherNet -= dlt;
+        });
+      });
+      netProfit = (netSales - cogs) - opEx + otherNet;
+    }
+
+    var grossProfit = netSales - cogs;
+    var ebit = grossProfit - opEx;
+
+    // Safe division helper
+    var div = function (a, b) { return (Math.abs(b) > 0.0001) ? (a / b) : null; };
+
+    // 1) Liquidity (4)
+    var currentRatio = div(curAssets, curLiab);
+    var quickRatio = div(curAssets - invBal, curLiab);
+    var cashRatio = div(cashBal, curLiab);
+    var workingCapital = curAssets - curLiab;
+
+    // 2) Profitability (6)
+    var grossMargin = div(grossProfit * 100, netSales);
+    var opMargin = div(ebit * 100, netSales);
+    var netMargin = div(netProfit * 100, netSales);
+    var roa = div(netProfit * 100, totalAssets);
+    var roe = div(netProfit * 100, totalEquity);
+    var opexRatio = div(opEx * 100, netSales);
+
+    // 3) Efficiency & Cash Cycle (7)
+    var invTurnover = div(cogs, invBal);
+    var dio = invTurnover && invTurnover > 0 ? (daysInPeriod / invTurnover) : null;
+    var recvTurnover = div(netSales, recvBal);
+    var dso = (netSales > 0 && recvBal >= 0) ? ((recvBal / netSales) * daysInPeriod) : null;
+    var dpo = (netPurchases > 0 && payBal >= 0) ? ((payBal / netPurchases) * daysInPeriod) : null;
+    var ccc = (dio !== null || dso !== null || dpo !== null) ? ((dio || 0) + (dso || 0) - (dpo || 0)) : null;
+    var assetTurnover = div(netSales, totalAssets);
+
+    // 4) Leverage & Solvency (4)
+    var debtRatio = div(totalLiab * 100, totalAssets);
+    var debtToEquity = div(totalLiab, totalEquity);
+    var equityRatio = div(totalEquity * 100, totalAssets);
+    var liabCoverage = div(ebit, curLiab);
+
+    // 5) Operational & Commercial KPIs (7)
+    var aov = pSalesArr.length ? (grossSales / pSalesArr.length) : 0;
+    var returnRate = div(salesReturns * 100, grossSales);
+    var custReceipts = (db.vouchers || []).filter(function (v) { return v.status === 'done' && ['receipt', 'chequeIn'].includes(v.type) && inP(v.date); }).reduce(function (s, v) { return s + (+v.amt || 0); }, 0);
+    var collectionEff = div(custReceipts * 100, netSales);
+
+    var mc = monthComparison();
+    var momGrowth = null;
+    if (mc.length >= 2) {
+      var lastM = mc[mc.length - 1].sales, prevM = mc[mc.length - 2].sales;
+      if (Math.abs(prevM) > 0.01) momGrowth = ((lastM - prevM) / Math.abs(prevM)) * 100;
+    }
+
+    var allItems = allItemNames();
+    var lowStockCnt = allItems.filter(function (n) { var st = itemStats(n); return st.qty <= (+st.min || 0); }).length;
+    var lowStockPct = allItems.length ? (lowStockCnt * 100 / allItems.length) : 0;
+
+    var custMap = {};
+    pSalesArr.forEach(function (x) { var k = norm(x.name); custMap[k] = (custMap[k] || 0) + (+x.total || 0); });
+    var maxCustSales = Object.keys(custMap).reduce(function (mx, k) { return Math.max(mx, custMap[k]); }, 0);
+    var topCustConc = div(maxCustSales * 100, grossSales);
+
+    var payrollTotal = (db.payroll || []).filter(function (p) { return !hasRange || inP(p.month + '-28'); }).reduce(function (s, p) { return s + (+p.gross || 0); }, 0);
+    var payrollToRev = div(payrollTotal * 100, netSales);
+
+    // Health Score out of 100 (5 transparent weighted pillars)
+    var pLiq = 0;
+    if (currentRatio !== null) pLiq += currentRatio >= 2 ? 12 : (currentRatio >= 1.5 ? 10 : (currentRatio >= 1 ? 6 : 2));
+    else if (curAssets > 0) pLiq += 12;
+    if (quickRatio !== null) pLiq += quickRatio >= 1 ? 8 : (quickRatio >= 0.7 ? 5 : 2);
+    else if (curAssets > 0) pLiq += 8;
+
+    var pProf = 0;
+    if (grossMargin !== null) pProf += grossMargin >= 30 ? 9 : (grossMargin >= 20 ? 7 : (grossMargin >= 10 ? 4 : 1));
+    if (netMargin !== null) pProf += netMargin >= 15 ? 9 : (netMargin >= 8 ? 7 : (netMargin > 0 ? 4 : 0));
+    if (roe !== null) pProf += roe >= 15 ? 7 : (roe >= 8 ? 5 : (roe > 0 ? 3 : 0));
+
+    var pEff = 0;
+    if (dso !== null) pEff += dso <= 35 ? 10 : (dso <= 60 ? 7 : (dso <= 90 ? 4 : 2));
+    else pEff += 6;
+    if (ccc !== null) pEff += ccc <= 45 ? 10 : (ccc <= 90 ? 7 : (ccc <= 130 ? 4 : 2));
+    else pEff += 6;
+
+    var pSolv = 0;
+    if (debtRatio !== null) pSolv += debtRatio <= 40 ? 12 : (debtRatio <= 60 ? 8 : (debtRatio <= 75 ? 4 : 1));
+    else pSolv += 10;
+    if (workingCapital > 0) pSolv += 8;
+
+    var pOps = 0;
+    if (returnRate !== null) pOps += returnRate <= 3 ? 5 : (returnRate <= 7 ? 3 : 1); else pOps += 5;
+    if (lowStockPct <= 10) pOps += 5; else if (lowStockPct <= 25) pOps += 3; else pOps += 1;
+    if (collectionEff !== null) pOps += collectionEff >= 70 ? 5 : (collectionEff >= 45 ? 3 : 1); else pOps += 3;
+
+    var healthScore = Math.max(0, Math.min(100, Math.round(pLiq + pProf + pEff + pSolv + pOps)));
+
+    var fPct = function (v) { return v === null ? '—' : fmt(v) + '%'; };
+    var fX = function (v) { return v === null ? '—' : fmt(v) + 'x'; };
+    var fDays = function (v) { return v === null ? '—' : fmt(v) + ' يوم'; };
+
+    var categories = [
+      {
+        key: 'liq', title: '1) نسب السيولة ورأس المال العامل', en: 'LIQUIDITY RATIOS', items: [
+          { name: 'نسبة التداول', en: 'Current Ratio', val: fX(currentRatio), raw: currentRatio, bar: Math.min(100, (currentRatio || 0) * 35), bench: '≥ 1.5x', status: currentRatio === null ? 'info' : (currentRatio >= 1.5 ? 'ok' : currentRatio >= 1 ? 'warn' : 'bad'), formula: 'الأصول المتداولة ÷ الالتزامات المتداولة' },
+          { name: 'النسبة السريعة', en: 'Quick Ratio (Acid-Test)', val: fX(quickRatio), raw: quickRatio, bar: Math.min(100, (quickRatio || 0) * 50), bench: '≥ 1.0x', status: quickRatio === null ? 'info' : (quickRatio >= 1 ? 'ok' : quickRatio >= 0.7 ? 'warn' : 'bad'), formula: '(الأصول المتداولة − المخزون) ÷ الالتزامات المتداولة' },
+          { name: 'نسبة النقدية الفورية', en: 'Cash Ratio', val: fX(cashRatio), raw: cashRatio, bar: Math.min(100, (cashRatio || 0) * 80), bench: '≥ 0.5x', status: cashRatio === null ? 'info' : (cashRatio >= 0.5 ? 'ok' : cashRatio >= 0.25 ? 'warn' : 'bad'), formula: 'النقدية والبنوك ÷ الالتزامات المتداولة' },
+          { name: 'صافي رأس المال العامل', en: 'Net Working Capital', val: money(workingCapital), raw: workingCapital, bar: workingCapital > 0 ? 85 : 15, bench: '> 0', status: workingCapital > 0 ? 'ok' : 'bad', formula: 'الأصول المتداولة − الالتزامات المتداولة' }
+        ]
+      },
+      {
+        key: 'prof', title: '2) نسب الربحية والعائد على الاستثمار', en: 'PROFITABILITY RATIOS', items: [
+          { name: 'هامش مجمل الربح', en: 'Gross Profit Margin', val: fPct(grossMargin), raw: grossMargin, bar: Math.max(0, Math.min(100, grossMargin || 0)), bench: '≥ 25%', status: grossMargin === null ? 'info' : (grossMargin >= 25 ? 'ok' : grossMargin >= 15 ? 'warn' : 'bad'), formula: 'مجمل الربح ÷ صافي المبيعات × 100' },
+          { name: 'هامش الربح التشغيلي (EBIT)', en: 'Operating Margin', val: fPct(opMargin), raw: opMargin, bar: Math.max(0, Math.min(100, opMargin || 0)), bench: '≥ 15%', status: opMargin === null ? 'info' : (opMargin >= 15 ? 'ok' : opMargin >= 8 ? 'warn' : 'bad'), formula: 'الربح التشغيلي ÷ صافي المبيعات × 100' },
+          { name: 'هامش صافي الربح', en: 'Net Profit Margin', val: fPct(netMargin), raw: netMargin, bar: Math.max(0, Math.min(100, netMargin || 0)), bench: '≥ 10%', status: netMargin === null ? 'info' : (netMargin >= 10 ? 'ok' : netMargin > 0 ? 'warn' : 'bad'), formula: 'صافي الربح ÷ صافي المبيعات × 100' },
+          { name: 'العائد على الأصول (ROA)', en: 'Return on Assets', val: fPct(roa), raw: roa, bar: Math.max(0, Math.min(100, (roa || 0) * 2)), bench: '≥ 10%', status: roa === null ? 'info' : (roa >= 10 ? 'ok' : roa > 0 ? 'warn' : 'bad'), formula: 'صافي الربح ÷ إجمالي الأصول × 100' },
+          { name: 'العائد على حقوق الملكية (ROE)', en: 'Return on Equity', val: fPct(roe), raw: roe, bar: Math.max(0, Math.min(100, roe || 0)), bench: '≥ 15%', status: roe === null ? 'info' : (roe >= 15 ? 'ok' : roe > 0 ? 'warn' : 'bad'), formula: 'صافي الربح ÷ إجمالي حقوق الملكية × 100' },
+          { name: 'نسبة المصروفات التشغيلية', en: 'Operating Expense Ratio', val: fPct(opexRatio), raw: opexRatio, bar: Math.max(0, Math.min(100, opexRatio || 0)), bench: '≤ 30%', status: opexRatio === null ? 'info' : (opexRatio <= 30 ? 'ok' : opexRatio <= 45 ? 'warn' : 'bad'), formula: 'المصروفات التشغيلية ÷ صافي المبيعات × 100' }
+        ]
+      },
+      {
+        key: 'eff', title: '3) نسب الكفاءة والنشاط ودورة التحول النقدي', en: 'EFFICIENCY & CASH CYCLE', items: [
+          { name: 'معدل دوران المخزون', en: 'Inventory Turnover', val: fX(invTurnover), raw: invTurnover, bar: Math.min(100, (invTurnover || 0) * 15), bench: '≥ 3.0x', status: invTurnover === null ? 'info' : (invTurnover >= 3 ? 'ok' : invTurnover >= 1.5 ? 'warn' : 'bad'), formula: 'تكلفة المبيعات ÷ قيمة المخزون' },
+          { name: 'متوسط أيام بقاء المخزون (DIO)', en: 'Days Inventory Outstanding', val: fDays(dio), raw: dio, bar: Math.max(10, Math.min(100, 100 - ((dio || 0) / 2))), bench: '≤ 60 يوم', status: dio === null ? 'info' : (dio <= 60 ? 'ok' : dio <= 100 ? 'warn' : 'bad'), formula: '(المخزون ÷ تكلفة المبيعات) × أيام الفترة (' + daysInPeriod + ')' },
+          { name: 'معدل دوران الذمم المدينة', en: 'Receivables Turnover', val: fX(recvTurnover), raw: recvTurnover, bar: Math.min(100, (recvTurnover || 0) * 15), bench: '≥ 4.0x', status: recvTurnover === null ? 'info' : (recvTurnover >= 4 ? 'ok' : recvTurnover >= 2 ? 'warn' : 'bad'), formula: 'صافي المبيعات ÷ أرصدة العملاء' },
+          { name: 'أيام تحصيل العملاء (DSO)', en: 'Days Sales Outstanding', val: fDays(dso), raw: dso, bar: Math.max(10, Math.min(100, 100 - (dso || 0))), bench: '≤ 45 يوم', status: dso === null ? 'info' : (dso <= 45 ? 'ok' : dso <= 75 ? 'warn' : 'bad'), formula: '(أرصدة العملاء ÷ صافي المبيعات) × أيام الفترة' },
+          { name: 'أيام سداد الموردين (DPO)', en: 'Days Payables Outstanding', val: fDays(dpo), raw: dpo, bar: Math.min(100, (dpo || 0)), bench: '30 – 75 يوم', status: dpo === null ? 'info' : (dpo >= 30 && dpo <= 90 ? 'ok' : 'warn'), formula: '(أرصدة الموردين ÷ صافي المشتريات) × أيام الفترة' },
+          { name: 'دورة التحول النقدي (CCC)', en: 'Cash Conversion Cycle', val: fDays(ccc), raw: ccc, bar: Math.max(10, Math.min(100, 100 - Math.max(0, ccc || 0) / 1.5)), bench: '≤ 45 يوم', status: ccc === null ? 'info' : (ccc <= 45 ? 'ok' : ccc <= 90 ? 'warn' : 'bad'), formula: 'DIO + DSO − DPO' },
+          { name: 'معدل دوران الأصول', en: 'Asset Turnover', val: fX(assetTurnover), raw: assetTurnover, bar: Math.min(100, (assetTurnover || 0) * 50), bench: '≥ 0.8x', status: assetTurnover === null ? 'info' : (assetTurnover >= 0.8 ? 'ok' : assetTurnover >= 0.4 ? 'warn' : 'bad'), formula: 'صافي المبيعات ÷ إجمالي الأصول' }
+        ]
+      },
+      {
+        key: 'lev', title: '4) نسب المديونية والملاءة المالية', en: 'LEVERAGE & SOLVENCY', items: [
+          { name: 'نسبة المديونية إلى الأصول', en: 'Debt Ratio', val: fPct(debtRatio), raw: debtRatio, bar: Math.max(0, Math.min(100, debtRatio || 0)), bench: '≤ 50%', status: debtRatio === null ? 'info' : (debtRatio <= 50 ? 'ok' : debtRatio <= 70 ? 'warn' : 'bad'), formula: 'إجمالي الالتزامات ÷ إجمالي الأصول × 100' },
+          { name: 'الدين إلى حقوق الملكية (D/E)', en: 'Debt-to-Equity Ratio', val: fX(debtToEquity), raw: debtToEquity, bar: Math.min(100, (debtToEquity || 0) * 50), bench: '≤ 1.0x', status: debtToEquity === null ? 'info' : (debtToEquity <= 1 ? 'ok' : debtToEquity <= 1.8 ? 'warn' : 'bad'), formula: 'إجمالي الالتزامات ÷ إجمالي حقوق الملكية' },
+          { name: 'نسبة الملكية (التمويل الذاتي)', en: 'Equity Ratio', val: fPct(equityRatio), raw: equityRatio, bar: Math.max(0, Math.min(100, equityRatio || 0)), bench: '≥ 50%', status: equityRatio === null ? 'info' : (equityRatio >= 50 ? 'ok' : equityRatio >= 30 ? 'warn' : 'bad'), formula: 'إجمالي حقوق الملكية ÷ إجمالي الأصول × 100' },
+          { name: 'تغطية الالتزامات بالربح التشغيلي', en: 'Operating Profit Coverage', val: fX(liabCoverage), raw: liabCoverage, bar: Math.min(100, Math.max(0, (liabCoverage || 0) * 50)), bench: '≥ 0.5x', status: liabCoverage === null ? 'info' : (liabCoverage >= 0.5 ? 'ok' : liabCoverage > 0 ? 'warn' : 'bad'), formula: 'الربح التشغيلي (EBIT) ÷ الالتزامات المتداولة' }
+        ]
+      },
+      {
+        key: 'ops', title: '5) مؤشرات الأداء التشغيلية والتجارية (KPIs)', en: 'OPERATIONAL & COMMERCIAL KPIs', items: [
+          { name: 'متوسط قيمة فاتورة البيع (AOV)', en: 'Average Invoice Value', val: money(aov), raw: aov, bar: aov > 0 ? 75 : 0, bench: 'مؤشر نمو', status: aov > 0 ? 'info' : 'warn', formula: 'إجمالي المبيعات ÷ عدد فواتير البيع (' + pSalesArr.length + ')' },
+          { name: 'نسبة مرتجعات المبيعات', en: 'Sales Return Rate', val: fPct(returnRate), raw: returnRate, bar: Math.min(100, (returnRate || 0) * 5), bench: '≤ 5%', status: returnRate === null ? 'ok' : (returnRate <= 5 ? 'ok' : returnRate <= 10 ? 'warn' : 'bad'), formula: 'مرتجعات المبيعات ÷ إجمالي المبيعات × 100' },
+          { name: 'كفاءة التحصيل النقدي', en: 'Collection Efficiency', val: fPct(collectionEff), raw: collectionEff, bar: Math.max(0, Math.min(100, collectionEff || 0)), bench: '≥ 70%', status: collectionEff === null ? 'info' : (collectionEff >= 70 ? 'ok' : collectionEff >= 45 ? 'warn' : 'bad'), formula: 'المتحصلات النقدية والبنكية ÷ صافي المبيعات × 100' },
+          { name: 'نمو المبيعات الشهري (MoM)', en: 'MoM Sales Growth', val: momGrowth === null ? '—' : ((momGrowth >= 0 ? '+' : '') + fmt(momGrowth) + '%'), raw: momGrowth, bar: Math.max(10, Math.min(100, 50 + (momGrowth || 0))), bench: '> 0%', status: momGrowth === null ? 'info' : (momGrowth >= 0 ? 'ok' : 'bad'), formula: 'نسبة تغير آخر شهر عن الشهر السابق له' },
+          { name: 'مخاطر نفاد المخزون', en: 'Low-Stock Risk %', val: fPct(lowStockPct), raw: lowStockPct, bar: Math.min(100, lowStockPct), bench: '≤ 10%', status: lowStockPct <= 10 ? 'ok' : lowStockPct <= 25 ? 'warn' : 'bad', formula: 'أصناف عند أو دون الحد الأدنى (' + lowStockCnt + ' / ' + allItems.length + ')' },
+          { name: 'تركّز المبيعات بأكبر عميل', en: 'Top Customer Concentration', val: fPct(topCustConc), raw: topCustConc, bar: Math.min(100, topCustConc || 0), bench: '≤ 30%', status: topCustConc === null ? 'info' : (topCustConc <= 30 ? 'ok' : topCustConc <= 50 ? 'warn' : 'bad'), formula: 'مبيعات أكبر عميل ÷ إجمالي المبيعات × 100' },
+          { name: 'نسبة الرواتب إلى الإيرادات', en: 'Payroll-to-Revenue %', val: fPct(payrollToRev), raw: payrollToRev, bar: Math.min(100, payrollToRev || 0), bench: '≤ 25%', status: payrollToRev === null ? 'info' : (payrollToRev <= 25 ? 'ok' : payrollToRev <= 40 ? 'warn' : 'bad'), formula: 'إجمالي الرواتب والأجور ÷ صافي المبيعات × 100' }
+        ]
+      }
+    ];
+
+    return {
+      fromDate: fromDate || '', toDate: toDate || '', daysInPeriod: daysInPeriod,
+      netSales: netSales, grossProfit: grossProfit, ebit: ebit, netProfit: netProfit,
+      cashBal: cashBal, recvBal: recvBal, invBal: invBal, payBal: payBal,
+      curAssets: curAssets, totalAssets: totalAssets, curLiab: curLiab, totalLiab: totalLiab, totalEquity: totalEquity,
+      workingCapital: workingCapital, dio: dio, dso: dso, dpo: dpo, ccc: ccc,
+      grossMargin: grossMargin, opMargin: opMargin, netMargin: netMargin, roa: roa, roe: roe, opexRatio: opexRatio,
+      healthScore: healthScore,
+      pillars: [
+        { name: 'السيولة', score: pLiq, max: 20 },
+        { name: 'الربحية والعوائد', score: pProf, max: 25 },
+        { name: 'الكفاءة ودورة النقد', score: pEff, max: 20 },
+        { name: 'الملاءة المالية', score: pSolv, max: 20 },
+        { name: 'الانضباط التشغيلي', score: pOps, max: 15 }
+      ],
+      categories: categories
+    };
+  };
+
+  function statusPill(st) {
+    if (st === 'ok') return badge('قوي ✓', 'ok');
+    if (st === 'warn') return badge('متابعة', 'warn');
+    if (st === 'bad') return badge('تنبيه ⚠', 'bad');
+    return badge('مؤشر', 'info');
+  }
+
+  window.tfRenderRatiosKpis = function () {
+    var hero = document.getElementById('tfKpiHealthHero');
+    var topSum = document.getElementById('tfKpiTopSummary');
+    var chartsBox = document.getElementById('tfKpiChartsBox');
+    var cardsBox = document.getElementById('tfKpiCardsContainer');
+    if (!hero || !cardsBox) return;
+
+    var f = (document.getElementById('kpiFrom') || {}).value || '';
+    var tTo = (document.getElementById('kpiTo') || {}).value || '';
+    var d = tfComputeFinancialRatios(f, tTo);
+
+    var pBadge = document.getElementById('kpiPeriodBadge');
+    if (pBadge) pBadge.textContent = (f || tTo) ? ((f || 'البداية') + ' ← ' + (tTo || today())) : ('كامل الفترة (' + d.daysInPeriod + ' يوم)');
+
+    var gradeTxt = d.healthScore >= 80 ? 'أداء مالي ممتاز' : (d.healthScore >= 65 ? 'أداء جيد جدًا' : (d.healthScore >= 50 ? 'مقبول — يحتاج تحسين' : 'يتطلب مراجعة عاجلة'));
+    var gaugeColor = d.healthScore >= 80 ? '#22c55e' : (d.healthScore >= 60 ? '#f3d46b' : '#ef4444');
+    var R = 48, C = 2 * Math.PI * R, dash = (d.healthScore / 100) * C;
+
+    hero.innerHTML = '<div class="tf-health-hero">' +
+      '<div class="tf-health-gauge">' +
+        '<svg width="132" height="132" viewBox="0 0 120 120" aria-label="مؤشر الصحة المالية">' +
+          '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="11"/>' +
+          '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + gaugeColor + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 60 60)"/>' +
+          '<text x="60" y="57" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="900">' + d.healthScore + '</text>' +
+          '<text x="60" y="76" text-anchor="middle" fill="#f3d46b" font-size="11" font-weight="700">من 100</text>' +
+        '</svg>' +
+        '<div style="font-weight:800;font-size:13.5px;margin-top:4px;color:#f3d46b">' + gradeTxt + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div style="font-size:15px;font-weight:800;margin-bottom:10px;color:#fff">مؤشر الصحة المالية التنفيذي (Executive Health Score)</div>' +
+        '<div class="tf-health-pillars">' +
+          d.pillars.map(function (pl) {
+            var pct = Math.round((pl.score / pl.max) * 100);
+            return '<div class="tf-pillar"><div class="pl-t">' + esc(pl.name) + '</div><div class="pl-v">' + pl.score + ' / ' + pl.max + '</div><div class="pl-bar"><div class="pl-fill" style="width:' + pct + '%"></div></div></div>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    if (topSum) {
+      topSum.innerHTML =
+        '<div class="tf-mod-kpi"><div class="mk-l">صافي المبيعات</div><div class="mk-v">' + money(d.netSales) + '</div></div>' +
+        '<div class="tf-mod-kpi ok"><div class="mk-l">مجمل الربح</div><div class="mk-v">' + money(d.grossProfit) + '</div></div>' +
+        '<div class="tf-mod-kpi ' + (d.netProfit >= 0 ? 'ok' : 'bad') + '"><div class="mk-l">صافي الربح</div><div class="mk-v">' + money(d.netProfit) + '</div></div>' +
+        '<div class="tf-mod-kpi ' + (d.workingCapital >= 0 ? 'ok' : 'bad') + '"><div class="mk-l">رأس المال العامل</div><div class="mk-v">' + money(d.workingCapital) + '</div></div>' +
+        '<div class="tf-mod-kpi"><div class="mk-l">السيولة المتاحة (1001)</div><div class="mk-v">' + money(d.cashBal) + '</div></div>' +
+        '<div class="tf-mod-kpi ' + ((d.ccc || 0) <= 45 ? 'ok' : 'warn') + '"><div class="mk-l">دورة التحول النقدي CCC</div><div class="mk-v">' + (d.ccc === null ? '—' : fmt(d.ccc) + ' يوم') + '</div></div>';
+    }
+
+    if (chartsBox) {
+      var marginBars = [
+        { label: 'هامش مجمل الربح %', value: +(d.grossMargin || 0).toFixed(1), cls: '' },
+        { label: 'هامش الربح التشغيلي %', value: +(d.opMargin || 0).toFixed(1), cls: '' },
+        { label: 'هامش صافي الربح %', value: +(d.netMargin || 0).toFixed(1), cls: 'gold' },
+        { label: 'العائد على الأصول ROA %', value: +(d.roa || 0).toFixed(1), cls: '' },
+        { label: 'العائد على الملكية ROE %', value: +(d.roe || 0).toFixed(1), cls: 'gold' },
+        { label: 'المصروفات التشغيلية %', value: +(d.opexRatio || 0).toFixed(1), cls: 'red' }
+      ];
+      var cccHtml = '<div class="chart-card"><h4>' + icon('reports') + 'تحليل دورة التحول النقدي (Cash Conversion Cycle)</h4>' +
+        '<p class="chart-note">عدد الأيام اللازمة لتحويل المخزون والمبيعات إلى نقدية فعلية بعد خصم فترة ائتمان الموردين</p>' +
+        '<div class="tf-ccc-strip">' +
+          '<div class="tf-ccc-box"><div class="cb-l">+ أيام المخزون (DIO)</div><div class="cb-v">' + (d.dio === null ? '—' : fmt(d.dio)) + '</div></div>' +
+          '<div class="tf-ccc-box"><div class="cb-l">+ أيام التحصيل (DSO)</div><div class="cb-v">' + (d.dso === null ? '—' : fmt(d.dso)) + '</div></div>' +
+          '<div class="tf-ccc-box"><div class="cb-l">− أيام الموردين (DPO)</div><div class="cb-v">' + (d.dpo === null ? '—' : fmt(d.dpo)) + '</div></div>' +
+          '<div class="tf-ccc-box res"><div class="cb-l">= دورة النقد (CCC)</div><div class="cb-v">' + (d.ccc === null ? '—' : fmt(d.ccc) + ' يوم') + '</div></div>' +
+        '</div>' +
+        '<div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">' +
+          '<div style="background:#f8fafc;padding:8px 10px;border-radius:8px;border-right:3px solid #0a1f44"><b>إجمالي الأصول:</b> ' + money(d.totalAssets) + '</div>' +
+          '<div style="background:#f8fafc;padding:8px 10px;border-radius:8px;border-right:3px solid #c9a227"><b>إجمالي الالتزامات:</b> ' + money(d.totalLiab) + '</div>' +
+          '<div style="background:#f8fafc;padding:8px 10px;border-radius:8px;border-right:3px solid #15803d"><b>حقوق الملكية (+الربح):</b> ' + money(d.totalEquity) + '</div>' +
+          '<div style="background:#f8fafc;padding:8px 10px;border-radius:8px;border-right:3px solid #1d4ed8"><b>أرصدة العملاء / الموردين:</b> ' + fmt(d.recvBal) + ' / ' + fmt(d.payBal) + '</div>' +
+        '</div></div>';
+      chartsBox.innerHTML = '<div class="tf-kpi-charts">' +
+        barChart('مقارنة هوامش الربحية والعوائد (%)', 'reports', 'نسب مئوية محسوبة مباشرة من القوائم المالية', marginBars) +
+        cccHtml +
+      '</div>';
+    }
+
+    var activeTab = window.tfKpiActiveTab || 'all';
+    var cats = d.categories.filter(function (c) { return activeTab === 'all' || c.key === activeTab; });
+    cardsBox.innerHTML = cats.map(function (cat) {
+      return '<div class="tf-kpi-cat">' +
+        '<div class="tf-kpi-cat-hd"><h3>' + esc(cat.title) + '</h3><span>' + esc(cat.en) + '</span></div>' +
+        '<div class="tf-kpi-grid">' +
+          cat.items.map(function (it) {
+            return '<div class="tf-ratio-card">' +
+              '<div class="tf-rc-top"><div><div class="tf-rc-name">' + esc(it.name) + '</div><div class="tf-rc-en">' + esc(it.en) + '</div></div>' + statusPill(it.status) + '</div>' +
+              '<div class="tf-rc-val">' + esc(it.val) + '</div>' +
+              '<div class="tf-rc-bar"><div class="tf-rc-fill ' + it.status + '" style="width:' + Math.max(4, Math.min(100, Math.round(it.bar || 0))) + '%"></div></div>' +
+              '<div class="tf-rc-meta"><span>المعيار القياسي:</span><b dir="ltr">' + esc(it.bench) + '</b></div>' +
+              '<div class="tf-rc-formula">' + esc(it.formula) + '</div>' +
+            '</div>';
+          }).join('') +
+        '</div></div>';
+    }).join('');
+  };
+
+  // Printable Approved A4 Report Builder (FIN-KPI-01)
+  window.tfBuildRatiosReportHtml = function (fromDate, toDate) {
+    var d = tfComputeFinancialRatios(fromDate, toDate);
+    var dtRep = toDate || today();
+    var pTxt = (fromDate || toDate) ? ('من ' + (fromDate || 'البداية') + ' إلى ' + dtRep) : ('كامل الفترة حتى ' + dtRep + ' (' + d.daysInPeriod + ' يوم)');
+    var meta = 'التاريخ الهجري: <b>' + hijri(dtRep) + '</b><br>تاريخ التقرير: <b>' + dtRep + ' م</b><br>الفترة: <b>' + esc(pTxt) + '</b><br>العملة: <b>' + curName() + ' (' + curSym() + ')</b>' + barcodeHtml('KPI-' + dtRep.slice(0, 7));
+    var signHtml = '<div class="pdoc-sign"><div><b>إعداد</b>المحلل المالي / المحاسب</div><div><b>مراجعة</b>المراجع المالي</div><div><div class="pdoc-stamp">TechFinance<br>الصحة المالية<br>' + d.healthScore + ' / 100</div></div><div><b>اعتماد</b>الإدارة العليا</div></div>';
+
+    var tablesHtml = d.categories.map(function (cat) {
+      var rows = cat.items.map(function (it) {
+        var stLbl = it.status === 'ok' ? 'قوي ✓' : (it.status === 'warn' ? 'متابعة' : (it.status === 'bad' ? 'تنبيه ⚠' : 'مؤشر'));
+        return '<tr><td style="text-align:right"><b>' + esc(it.name) + '</b><br><small style="color:#64748b">' + esc(it.en) + '</small></td>' +
+          '<td dir="ltr"><b>' + esc(it.val) + '</b></td>' +
+          '<td dir="ltr">' + esc(it.bench) + '</td>' +
+          '<td>' + stLbl + '</td>' +
+          '<td style="text-align:right;font-size:11.5px">' + esc(it.formula) + '</td></tr>';
+      }).join('');
+      return '<h3 style="margin:12px 0 6px;color:#0a1f44">' + esc(cat.title) + ' (' + esc(cat.en) + ')</h3>' +
+        tbl(rows, ['المؤشر / النسبة', 'القيمة الفعلية', 'المعيار القياسي', 'التقييم', 'معادلة الاحتساب']);
+    }).join('');
+
+    return pdocHead('تقرير النسب المالية ومؤشرات الأداء الرئيسية (KPIs)', 'FINANCIAL RATIOS & EXECUTIVE KPIs REPORT', meta, 'reports') +
+      '<div class="tf-rep-kpis">' +
+        '<div class="tf-rep-kpi pos"><div class="k-lbl">مؤشر الصحة المالية</div><div class="k-val">' + d.healthScore + ' / 100</div></div>' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">صافي المبيعات</div><div class="k-val">' + money(d.netSales) + '</div></div>' +
+        '<div class="tf-rep-kpi pos"><div class="k-lbl">صافي الربح</div><div class="k-val">' + money(d.netProfit) + '</div></div>' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">رأس المال العامل</div><div class="k-val">' + money(d.workingCapital) + '</div></div>' +
+      '</div>' +
+      tablesHtml + signHtml + pdocFoot('FIN-KPI-01');
+  };
+
+  window.tfPrintRatiosReport = function () {
+    var f = (document.getElementById('kpiFrom') || {}).value || '';
+    var tTo = (document.getElementById('kpiTo') || {}).value || '';
+    printHtml(tfBuildRatiosReportHtml(f, tTo));
+  };
+
+  window.tfDownloadRatiosReport = function () {
+    var f = (document.getElementById('kpiFrom') || {}).value || '';
+    var tTo = (document.getElementById('kpiTo') || {}).value || '';
+    downloadDocHtml('تقرير النسب المالية ومؤشرات الأداء KPIs', tfBuildRatiosReportHtml(f, tTo), 'TechFinance-Financial-Ratios-KPIs');
+  };
+
+  // Register Report #19 (ratiosRep) in Reports Center
+  if (typeof tfRenderSelectedReport === 'function' && !tfRenderSelectedReport.__tfV6Kpi) {
+    var _origRepV6 = tfRenderSelectedReport;
+    tfRenderSelectedReport = function () {
+      if (tfRepState.type !== 'ratiosRep') return _origRepV6();
+      var stage = document.getElementById('tfReportStage');
+      if (!stage) return;
+      stage.innerHTML = tfBuildRatiosReportHtml(tfRepState.from, tfRepState.to);
+    };
+    tfRenderSelectedReport.__tfV6Kpi = true;
+  }
+
+  // Hook into render() so KPIs update live after every invoice, voucher, journal, stocktake, or FX revaluation!
+  if (typeof render === 'function' && !render.__tfV6Kpi) {
+    var _origRenderV6 = render;
+    render = function () {
+      var r = _origRenderV6.apply(this, arguments);
+      try { tfRenderRatiosKpis(); } catch (e) {}
+      return r;
+    };
+    render.__tfV6Kpi = true;
+  }
+
+  try { tfRenderRatiosKpis(); } catch (e) {}
+})();
+
+
+
+/* =====================================================================
+   TechFinance Web v7: 10 Accountant, Accounting Manager & CFO Forms
+   Integrated cleanly inside Reports Center (#reports) — Approved A4 FIN-*
+   ===================================================================== */
+(function () {
+  if (window.__tfV7MgmtForms) return;
+  window.__tfV7MgmtForms = true;
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.tf-form-ctrl-bar{background:#f8fafc;border:1px solid #cbd5e1;border-right:4px solid #c9a227;border-radius:10px;padding:12px 14px;margin:0 0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}' +
+    '.tf-form-ctrl-bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#0a1f44;margin:0}' +
+    '.tf-form-ctrl-bar input,.tf-form-ctrl-bar select{padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;font-size:12.5px;background:#fff}' +
+    '.tf-cfo-box{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}' +
+    '.tf-cfo-panel{background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px}' +
+    '.tf-cfo-panel h4{margin:0 0 8px;color:#0a1f44;font-size:13.5px;border-bottom:2px solid #c9a227;padding-bottom:5px}' +
+    '.tf-cfo-panel ul{margin:0;padding-right:18px;font-size:12.5px;line-height:1.75}' +
+    '@media(max-width:700px){.tf-cfo-box{grid-template-columns:1fr}}' +
+    '@media print{.tf-form-ctrl-bar,.no-print{display:none !important}}';
+  document.head.appendChild(css);
+
+  // Interactive form state (persists within session while filling & printing)
+  window.tfMgmtState = {
+    // Cash Count Denominations
+    cashDenoms: { 500: 0, 200: 0, 100: 0, 50: 0, 20: 0, 10: 0, 5: 0, 1: 0, coins: 0 },
+    cashKeeper: 'أمين الصندوق الرئيسي',
+    // Debit/Credit Note
+    noteKind: 'credit', noteParty: '', noteInvRef: '', noteAmt: 1500, noteReason: 'خصم تجاري / تسوية فروق أسعار',
+    // Advance / Custody
+    custodyMode: 'advance', custodyEmp: '', custodyAmt: 5000, custodySpent: 4200, custodyPurpose: 'عهدة مصروفات تشغيلية ومشتريات عاجلة',
+    // Procurement PR/PO/GRN
+    procMode: 'po', procSupplier: '', procDept: 'التشغيل والمخازن', procDelivery: 'المخزن الرئيسي', procPayTerms: 'آجل 30 يوم',
+    // Balance Confirmation
+    bcKind: 'customers', bcParty: '', bcAuditor: 'مكتب المراجعة المالية والرقابة الداخلية',
+    // Budget vs Actual (target % multipliers or editable values)
+    budget: { sales: 0, cogs: 0, payroll: 0, opex: 0, dep: 0, other: 0 },
+    // CFO Payment Authorization
+    paPayee: '', paCategory: 'دفعة لمورد', paCenter: 'التشغيل', paAmt: 25000, paReason: 'سداد مستحقات توريد بضاعة / مصروف معتمد', paDecision: 'معتمد للصرف'
+  };
+
+  window.tfUpdMgmt = function (key, val) {
+    window.tfMgmtState[key] = val;
+    tfRenderSelectedReport();
+  };
+  window.tfUpdDenom = function (dKey, val) {
+    window.tfMgmtState.cashDenoms[dKey] = Math.max(0, +val || 0);
+    tfRenderSelectedReport();
+  };
+  window.tfUpdBudget = function (bKey, val) {
+    window.tfMgmtState.budget[bKey] = Math.max(0, +val || 0);
+    tfRenderSelectedReport();
+  };
+
+  var v7Keys = [
+    'finCashCountRep', 'finNotesRep', 'finCustodyRep', 'finProcureRep',
+    'finClosingCheckRep', 'finBalanceConfirmRep', 'finAuditReviewRep',
+    'finCfoPackRep', 'finBudgetVarRep', 'finPayAuthRep'
+  ];
+
+  function renderV7Form(tp) {
+    var s = window.tfMgmtState;
+    var t = totals();
+    var dtRep = tfRepState.to || today();
+    var pTxt = tfRepPeriodLabel();
+    var metaBase = 'التاريخ الهجري: <b>' + hijri(dtRep) + '</b><br>التاريخ: <b>' + dtRep + ' م</b><br>الفترة: <b>' + esc(pTxt) + '</b><br>العملة: <b>' + curName() + ' (' + curSym() + ')</b>';
+    var tfq = function (amt) { return (typeof tafqeet === 'function' && amt > 0) ? tafqeet(amt) : '—'; };
+
+    // 1) محضر جرد الخزينة والصندوق (FIN-CC-02)
+    if (tp === 'finCashCountRep') {
+      var bookCash = accountBalance(findAccount('1001') || { code: '1001', system: 'cash' }, t);
+      var ds = [
+        ['500', 500, 'فئة 500'], ['200', 200, 'فئة 200'], ['100', 100, 'فئة 100'],
+        ['50', 50, 'فئة 50'], ['20', 20, 'فئة 20'], ['10', 10, 'فئة 10'],
+        ['5', 5, 'فئة 5'], ['1', 1, 'فئة 1']
+      ];
+      var physTotal = (+s.cashDenoms.coins || 0);
+      var rows = ds.map(function (d) {
+        var cnt = +s.cashDenoms[d[0]] || 0;
+        var sub = cnt * d[1];
+        physTotal += sub;
+        return '<tr><td><b>' + d[2] + ' ' + curSym() + '</b></td>' +
+          '<td class="no-print"><input type="number" min="0" style="width:80px;text-align:center" value="' + cnt + '" onchange="tfUpdDenom(\'' + d[0] + '\',this.value)"></td>' +
+          '<td>' + fmt(cnt) + '</td><td><b>' + fmt(sub) + '</b></td></tr>';
+      }).join('') +
+      '<tr><td><b>عملات معدنية / هللات</b></td>' +
+        '<td class="no-print"><input type="number" min="0" step="0.01" style="width:80px;text-align:center" value="' + (+s.cashDenoms.coins || 0) + '" onchange="tfUpdDenom(\'coins\',this.value)"></td>' +
+        '<td>—</td><td><b>' + fmt(+s.cashDenoms.coins || 0) + '</b></td></tr>';
+      var diff = +(physTotal - bookCash).toFixed(2);
+      var diffLbl = Math.abs(diff) < 0.01 ? 'مطابق تمامًا ✓' : (diff > 0 ? 'زيادة بالصندوق (+' + money(diff) + ')' : 'عجز بالصندوق (' + money(diff) + ')');
+      var ctrl = '<div class="tf-form-ctrl-bar no-print">' +
+        '<label>أمين الصندوق<input value="' + esc(s.cashKeeper) + '" onchange="tfUpdMgmt(\'cashKeeper\',this.value)"></label>' +
+        '<div style="display:flex;align-items:flex-end"><button type="button" class="btn2" onclick="var b=Math.max(0,Math.floor(accountBalance(findAccount(\'1001\'),totals())));tfMgmtState.cashDenoms={500:Math.floor(b/500),200:Math.floor((b%500)/200),100:Math.floor((b%200)/100),50:Math.floor((b%100)/50),20:Math.floor((b%50)/20),10:Math.floor((b%20)/10),5:Math.floor((b%10)/5),1:Math.floor(b%5),coins:+(Math.max(0,accountBalance(findAccount(\'1001\'),totals()))-b).toFixed(2)};tfRenderSelectedReport()">⚡ مطابقة سريعة بالرصيد الدفتري</button></div>' +
+      '</div>';
+      return ctrl +
+        pdocHead('محضر جرد الخزينة والصندوق الفعلي', 'DAILY CASH COUNT CERTIFICATE', metaBase + barcodeHtml('CC2-' + dtRep.slice(0, 7)), 'bank') +
+        '<div class="tf-rep-kpis">' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الرصيد الدفتري (1001)</div><div class="k-val">' + money(bookCash) + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي الجرد الفعلي</div><div class="k-val">' + money(physTotal) + '</div></div>' +
+          '<div class="tf-rep-kpi ' + (Math.abs(diff) < 0.01 ? 'pos' : 'neg') + '"><div class="k-lbl">الفرق (الزيادة / العجز)</div><div class="k-val">' + money(diff) + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">أمين الصندوق</div><div class="k-val" style="font-size:14px">' + esc(s.cashKeeper) + '</div></div>' +
+        '</div>' +
+        tbl(rows + '<tr class="total"><td colspan="3">إجمالي الجرد الفعلي (' + esc(diffLbl) + ')</td><td>' + money(physTotal) + '</td></tr>',
+        ['الفئة النقدية', 'إدخال العدد', 'العدد الفعلي', 'الإجمالي (' + curSym() + ')']) +
+        '<p style="margin:10px 0;font-size:13px"><b>إقرار:</b> تم جرد الصندوق الفعلي بحضور اللجنة الموقعة أدناه ومطابقته مع رصيد الدفاتر الحسابية بتاريخ <b>' + dtRep + '</b>، والنتيجة: <b>' + esc(diffLbl) + '</b>.</p>' +
+        '<div class="pdoc-sign"><div><b>أمين الصندوق</b>' + esc(s.cashKeeper) + '</div><div><b>عضو لجنة الجرد</b>المحاسب</div><div><b>مدير الحسابات</b></div><div><b>المدير المالي</b></div></div>' +
+        pdocFoot('FIN-CC-02');
+    }
+
+    // 2) إشعار مدين / إشعار دائن (FIN-DN/CN-01)
+    if (tp === 'finNotesRep') {
+      var isCredit = s.noteKind === 'credit';
+      var list = isCredit ? (db.customers || []) : (db.suppliers || []);
+      if (!s.noteParty && list.length) s.noteParty = list[0];
+      var amt = Math.max(0, +s.noteAmt || 0);
+      var taxRate = (+db.vatRate || 15) / 100;
+      var netAmt = +(amt / (1 + taxRate)).toFixed(2);
+      var vatAmt = +(amt - netAmt).toFixed(2);
+      var ctrl = '<div class="tf-form-ctrl-bar no-print">' +
+        '<label>نوع الإشعار<select onchange="tfUpdMgmt(\'noteKind\',this.value)"><option value="credit"' + (isCredit ? ' selected' : '') + '>إشعار دائن لعميل (Credit Note)</option><option value="debit"' + (!isCredit ? ' selected' : '') + '>إشعار مدين لمورد (Debit Note)</option></select></label>' +
+        '<label>' + (isCredit ? 'العميل' : 'المورد') + '<select onchange="tfUpdMgmt(\'noteParty\',this.value)">' + list.map(function (n) { return '<option value="' + esc(n) + '"' + (n === s.noteParty ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' +
+        '<label>مرجع الفاتورة<input value="' + esc(s.noteInvRef) + '" placeholder="مثال: INV-1001" onchange="tfUpdMgmt(\'noteInvRef\',this.value)"></label>' +
+        '<label>المبلغ شامل الضريبة<input type="number" step="0.01" value="' + amt + '" onchange="tfUpdMgmt(\'noteAmt\',this.value)"></label>' +
+        '<label style="grid-column:1/-1">سبب إصدار الإشعار<input value="' + esc(s.noteReason) + '" onchange="tfUpdMgmt(\'noteReason\',this.value)"></label>' +
+      '</div>';
+      var titleAr = isCredit ? 'إشعار دائن (تخفيض رصيد عميل)' : 'إشعار مدين (مطالبة / خصم على مورد)';
+      var titleEn = isCredit ? 'CREDIT NOTE — FIN-CN-01' : 'DEBIT NOTE — FIN-DN-01';
+      var drAcc = isCredit ? '4003 — مرتجعات / خصم مسموح به' : '2001 — الموردون (' + esc(s.noteParty) + ')';
+      var crAcc = isCredit ? '1101 — العملاء (' + esc(s.noteParty) + ')' : '5001 — خصم مكتسب / تسوية مشتريات';
+      return ctrl +
+        pdocHead(titleAr, titleEn, metaBase + barcodeHtml((isCredit ? 'CN-' : 'DN-') + dtRep.slice(0, 7)), 'invoices') +
+        '<div class="tf-rep-kpis">' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الطرف</div><div class="k-val" style="font-size:15px">' + esc(s.noteParty || '—') + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الصافي قبل الضريبة</div><div class="k-val">' + money(netAmt) + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الضريبة (' + fmt(db.vatRate || 15) + '%)</div><div class="k-val">' + money(vatAmt) + '</div></div>' +
+          '<div class="tf-rep-kpi pos"><div class="k-lbl">إجمالي الإشعار</div><div class="k-val">' + money(amt) + '</div></div>' +
+        '</div>' +
+        tbl(
+          '<tr><td style="text-align:right">' + esc(s.noteReason) + (s.noteInvRef ? ' — مرجع: ' + esc(s.noteInvRef) : '') + '</td><td>' + fmt(netAmt) + '</td><td>' + fmt(vatAmt) + '</td><td><b>' + fmt(amt) + '</b></td></tr>' +
+          '<tr class="total"><td colspan="3">المبلغ بالحروف: ' + esc(tfq(amt)) + '</td><td>' + money(amt) + '</td></tr>',
+          ['البيان والسبب', 'الصافي', 'الضريبة', 'الإجمالي']
+        ) +
+        '<h4 style="margin:12px 0 6px;color:#0a1f44">التوجيه المحاسبي المعتمد</h4>' +
+        tbl('<tr><td style="text-align:right">' + drAcc + '</td><td>' + fmt(amt) + '</td><td>—</td></tr><tr><td style="text-align:right">' + crAcc + '</td><td>—</td><td>' + fmt(amt) + '</td></tr>', ['الحساب', 'مدين', 'دائن']) +
+        '<div class="pdoc-sign"><div><b>إعداد</b>المحاسب</div><div><b>مراجعة</b>مدير الحسابات</div><div><b>اعتماد</b>المدير المالي</div><div><b>استلام الطرف</b></div></div>' +
+        pdocFoot(isCredit ? 'FIN-CN-01' : 'FIN-DN-01');
+    }
+
+    // 3) طلب سلفة / استلام عهدة / تسوية عهدة (FIN-CS-02)
+    if (tp === 'finCustodyRep') {
+      var emps = db.employees || [];
+      if (!s.custodyEmp && emps.length) s.custodyEmp = emps[0];
+      var liveBal = s.custodyEmp ? employeeCustody(s.custodyEmp) : 0;
+      var amt = Math.max(0, +s.custodyAmt || 0);
+      var spent = Math.max(0, +s.custodySpent || 0);
+      var rem = +(amt - spent).toFixed(2);
+      var titles = { advance: ['نموذج طلب سلفة موظف', 'EMPLOYEE ADVANCE REQUEST'], receive: ['سند استلام عهدة مالية', 'PETTY CASH / CUSTODY RECEIPT'], settle: ['محضر تسوية وتصفية عهدة مالية', 'CUSTODY SETTLEMENT STATEMENT'] };
+      var curT = titles[s.custodyMode] || titles.advance;
+      var ctrl = '<div class="tf-form-ctrl-bar no-print">' +
+        '<label>نوع النموذج<select onchange="tfUpdMgmt(\'custodyMode\',this.value)"><option value="advance"' + (s.custodyMode === 'advance' ? ' selected' : '') + '>طلب سلفة موظف</option><option value="receive"' + (s.custodyMode === 'receive' ? ' selected' : '') + '>سند استلام عهدة</option><option value="settle"' + (s.custodyMode === 'settle' ? ' selected' : '') + '>محضر تسوية وتصفية عهدة</option></select></label>' +
+        '<label>الموظف<select onchange="tfUpdMgmt(\'custodyEmp\',this.value)">' + (emps.length ? emps : ['موظف 1']).map(function (e) { return '<option value="' + esc(e) + '"' + (e === s.custodyEmp ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></label>' +
+        '<label>مبلغ السلفة / العهدة<input type="number" value="' + amt + '" onchange="tfUpdMgmt(\'custodyAmt\',this.value)"></label>' +
+        (s.custodyMode === 'settle' ? '<label>إجمالي الفواتير والمصروف الفعلي<input type="number" value="' + spent + '" onchange="tfUpdMgmt(\'custodySpent\',this.value)"></label>' : '') +
+        '<label style="grid-column:1/-1">الغرض / البيان<input value="' + esc(s.custodyPurpose) + '" onchange="tfUpdMgmt(\'custodyPurpose\',this.value)"></label>' +
+      '</div>';
+      var bodyTbl = s.custodyMode === 'settle'
+        ? tbl('<tr><td style="text-align:right">أصل مبلغ العهدة المستلمة</td><td>' + money(amt) + '</td></tr>' +
+              '<tr><td style="text-align:right">يُخصم: إجمالي المصروفات المؤيدة بمستندات</td><td>(' + money(spent) + ')</td></tr>' +
+              '<tr class="total"><td style="text-align:right">' + (rem >= 0 ? 'المتبقي الواجب رده للصندوق' : 'المستحق صرفه للموظف (تجاوز العهدة)') + '</td><td>' + money(Math.abs(rem)) + '</td></tr>', ['بيان تسوية العهدة', 'المبلغ'])
+        : tbl('<tr><td style="text-align:right">اسم الموظف</td><td><b>' + esc(s.custodyEmp || '—') + '</b></td></tr>' +
+              '<tr><td style="text-align:right">رصيد العهدة الحالي بالدفاتر (1105)</td><td>' + money(liveBal) + '</td></tr>' +
+              '<tr><td style="text-align:right">المبلغ المطلوب / المستلم</td><td><b>' + money(amt) + '</b></td></tr>' +
+              '<tr><td style="text-align:right">المبلغ بالحروف</td><td>' + esc(tfq(amt)) + '</td></tr>' +
+              '<tr><td style="text-align:right">الغرض التفصيلي</td><td>' + esc(s.custodyPurpose) + '</td></tr>', ['البيان', 'التفاصيل']);
+      return ctrl +
+        pdocHead(curT[0], curT[1], metaBase + barcodeHtml('CS2-' + dtRep.slice(0, 7)), 'payroll') +
+        bodyTbl +
+        '<div class="pdoc-sign"><div><b>الموظف / المستلم</b>' + esc(s.custodyEmp || '') + '</div><div><b>المحاسب</b></div><div><b>مدير الحسابات</b></div><div><b>اعتماد المدير المالي</b></div></div>' +
+        pdocFoot('FIN-CS-02');
+    }
+
+    // 4) دورة المشتريات: طلب شراء PR / أمر شراء PO / محضر استلام بضاعة GRN (FIN-PO-01)
+    if (tp === 'finProcureRep') {
+      var sups = db.suppliers || [];
+      if (!s.procSupplier && sups.length) s.procSupplier = sups[0];
+      var titles = { pr: ['طلب شراء داخلي', 'PURCHASE REQUISITION (PR)'], po: ['أمر شراء معتمد للمورد', 'PURCHASE ORDER (PO)'], grn: ['محضر فحص واستلام بضاعة', 'GOODS RECEIVED NOTE (GRN)'] };
+      var curT = titles[s.procMode] || titles.po;
+      var lastP = (db.purchases || []).slice().reverse().find(function (p) { return !s.procSupplier || norm(p.name) === norm(s.procSupplier); }) || (db.purchases || [])[0];
+      var pLines = lastP ? linesOf(lastP) : [{ item: 'صنف تجريبي أ', qty: 10, price: 50 }];
+      var pTot = pLines.reduce(function (a, l) { return a + (+l.qty || 0) * (+l.price || 0); }, 0);
+      var ctrl = '<div class="tf-form-ctrl-bar no-print">' +
+        '<label>نوع المستند<select onchange="tfUpdMgmt(\'procMode\',this.value)"><option value="pr"' + (s.procMode === 'pr' ? ' selected' : '') + '>طلب شراء داخلي (PR)</option><option value="po"' + (s.procMode === 'po' ? ' selected' : '') + '>أمر شراء معتمد (PO)</option><option value="grn"' + (s.procMode === 'grn' ? ' selected' : '') + '>محضر استلام بضاعة (GRN)</option></select></label>' +
+        '<label>المورد<select onchange="tfUpdMgmt(\'procSupplier\',this.value)">' + (sups.length ? sups : ['مورد رئيسي']).map(function (x) { return '<option value="' + esc(x) + '"' + (x === s.procSupplier ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
+        '<label>الإدارة الطالبة<input value="' + esc(s.procDept) + '" onchange="tfUpdMgmt(\'procDept\',this.value)"></label>' +
+        '<label>مكان التسليم<input value="' + esc(s.procDelivery) + '" onchange="tfUpdMgmt(\'procDelivery\',this.value)"></label>' +
+        '<label>شروط الدفع<input value="' + esc(s.procPayTerms) + '" onchange="tfUpdMgmt(\'procPayTerms\',this.value)"></label>' +
+      '</div>';
+      var rows = pLines.map(function (l, i) {
+        return '<tr><td>' + (i + 1) + '</td><td style="text-align:right"><b>' + esc(l.item) + '</b></td><td>' + fmt(l.qty) + '</td><td>' + fmt(l.price) + '</td><td><b>' + fmt((+l.qty || 0) * (+l.price || 0)) + '</b></td><td>مطابق للمواصفات</td></tr>';
+      }).join('');
+      return ctrl +
+        pdocHead(curT[0], curT[1], metaBase + barcodeHtml(s.procMode.toUpperCase() + '-' + dtRep.slice(0, 7)), 'suppliers') +
+        '<div class="tf-rep-kpis">' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">المورد</div><div class="k-val" style="font-size:14px">' + esc(s.procSupplier || '—') + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الإدارة الطالبة</div><div class="k-val" style="font-size:14px">' + esc(s.procDept) + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">مكان التسليم</div><div class="k-val" style="font-size:14px">' + esc(s.procDelivery) + '</div></div>' +
+          '<div class="tf-rep-kpi pos"><div class="k-lbl">إجمالي القيمة</div><div class="k-val">' + money(pTot) + '</div></div>' +
+        '</div>' +
+        tbl(rows + '<tr class="total"><td colspan="4">الإجمالي بالحروف: ' + esc(tfq(pTot)) + ' — شروط الدفع: ' + esc(s.procPayTerms) + '</td><td>' + money(pTot) + '</td><td>—</td></tr>',
+        ['#', 'الصنف والبيان', 'الكمية', 'سعر الوحدة', 'الإجمالي', 'حالة الفحص']) +
+        '<div class="pdoc-sign"><div><b>طالب الشراء</b>' + esc(s.procDept) + '</div><div><b>أمين المخزن</b></div><div><b>مدير الحسابات</b></div><div><b>اعتماد المدير المالي</b></div></div>' +
+        pdocFoot('FIN-PO-01');
+    }
+
+    // 5) قائمة التحقق والاعتماد للإقفال الشهري والسنوي — مدير الحسابات (FIN-CL-01)
+    if (tp === 'finClosingCheckRep') {
+      var accs = trialAccounts();
+      var td = accs.filter(function (r) { return r[1] > 0; }).reduce(function (a, r) { return a + r[1]; }, 0);
+      var tc = accs.filter(function (r) { return r[1] < 0; }).reduce(function (a, r) { return a - r[1]; }, 0);
+      var tbOk = Math.abs(td - tc) < 0.01;
+      var custSub = (db.customers || []).reduce(function (a, n) { return a + partyBalance(n, 'customers'); }, 0);
+      var custCtrl = accountBalance(findAccount('1101') || { code: '1101', system: 'recv' }, t);
+      var custOk = Math.abs(custSub - custCtrl) < 0.01;
+      var supSub = (db.suppliers || []).reduce(function (a, n) { return a + partyBalance(n, 'suppliers'); }, 0);
+      var supCtrl = -accountBalance(findAccount('2001') || { code: '2001', system: 'payables' }, t);
+      var supOk = Math.abs(supSub - supCtrl) < 0.01;
+      var invCtrl = accountBalance(findAccount('1102') || { code: '1102', system: 'invValue' }, t);
+      var invOk = Math.abs(t.invValue - invCtrl) < 0.01;
+      var bk = bankCalc(t), bkOk = Math.abs(bk.diff) < 0.01;
+      var pendChq = (db.vouchers || []).filter(function (v) { return v.type.startsWith('cheque') && v.status === 'pending'; }).length;
+      var hasDep = (db.journals || []).some(function (j) { return (j.note || '').indexOf('إهلاك') >= 0; });
+      var hasPay = (db.payroll || []).length > 0;
+      var vatObj = vatCalc(t);
+      var openCustody = Math.abs(t.custody || 0);
+
+      var checks = [
+        ['1', 'اتزان ميزان المراجعة العام (مدين = دائن)', tbOk, tbOk ? 'متوازن (' + money(td) + ')' : 'فرق ' + money(td - tc)],
+        ['2', 'مطابقة ذمم العملاء مع حساب التحكم (1101)', custOk, custOk ? 'مطابق (فرق 0)' : 'فرق ' + money(custSub - custCtrl)],
+        ['3', 'مطابقة ذمم الموردين مع حساب التحكم (2001)', supOk, supOk ? 'مطابق (فرق 0)' : 'فرق ' + money(supSub - supCtrl)],
+        ['4', 'مطابقة قيمة المخزون مع حساب التحكم (1102)', invOk, invOk ? 'مطابق (' + money(invCtrl) + ')' : 'فرق ' + money(t.invValue - invCtrl)],
+        ['5', 'مطابقة وتسوية الحساب البنكي الشهري', bkOk, bkOk ? 'فرق التسوية 0' : 'فرق تسوية ' + money(bk.diff)],
+        ['6', 'مراجعة الشيكات الآجلة قيد التحصيل / الصرف', pendChq === 0, pendChq === 0 ? 'لا شيكات معلقة' : pendChq + ' شيك قيد المتابعة'],
+        ['7', 'ترحيل قيد إهلاك الأصول الثابتة للفترة', hasDep, hasDep ? 'مرحل في اليومية' : 'تحقق من ترحيل إهلاك الشهر'],
+        ['8', 'إعداد وترحيل مسير الرواتب والأجور', hasPay, hasPay ? (db.payroll.length + ' سجل رواتب') : 'لم يُرحل مسير بعد'],
+        ['9', 'مراجعة صافي ضريبة القيمة المضافة VAT', true, 'صافي الضريبة: ' + money(vatObj.net)],
+        ['10', 'جرد ومراجعة عهد الموظفين المفتوحة (1105)', openCustody < 0.01, openCustody < 0.01 ? 'مصفاة بالكامل' : 'رصيد عهد مفتوحة: ' + money(openCustody)],
+        ['11', 'مراجعة القيود اليدوية وسجل التدقيق', true, (db.journals || []).length + ' قيد | ' + (db.audit || []).length + ' عملية تدقيق'],
+        ['12', 'الأشهر المقفلة وحماية الفترات المغلقة', (db.closedMonths || []).length > 0, (db.closedMonths || []).length ? ('مقفل: ' + db.closedMonths.join('، ')) : 'لا توجد أشهر مقفلة بعد']
+      ];
+      var passCnt = checks.filter(function (c) { return c[2]; }).length;
+      var rows = checks.map(function (c) {
+        return '<tr><td><b>' + c[0] + '</b></td><td style="text-align:right"><b>' + esc(c[1]) + '</b></td><td>' + (c[2] ? badge('مكتمل ✓', 'ok') : badge('يتطلب مراجعة', 'warn')) + '</td><td style="text-align:right">' + esc(c[3]) + '</td></tr>';
+      }).join('');
+      return pdocHead('قائمة التحقق والاعتماد للإقفال الشهري والسنوي', 'ACCOUNTING MANAGER CLOSING CHECKLIST', metaBase + barcodeHtml('CL-' + dtRep.slice(0, 7)), 'close') +
+        '<div class="tf-rep-kpis">' +
+          '<div class="tf-rep-kpi pos"><div class="k-lbl">بنود مكتملة آليًا</div><div class="k-val">' + passCnt + ' / 12</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">نسبة الجاهزية للإقفال</div><div class="k-val">' + Math.round(passCnt * 100 / 12) + '%</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الأشهر المقفلة</div><div class="k-val">' + (db.closedMonths || []).length + '</div></div>' +
+        '</div>' +
+        tbl(rows, ['#', 'بند الرقابة والإقفال المحاسبي', 'الحالة الآلية', 'النتيجة والملاحظة الفعلية']) +
+        '<div class="pdoc-sign"><div><b>المحاسب المسؤول</b></div><div><b>اعتماد مدير الحسابات</b></div><div><div class="pdoc-stamp">TechFinance<br>جاهزية الإقفال<br>' + Math.round(passCnt * 100 / 12) + '%</div></div><div><b>اعتماد المدير المالي</b></div></div>' +
+        pdocFoot('FIN-CL-01');
+    }
+
+    // 6) خطاب مصادقة رصيد (عميل / مورد) — مدير الحسابات والمراجع (FIN-BC-01)
+    if (tp === 'finBalanceConfirmRep') {
+      var isCust = s.bcKind === 'customers';
+      var list = isCust ? (db.customers || []) : (db.suppliers || []);
+      if (!s.bcParty || list.indexOf(s.bcParty) < 0) s.bcParty = list[0] || '';
+      var bal = s.bcParty ? partyBalance(s.bcParty, s.bcKind) : 0;
+      var ctrl = '<div class="tf-form-ctrl-bar no-print">' +
+        '<label>النوع<select onchange="tfUpdMgmt(\'bcKind\',this.value)"><option value="customers"' + (isCust ? ' selected' : '') + '>مصادقة رصيد عميل</option><option value="suppliers"' + (!isCust ? ' selected' : '') + '>مصادقة رصيد مورد</option></select></label>' +
+        '<label>' + (isCust ? 'اختر العميل' : 'اختر المورد') + '<select onchange="tfUpdMgmt(\'bcParty\',this.value)">' + list.map(function (n) { return '<option value="' + esc(n) + '"' + (n === s.bcParty ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' +
+        '<label>جهة المراجعة / القسم<input value="' + esc(s.bcAuditor) + '" onchange="tfUpdMgmt(\'bcAuditor\',this.value)"></label>' +
+      '</div>';
+      var nature = isCust ? (bal >= 0 ? 'مدين (مستحق لصالحنا)' : 'دائن (رصيد لصالحكم)') : (bal >= 0 ? 'دائن (مستحق لصالحكم)' : 'مدين (رصيد لصالحنا)');
+      return ctrl +
+        pdocHead('خطاب مصادقة على رصيد حساب', 'BALANCE CONFIRMATION LETTER', metaBase + barcodeHtml('BC-' + dtRep.slice(0, 7)), 'forms') +
+        '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:16px 18px;line-height:1.9;font-size:13.5px">' +
+          '<p><b>السادة / ' + esc(s.bcParty || '—') + ' المحترمين،</b></p>' +
+          '<p>السلام عليكم ورحمة الله وبركاته،،،</p>' +
+          '<p>لأغراض المراجعة الدورية ومطابقة الحسابات لدى <b>' + esc(db.company || 'شركتنا') + '</b> وإشراف <b>' + esc(s.bcAuditor) + '</b>، نرجو منكم التكرم بمراجعة وتأكيد صحة رصيد حسابكم الظاهر في دفاترنا كما في تاريخ <b>' + dtRep + ' م</b> وفق البيانات التالية:</p>' +
+          tbl(
+            '<tr><td style="text-align:right"><b>اسم الطرف</b></td><td>' + esc(s.bcParty || '—') + ' (' + (isCust ? 'عميل' : 'مورد') + ')</td></tr>' +
+            '<tr><td style="text-align:right"><b>الرصيد كما في ' + dtRep + '</b></td><td><b style="font-size:16px">' + money(Math.abs(bal)) + '</b> — ' + nature + '</td></tr>' +
+            '<tr><td style="text-align:right"><b>المبلغ بالحروف</b></td><td>' + esc(tfq(Math.abs(bal))) + '</td></tr>',
+            ['البيان', 'القيمة المعتمدة بالدفاتر']
+          ) +
+          '<div style="margin-top:14px;border:1.5px dashed #0a1f44;border-radius:8px;padding:12px 14px;background:#fff">' +
+            '<b>قسيمة رد المصادقة (تُعبأ وتُختم من الطرف الآخر):</b><br>' +
+            '☐ نؤكد صحة ومطابقة الرصيد المذكور أعلاه كما في ' + dtRep + '.<br>' +
+            '☐ لا نوافق على الرصيد المذكور، والرصيد الصحيح لدينا هو: (...........................) مع إرفاق كشف الفروقات.<br>' +
+            '<div style="display:flex;justify-content:space-between;margin-top:14px"><span>الاسم والصفة: ............................</span><span>التوقيع والختم الرسمي: ............................</span><span>التاريخ: ..../..../202..</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pdoc-sign"><div><b>المحاسب</b></div><div><b>مدير الحسابات</b></div><div><b>المدير المالي</b></div></div>' +
+        pdocFoot('FIN-BC-01');
+    }
+
+    // 7) تقرير المراجعة الداخلية وسجل التدقيق والرقابة (FIN-AU-01)
+    if (tp === 'finAuditReviewRep') {
+      var logs = (db.audit || []).slice(-35).reverse();
+      var bigTx = [].concat(
+        (db.sales || []).map(function (x) { return { kind: 'فاتورة بيع #' + (x.no || x.id), date: x.date, party: x.name, amt: +x.total || 0 }; }),
+        (db.purchases || []).map(function (x) { return { kind: 'فاتورة شراء #' + (x.no || x.id), date: x.date, party: x.name, amt: +x.total || 0 }; }),
+        (db.vouchers || []).map(function (v) { return { kind: vn[v.type] || v.type, date: v.date, party: v.name, amt: +v.amt || 0 }; })
+      ).sort(function (a, b) { return b.amt - a.amt; }).slice(0, 8);
+      var bigRows = bigTx.map(function (x, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(x.date || '') + '</td><td>' + esc(x.kind) + '</td><td style="text-align:right">' + esc(x.party) + '</td><td><b>' + money(x.amt) + '</b></td></tr>';
+      }).join('');
+      var logRows = logs.map(function (a) {
+        return '<tr><td dir="ltr">' + esc(a.at || '') + '</td><td>' + esc(a.user || '') + '</td><td><b>' + esc(a.action || '') + '</b></td><td style="text-align:right">' + esc(a.detail || '') + '</td></tr>';
+      }).join('');
+      return pdocHead('تقرير المراجعة الداخلية وسجل التدقيق والرقابة', 'INTERNAL AUDIT & CONTROL REVIEW', metaBase + barcodeHtml('AU-' + dtRep.slice(0, 7)), 'permissions') +
+        '<div class="tf-rep-kpis">' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي عمليات التدقيق</div><div class="k-val">' + (db.audit || []).length + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">القيود اليدوية المرحّلة</div><div class="k-val">' + (db.journals || []).length + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">المستخدمون المسجلون</div><div class="k-val">' + (db.users || []).length + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الأشهر المقفلة</div><div class="k-val">' + (db.closedMonths || []).length + '</div></div>' +
+        '</div>' +
+        '<h4 style="margin:10px 0 6px;color:#0a1f44">أعلى 8 حركات مالية قيمةً (عينة المراجعة الجوهرية)</h4>' +
+        tbl(bigRows || '<tr><td colspan="5">لا توجد حركات</td></tr>', ['#', 'التاريخ', 'نوع المستند', 'الطرف', 'القيمة']) +
+        '<h4 style="margin:12px 0 6px;color:#0a1f44">سجل التدقيق والعمليات (آخر 35 إجراء)</h4>' +
+        tbl(logRows || '<tr><td colspan="4">لا توجد سجلات تدقيق</td></tr>', ['التوقيت', 'المستخدم', 'الإجراء', 'التفاصيل']) +
+        '<div class="pdoc-sign"><div><b>المراجع الداخلي</b></div><div><b>مدير الحسابات</b></div><div><b>المدير المالي</b></div></div>' +
+        pdocFoot('FIN-AU-01');
+    }
+
+    // 8) التقرير التنفيذي الشهري لمجلس الإدارة — CFO Executive Pack (FIN-CFO-01)
+    if (tp === 'finCfoPackRep') {
+      var r = tfComputeFinancialRatios(tfRepState.from, tfRepState.to);
+      var strengths = [], alerts = [];
+      if (r.netProfit > 0) strengths.push('تحقيق صافي ربح إيجابي بقيمة ' + money(r.netProfit) + ' وبهامش صافي ' + fmt(r.netMargin || 0) + '%.');
+      else alerts.push('تسجيل صافي خسارة بقيمة ' + money(r.netProfit) + ' — يتطلب مراجعة فورية للهوامش والتكاليف.');
+      if (r.workingCapital > 0) strengths.push('رأس مال عامل موجب وقوي بقيمة ' + money(r.workingCapital) + ' يغطي الالتزامات قصيرة الأجل.');
+      else alerts.push('رأس المال العامل سالب (' + money(r.workingCapital) + ') — خطر سيولة قصيرة الأجل.');
+      if (r.cashBal > 0) strengths.push('سيولة نقدية وبنكية متاحة بقيمة ' + money(r.cashBal) + ' جاهزة للتشغيل.');
+      if ((r.dso || 0) > 45) alerts.push('متوسط فترة تحصيل العملاء مرتفع (' + fmt(r.dso) + ' يوم) — يُوصى بتشديد سياسة التحصيل.');
+      else if (r.dso !== null) strengths.push('سرعة تحصيل جيدة من العملاء بمعدل ' + fmt(r.dso) + ' يومًا.');
+      if ((r.debtRatio || 0) > 55) alerts.push('نسبة المديونية مرتفعة (' + fmt(r.debtRatio) + '%) — يُنصح بتقليص الالتزامات.');
+      if (!alerts.length) alerts.push('المؤشرات الأساسية مستقرة ضمن الحدود القياسية — استمر في متابعة التحصيل والمخزون.');
+
+      return pdocHead('التقرير التنفيذي المالي لمجلس الإدارة (CFO Pack)', 'CFO EXECUTIVE BOARD BRIEFING', metaBase + barcodeHtml('CFO-' + dtRep.slice(0, 7)), 'reports') +
+        '<div class="tf-rep-kpis">' +
+          '<div class="tf-rep-kpi pos"><div class="k-lbl">مؤشر الصحة المالية</div><div class="k-val">' + r.healthScore + ' / 100</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">صافي المبيعات</div><div class="k-val">' + money(r.netSales) + '</div></div>' +
+          '<div class="tf-rep-kpi pos"><div class="k-lbl">صافي الربح (' + fmt(r.netMargin || 0) + '%)</div><div class="k-val">' + money(r.netProfit) + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">السيولة المتاحة</div><div class="k-val">' + money(r.cashBal) + '</div></div>' +
+        '</div>' +
+        tbl(
+          '<tr><td style="text-align:right"><b>إجمالي الأصول / الالتزامات / حقوق الملكية</b></td><td>' + money(r.totalAssets) + '</td><td>' + money(r.totalLiab) + '</td><td><b>' + money(r.totalEquity) + '</b></td></tr>' +
+          '<tr><td style="text-align:right"><b>نسبة التداول / السريعة / المديونية</b></td><td>' + fmt(r.curLiab ? r.curAssets / r.curLiab : 0) + 'x</td><td>' + fmt(r.curLiab ? (r.curAssets - r.invBal) / r.curLiab : 0) + 'x</td><td>' + fmt(r.totalAssets ? r.totalLiab * 100 / r.totalAssets : 0) + '%</td></tr>' +
+          '<tr><td style="text-align:right"><b>هامش مجمل الربح / ROA / ROE</b></td><td>' + fmt(r.grossMargin || 0) + '%</td><td>' + fmt(r.roa || 0) + '%</td><td><b>' + fmt(r.roe || 0) + '%</b></td></tr>' +
+          '<tr><td style="text-align:right"><b>دورة النقد: DIO / DSO / CCC</b></td><td>' + fmt(r.dio || 0) + ' يوم</td><td>' + fmt(r.dso || 0) + ' يوم</td><td><b>' + fmt(r.ccc || 0) + ' يوم</b></td></tr>',
+          ['محور الملخص التنفيذي', 'المؤشر 1', 'المؤشر 2', 'المؤشر 3']
+        ) +
+        '<div class="tf-cfo-box">' +
+          '<div class="tf-cfo-panel"><h4>✅ أبرز نقاط القوة المالية</h4><ul>' + strengths.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+          '<div class="tf-cfo-panel"><h4>⚠️ توصيات وتنبيهات المدير المالي</h4><ul>' + alerts.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '</div>' +
+        '<div class="pdoc-sign"><div><b>إعداد</b>مدير الحسابات</div><div><b>مراجعة وتوصية</b>المدير المالي (CFO)</div><div><div class="pdoc-stamp">TechFinance<br>تقرير مجلس الإدارة<br>' + r.healthScore + '/100</div></div><div><b>اعتماد</b>الرئيس التنفيذي</div></div>' +
+        pdocFoot('FIN-CFO-01');
+    }
+
+    // 9) نموذج الموازنة التقديرية وتحليل الانحرافات — المدير المالي (FIN-BG-01)
+    if (tp === 'finBudgetVarRep') {
+      var r = tfComputeFinancialRatios(tfRepState.from, tfRepState.to);
+      var leaf = sortedAccounts().filter(function (a) { return !a.group; });
+      var actPay = accountBalance(findAccount('5003') || { code: '5003' }, t);
+      var actDep = accountBalance(findAccount('5005') || { code: '5005' }, t);
+      var actOpex = leaf.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات تشغيلية' && !['5003', '5005'].includes(a.code); }).reduce(function (a, x) { return a + accountBalance(x, t); }, 0);
+      var actOther = leaf.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات أخرى'; }).reduce(function (a, x) { return a + accountBalance(x, t); }, 0);
+      var actCogs = r.netSales - r.grossProfit;
+
+      // Auto-seed sensible budget targets once if zero
+      if (!s.budget.sales && r.netSales > 0) {
+        s.budget.sales = Math.round(r.netSales * 1.1);
+        s.budget.cogs = Math.round(actCogs * 1.05);
+        s.budget.payroll = Math.round(Math.max(actPay, 10000) * 1.05);
+        s.budget.opex = Math.round(Math.max(actOpex, 5000) * 1.1);
+        s.budget.dep = Math.round(Math.max(actDep, 2000));
+        s.budget.other = Math.round(Math.max(actOther, 2000));
+      }
+      var items = [
+        ['sales', 'صافي المبيعات والإيرادات', r.netSales, +s.budget.sales || 0, true],
+        ['cogs', 'تكلفة البضاعة المباعة (COGS)', actCogs, +s.budget.cogs || 0, false],
+        ['payroll', 'الرواتب والأجور', actPay, +s.budget.payroll || 0, false],
+        ['opex', 'المصروفات التشغيلية والنثرية', actOpex, +s.budget.opex || 0, false],
+        ['dep', 'مصروف الإهلاك', actDep, +s.budget.dep || 0, false],
+        ['other', 'مصروفات أخرى', actOther, +s.budget.other || 0, false]
+      ];
+      var budProfit = (+s.budget.sales || 0) - (+s.budget.cogs || 0) - (+s.budget.payroll || 0) - (+s.budget.opex || 0) - (+s.budget.dep || 0) - (+s.budget.other || 0);
+      var actProfit = r.netSales - actCogs - actPay - actOpex - actDep - actOther;
+      var profVar = +(actProfit - budProfit).toFixed(2);
+
+      var rows = items.map(function (it) {
+        var actual = +it[2] || 0, bud = +it[3] || 0, isRev = it[4];
+        var vAmt = +(actual - bud).toFixed(2);
+        var vPct = bud > 0 ? (vAmt * 100 / bud) : 0;
+        var fav = isRev ? (vAmt >= 0) : (vAmt <= 0);
+        return '<tr><td style="text-align:right"><b>' + esc(it[1]) + '</b></td>' +
+          '<td class="no-print"><input type="number" style="width:105px;text-align:center" value="' + bud + '" onchange="tfUpdBudget(\'' + it[0] + '\',this.value)"></td>' +
+          '<td>' + fmt(bud) + '</td><td><b>' + fmt(actual) + '</b></td>' +
+          '<td style="color:' + (fav ? '#15803d' : '#b91c1c') + ';font-weight:700">' + (vAmt >= 0 ? '+' : '') + fmt(vAmt) + '</td>' +
+          '<td>' + (vPct >= 0 ? '+' : '') + fmt(vPct) + '%</td>' +
+          '<td>' + (fav ? badge('إيجابي ✓', 'ok') : badge('تجاوز / نقص ⚠', 'bad')) + '</td></tr>';
+      }).join('');
+
+      return pdocHead('نموذج الموازنة التقديرية وتحليل الانحرافات', 'BUDGET VS ACTUAL VARIANCE ANALYSIS', metaBase + barcodeHtml('BG-' + dtRep.slice(0, 7)), 'reports') +
+        '<div class="tf-rep-kpis">' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الربح التقديري (الموازنة)</div><div class="k-val">' + money(budProfit) + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">الربح الفعلي المحقق</div><div class="k-val">' + money(actProfit) + '</div></div>' +
+          '<div class="tf-rep-kpi ' + (profVar >= 0 ? 'pos' : 'neg') + '"><div class="k-lbl">انحراف صافي الربح</div><div class="k-val">' + (profVar >= 0 ? '+' : '') + money(profVar) + '</div></div>' +
+        '</div>' +
+        tbl(rows + '<tr class="total"><td colspan="2">صافي الربح (الموازنة مقابل الفعلي)</td><td>' + fmt(budProfit) + '</td><td>' + fmt(actProfit) + '</td><td>' + (profVar >= 0 ? '+' : '') + fmt(profVar) + '</td><td>' + (budProfit ? fmt(profVar * 100 / Math.abs(budProfit)) + '%' : '—') + '</td><td>' + (profVar >= 0 ? 'إيجابي ✓' : 'دون المستهدف') + '</td></tr>',
+        ['البند المالي', 'تعديل الموازنة', 'الموازنة التقديرية', 'الفعلي', 'الانحراف (مبلغ)', 'الانحراف %', 'التقييم']) +
+        '<div class="pdoc-sign"><div><b>إعداد</b>مدير الحسابات</div><div><b>تحليل واعتماد</b>المدير المالي (CFO)</div><div><b>اعتماد نهائي</b>المدير العام</div></div>' +
+        pdocFoot('FIN-BG-01');
+    }
+
+    // 10) نموذج اعتماد صرف مالي / مصروف رأسمالي — المدير المالي (FIN-PA-01)
+    if (tp === 'finPayAuthRep') {
+      var cashAvail = accountBalance(findAccount('1001') || { code: '1001', system: 'cash' }, t);
+      var amt = Math.max(0, +s.paAmt || 0);
+      var afterCash = +(cashAvail - amt).toFixed(2);
+      var ccs = db.costCenters || ['عام', 'التشغيل', 'المبيعات', 'الإدارة'];
+      var ctrl = '<div class="tf-form-ctrl-bar no-print">' +
+        '<label>الجهة المستفيدة<input value="' + esc(s.paPayee) + '" placeholder="اسم المورد أو الجهة" onchange="tfUpdMgmt(\'paPayee\',this.value)"></label>' +
+        '<label>تصنيف الصرف<select onchange="tfUpdMgmt(\'paCategory\',this.value)">' + ['دفعة لمورد', 'شراء أصل ثابت (CapEx)', 'مصروف تشغيلي', 'سلفة / عهدة', 'سداد التزام حكومي'].map(function (c) { return '<option' + (c === s.paCategory ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></label>' +
+        '<label>مركز التكلفة<select onchange="tfUpdMgmt(\'paCenter\',this.value)">' + ccs.map(function (c) { return '<option' + (c === s.paCenter ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+        '<label>المبلغ المطلوب اعتماده<input type="number" step="0.01" value="' + amt + '" onchange="tfUpdMgmt(\'paAmt\',this.value)"></label>' +
+        '<label>قرار المدير المالي<select onchange="tfUpdMgmt(\'paDecision\',this.value)">' + ['معتمد للصرف', 'معتمد بشروط', 'مؤجل لمراجعة السيولة', 'مرفوض'].map(function (c) { return '<option' + (c === s.paDecision ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></label>' +
+        '<label style="grid-column:1/-1">مبررات الصرف والمستندات المؤيدة<input value="' + esc(s.paReason) + '" onchange="tfUpdMgmt(\'paReason\',this.value)"></label>' +
+      '</div>';
+      return ctrl +
+        pdocHead('نموذج اعتماد صرف مالي ومذكرة موافقة المدير المالي', 'CFO PAYMENT & CAPEX AUTHORIZATION', metaBase + barcodeHtml('PA-' + dtRep.slice(0, 7)), 'vouchers') +
+        '<div class="tf-rep-kpis">' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">المبلغ المطلوب صرفه</div><div class="k-val">' + money(amt) + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">السيولة المتاحة حاليًا (1001)</div><div class="k-val">' + money(cashAvail) + '</div></div>' +
+          '<div class="tf-rep-kpi ' + (afterCash >= 0 ? 'pos' : 'neg') + '"><div class="k-lbl">السيولة المتبقية بعد الصرف</div><div class="k-val">' + money(afterCash) + '</div></div>' +
+          '<div class="tf-rep-kpi"><div class="k-lbl">حالة القرار</div><div class="k-val" style="font-size:14px">' + esc(s.paDecision) + '</div></div>' +
+        '</div>' +
+        tbl(
+          '<tr><td style="text-align:right"><b>الجهة المستفيدة</b></td><td>' + esc(s.paPayee || '—') + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>تصنيف الصرف / مركز التكلفة</b></td><td>' + esc(s.paCategory) + ' — ' + esc(s.paCenter) + '</td></tr>' +
+          '<tr><td style="text-align:right"><b>المبلغ المطلوب بالأرقام والحروف</b></td><td><b>' + money(amt) + '</b> (' + esc(tfq(amt)) + ')</td></tr>' +
+          '<tr><td style="text-align:right"><b>المبرر والمستندات المؤيدة</b></td><td>' + esc(s.paReason) + '</td></tr>' +
+          '<tr class="total"><td style="text-align:right"><b>قرار المدير المالي</b></td><td>' + esc(s.paDecision) + '</td></tr>',
+          ['البند', 'التفاصيل المعتمدة']
+        ) +
+        '<div class="pdoc-sign"><div><b>مقدم الطلب</b></div><div><b>مراجعة الميزانية</b>مدير الحسابات</div><div><b>اعتماد</b>المدير المالي (CFO)</div><div><b>المصادقة النهائية</b>المدير العام</div></div>' +
+        pdocFoot('FIN-PA-01');
+    }
+
+    return '';
+  }
+
+  // Register all 10 Financial & Managerial Forms inside Reports Center
+  if (typeof tfRenderSelectedReport === 'function' && !tfRenderSelectedReport.__tfV7Mgmt) {
+    var _origRepV7 = tfRenderSelectedReport;
+    tfRenderSelectedReport = function () {
+      var tp = tfRepState.type;
+      if (v7Keys.indexOf(tp) < 0) return _origRepV7();
+      var stage = document.getElementById('tfReportStage');
+      if (!stage) return;
+      stage.innerHTML = renderV7Form(tp);
+    };
+    tfRenderSelectedReport.__tfV7Mgmt = true;
+  }
 })();
 
 </script></body></html>
