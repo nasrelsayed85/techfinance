@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TechFinance — البرنامج المحاسبي المتكامل | تجربة في جلسة واحدة</title>
+<title>TechFinance — نظام المحاسبة الذكي | نسخة الويب المجانية</title>
 <style>
 :root{--navy:#0a1f44;--navy2:#16336e;--gold:#c9a227;--gold2:#e8c766;--bg:#eef2f9;--card:#fff;--txt:#17233b;--mut:#66738c;--grn:#178a4c;--red:#c0392b;--yel:#a97b00;--line:#dbe3f2}
 *{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}body{margin:0;background:radial-gradient(900px 420px at 85% -80px,#24498f 0,transparent 60%),var(--bg);color:var(--txt)}
@@ -545,7 +545,7 @@ window.TF_LAUNCH_CONFIG={
 <label>كلمة المرور
 <span class="inp-ico-wrap"><svg class="inp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input id="loginPass" type="password" autocomplete="current-password" inputmode="numeric" placeholder="0" aria-describedby="loginError" onkeydown="if(event.key==='Enter')login()"><button type="button" class="eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="const i=document.getElementById('loginPass');i.type=i.type==='password'?'text':'password'">👁</button></span></label>
 <div class="field-error" id="loginError" role="alert"></div>
-<div class="login-row"><label><input type="checkbox" checked> تذكّرني</label><span style="color:var(--gold);font-weight:bold">حساب التجربة: <b dir="ltr">0 / 0</b></span></div>
+<div class="login-row"><label><input type="checkbox" checked> تذكّرني</label><span style="color:var(--gold);font-weight:bold">الدخول المجاني: <b dir="ltr">0 / 0</b></span></div>
 <button class="login-btn" onclick="login()"><span>تسجيل الدخول</span><span>←</span></button>
 <div class="login-or">أو</div>
 <button class="login-excel" onclick="toast('نسخة Excel الكاملة متوفرة من قسم «من نحن وكيفية الطلب» بعد الدخول — جرّب الآن بـ 0 / 0.','success')"><span class="xl-badge">X</span><span>فتح بواسطة Excel</span></button>
@@ -1248,7 +1248,7 @@ window.TF_LAUNCH_CONFIG={
 <section id="about"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-about"></use></svg></span>من نحن وكيفية الطلب</h2>
 <p><b>TechFinance</b> — منصتك الذكية لأهم الأدوات المحاسبية وفنون الربحية وأسعار الذهب والبنوك اللحظية من المصادر الرسمية، مجانًا 100%.</p><div class="orn-divider" aria-hidden="true"><span class="dia sm"></span><span class="dia"></span><span class="dia sm"></span></div>
 <div class="steps">
-<div class="step"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-dash"></use></svg></span><br><b>1) جرّب في جلسة واحدة</b><br>بيانات افتراضية كبيرة (6 شهور) لعرض جميع التقارير، وبزر المسح تبدأ ببياناتك أنت.</div>
+<div class="step"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-dash"></use></svg></span><br><b>1) ابدأ فورًا مجانًا (0 / 0)</b><br>بيانات افتراضية كبيرة (6 شهور) لعرض جميع التقارير، وبزر المسح تبدأ ببياناتك أنت.</div>
 <div class="step"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-reports"></use></svg></span><br><b>2) حمّل بياناتك</b><br>صدّر Excel أو PDF قبل الخروج حتى لا تضيع مع محو بيانات الجلسة.</div>
 <div class="step"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-company"></use></svg></span><br><b>3) اطلب النسخة الكاملة — عرض إطلاق لفترة محدودة</b><br><b>50 ريالًا فقط</b> <span style="text-decoration:line-through">بدلًا من 500 ريال</span>.<br>ادفع بتحويل بنكي أو محفظة، ثم سجّل في نموذج التسجيل أسفل هذه الخطوات وحمّل إيصال الدفع؛ ويبقى الطلب بانتظار تأكيد الاستلام واعتماد الإدارة، وبعد الاعتماد يصلك كود التحميل المباشر للنسخة الكاملة.<br>بيانات التحويل تُعلن عند الطلب من المدونة: <a style="color:var(--navy);font-weight:bold" href="https://www.techfinance-ar.com" target="_blank" rel="noopener">www.techfinance-ar.com</a></div>
 </div>
@@ -1271,10 +1271,10 @@ window.TF_LAUNCH_CONFIG={
 </div></div></div>
 <div id="printArea"></div>
 <script>
-const KEY='tf_trial_session_v2';
+const KEY='tf_trial_session_v3';
 localStorage.removeItem('tf_trial_v1');localStorage.removeItem('tf_trial_start');
 let db=Object.assign({sales:[],purchases:[],returns:[],vouchers:[],items:[],customers:[],suppliers:[],employees:[],accounts:[],journals:[],assets:[],payroll:[],bankRec:{},costCenters:['عام','المبيعات','التشغيل','الإدارة','التسويق'],closedMonths:[],users:[{username:'demo',role:'مدير',active:true}],currentUser:'demo',audit:[],vatRate:15,vatInclusive:true,vatPosted:{output:0,input:0},bankPosted:{charges:0,interest:0},company:'',logo:'',currency:'SAR',seq:1000,ownData:false},
-JSON.parse(sessionStorage.getItem(KEY)||sessionStorage.getItem('tf_trial_session_v1')||'{}'));
+JSON.parse(sessionStorage.getItem(KEY)||'{}'));
 let cart={sales:[],purchases:[],returns:[]};
 const save=()=>sessionStorage.setItem(KEY,JSON.stringify(db));
 const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -1352,7 +1352,7 @@ const steps=[
 {done:db.customers.length&&db.suppliers.length&&db.items.length,t:'عرّف بياناتك الأساسية',d:'عميل ومورد وصنف واحد على الأقل — أو جرّب بالبيانات الافتراضية الظاهرة الآن.',b:'موديول العملاء',go:"show('customers')"},
 {done:db.sales.length||db.purchases.length,t:'رحّل فاتورة',d:'اختر الطرف بالأحرف، أضف سطور الأصناف، ثم «ترحيل» — وستُصفَّر المدخلات لفاتورة جديدة.',b:'فاتورة بيع',go:"show('sales')"},
 {done:db.vouchers.length,t:'سجّل سند قبض أو صرف',d:'كل سند يحدّث النقدية وكشف الحساب والتقارير وميزان المراجعة فورًا.',b:'السندات والشيكات',go:"show('vouchers')"},
-{done:false,t:'اطبع وحمّل قبل الخروج',d:'اطبع فاتورة أو تقريرًا، وحمّل Excel أو PDF — لأن بيانات الجلسة تُمحى بعد الخروج.',b:'النماذج والتقارير',go:"show('forms')"}];
+{done:false,t:'اطبع وحمّل قبل الخروج',d:'اطبع فواتيرك وتقاريرك الرسمية A4، واحفظ نسخة احتياطية JSON أو Excel/PDF على جهازك في أي وقت.',b:'النماذج والتقارير',go:"show('forms')"}];
 box.innerHTML=`<h3><span class="h-ico">${icon('check')}</span>ابدأ من هنا — تجربتك في 4 خطوات</h3>`+
 (db.ownData?'<p class="lbl">أنت الآن على بياناتك أنت. اتبع الخطوات بالترتيب، وكل خطوة تنقلك للقسم المطلوب.</p>'
 :'<p class="lbl">البيانات الظاهرة <b>افتراضية للتجربة</b> (عميل ومورد وصنفان وفواتير وسندات جاهزة) لتفهم البرنامج بسرعة. جرّب عليها، ثم اضغط «مسح البيانات والبداية ببياناتي أنا» لتبدأ ببياناتك.</p>')+
@@ -1525,7 +1525,7 @@ function employeeCustody(name){return db.vouchers.filter(v=>v.status==='done'&&n
 -db.vouchers.filter(v=>v.status==='done'&&norm(v.name)===norm(name)&&v.type==='receiptEmployee').reduce((a,v)=>a+v.amt,0)}
 function trialAccounts(){ensureAccounts();const t=totals();
 return sortedAccounts().filter(a=>!a.group).map(a=>[a.code+' — '+a.name,accountBalance(a,t)])}
-const _ti=document.getElementById('trialInfo');if(_ti)_ti.textContent='تجربة في جلسة واحدة — تظهر بيانات افتراضية عند الدخول، ويمكنك مسحها والبداية ببياناتك أنت؛ وتُمحى بيانات الجلسة بعد انتهائها، فحمّل Excel أو PDF قبل الخروج.';
+const _ti=document.getElementById('trialInfo');if(_ti)_ti.textContent='نسخة الويب المجانية (دخول فوري 0 / 0) — بيانات افتراضية جاهزة للاستعراض، ويمكنك مسحها والبدء ببيانات شركتك مع حفظ نسخة احتياطية JSON أو تصدير Excel/PDF على جهازك في أي وقت.';
 ['fDate','sDate','pDate','rDate','vDate','jDate'].forEach(id=>document.getElementById(id).value=today());
 ['sDue','pDue','vDue'].forEach(id=>document.getElementById(id).value=plus30());
 const navGroups=[
@@ -1555,7 +1555,7 @@ document.getElementById(u!=='0'?'loginUser':'loginPass').focus();return}
 err.classList.remove('show');
 sessionStorage.setItem('tf_logged','1');logAudit('تسجيل دخول تجريبي','0 / 0');save();enter();
 if(!sessionStorage.getItem('tf_welcomed')){sessionStorage.setItem('tf_welcomed','1');
-toast('أهلًا بك في تجربة TechFinance — ابدأ من دليل «تجربتك في 4 خطوات» في لوحة التحكم، وحمّل Excel أو PDF قبل الخروج لأن بيانات الجلسة تُمحى بعدها.','success')}}
+toast('أهلًا بك في TechFinance — جميع الموديولات والـ 29 تقريرًا و28 مؤشر أداء جاهزة مجانًا، ويمكنك حفظ نسخة احتياطية JSON أو تصدير تقاريرك PDF/Excel في أي وقت.','success')}}
 let tfLeaving=false;
 function logout(){document.getElementById('logoutModal').classList.remove('hidden')}
 function closeLogout(){document.getElementById('logoutModal').classList.add('hidden')}
@@ -1863,7 +1863,7 @@ document.getElementById('auditTbl').innerHTML=tbl(db.audit.slice(0,50).map(a=>`<
 }
 function seedSample(){
 const D=n=>new Date(Date.now()+n*86400000).toISOString().slice(0,10);
-const M=(off,day)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);d.setDate(Math.min(day||15,28));return d.toISOString().slice(0,10)};
+const _todayIso=today();const M=(off,day)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+off);d.setDate(Math.min(day||15,28));const iso=d.toISOString().slice(0,10);return iso>_todayIso?_todayIso:iso};if(!db.company)db.company='شركة الأفق للتجارة والتوزيع';if(!db.logo)db.logo='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64"><rect width="180" height="64" rx="10" fill="#0A1F44"/><rect x="3" y="3" width="174" height="58" rx="8" fill="none" stroke="#C9A227" stroke-width="2"/><polygon points="28,14 46,24 46,42 28,52 10,42 10,24" fill="#C9A227" opacity="0.18" stroke="#C9A227" stroke-width="2"/><text x="28" y="39" text-anchor="middle" fill="#F3D46B" font-family="Tahoma,Arial" font-size="18" font-weight="900">AF</text><text x="164" y="29" text-anchor="end" fill="#FFFFFF" font-family="Tahoma,Arial" font-size="14" font-weight="800">شركة الأفق للتجارة</text><text x="164" y="47" text-anchor="end" fill="#E8C766" font-family="Tahoma,Arial" font-size="10" font-weight="700">AL-UFUQ TRADING CO.</text></svg>');
 const customers=['شركة النور التجارية','مؤسسة الأفق للتجارة','شركة الرياض للتوزيع','متاجر السلام','شركة الخليج للأغذية','مؤسسة البناء الحديث','شركة التقنية المتقدمة','عميل نقدي — معرض الدمام'];
 const suppliers=['مؤسسة الإمداد','شركة الخليج للتوريدات','مصنع الأمل للصناعات','مؤسسة النخبة التجارية','شركة الاستيراد العالمية','موردون متنوعون'];
 const employees=['موظف تجريبي','سارة العتيبي — مبيعات','محمد الشمري — مخزون','خالد القحطاني — محاسبة','ريم الدوسري — إدارة','عبدالله الحربي — تشغيل'];
@@ -1874,24 +1874,25 @@ const centers=['المبيعات','التشغيل','الإدارة','التسو�
 const line=(i,qty,price)=>({item:items[i%items.length][0],qty,price});
 let saleNo=1000,purchNo=2000;
 for(let m=-5;m<=0;m++){
+ const dm=m-1;
  for(let k=0;k<3;k++){
   const lines=[line(m+k+8,18+((m+5)*3+k*7)%35,items[(m+k+8)%10][4]),line(m+k+11,12+((m+5)*2+k*5)%28,items[(m+k+11)%10][4]),line(m+k+14,8+((m+5)+k*4)%20,items[(m+k+14)%10][4])];
-  db.purchases.push({id:++db.seq,no:++purchNo,name:suppliers[(m+k+6)%6],date:M(m,3+k*7),due:M(m,3+k*7+30>28?28:3+k*7),costCenter:centers[(m+k+5)%5],lines,total:lines.reduce((a,l)=>a+l.qty*l.price,0)});
+  db.purchases.push({id:++db.seq,no:++purchNo,name:suppliers[(m+k+6)%6],date:M(dm,3+k*7),due:M(dm,3+k*7+30>28?28:3+k*7),costCenter:centers[(m+k+5)%5],lines,total:lines.reduce((a,l)=>a+l.qty*l.price,0)});
  }
  for(let k=0;k<4;k++){
   const growthBoost=(m+5)*3;const lines=[line(m*2+k+10,14+growthBoost+((m+5)*2+k*5)%18,items[(m*2+k+10)%10][5]),line(m*2+k+13,9+Math.floor(growthBoost/2)+((m+5)*2+k*3)%14,items[(m*2+k+13)%10][5])];
-  const dueOff=m===0?(k===0?-12:k===1?5:30):30;
-  db.sales.push({id:++db.seq,no:++saleNo,name:customers[(m*2+k+10)%8],date:M(m,5+k*6),due:D(dueOff+(m<0?m*30:0)),costCenter:centers[(m+k+5)%5],lines,total:lines.reduce((a,l)=>a+l.qty*l.price,0)});
+  const dueOff=m===0?(k===0?-12:k===1?5:25):30;
+  db.sales.push({id:++db.seq,no:++saleNo,name:customers[(m*2+k+10)%8],date:M(dm,5+k*6),due:D(dueOff+(m<0?m*30:0)),costCenter:centers[(m+k+5)%5],lines,total:lines.reduce((a,l)=>a+l.qty*l.price,0)});
  }
  const sr=[line(m+10,2,items[(m+10)%10][5])];
- db.returns.push({id:++db.seq,kind:'sales',name:customers[(m+10)%8],date:M(m,20),costCenter:'المبيعات',lines:sr,total:sr.reduce((a,l)=>a+l.qty*l.price,0)});
+ db.returns.push({id:++db.seq,kind:'sales',name:customers[(m+10)%8],date:M(dm,20),costCenter:'المبيعات',lines:sr,total:sr.reduce((a,l)=>a+l.qty*l.price,0)});
  if(m%2===0){const pr=[line(m+11,3,items[(m+11)%10][4])];
- db.returns.push({id:++db.seq,kind:'purchases',name:suppliers[(m+6)%6],date:M(m,22),costCenter:'التشغيل',lines:pr,total:pr.reduce((a,l)=>a+l.qty*l.price,0)})}
- db.vouchers.push({id:++db.seq,type:'receipt',name:customers[(m+10)%8],amt:18000+(m+5)*3500,date:M(m,12),due:'',method:'تحويل بنكي',note:'تحصيل فواتير',status:'done',costCenter:'المبيعات'});
- db.vouchers.push({id:++db.seq,type:'receipt',name:customers[(m+12)%8],amt:12000+(m+5)*2200,date:M(m,24),due:'',method:'تحويل بنكي',note:'دفعة على الحساب',status:'done',costCenter:'المبيعات'});
- db.vouchers.push({id:++db.seq,type:'payment',name:suppliers[(m+6)%6],amt:15000+(m+5)*2800,date:M(m,15),due:'',method:'تحويل بنكي',note:'سداد مورد',status:'done',costCenter:'التشغيل'});
- db.vouchers.push({id:++db.seq,type:'paymentPetty',name:'مصروفات مكتبية وضيافة',amt:850+(m+5)*120,date:M(m,18),due:'',method:'نقدًا',note:'نثريات شهرية',status:'done',costCenter:'الإدارة',accountCode:'5010'});
- db.vouchers.push({id:++db.seq,type:'paymentOther',name:'إيجار وخدمات',amt:2500,date:M(m,2),due:'',method:'تحويل بنكي',note:'إيجار وخدمات شهرية',status:'done',costCenter:'الإدارة',accountCode:'5011'});
+ db.returns.push({id:++db.seq,kind:'purchases',name:suppliers[(m+6)%6],date:M(dm,22),costCenter:'التشغيل',lines:pr,total:pr.reduce((a,l)=>a+l.qty*l.price,0)})}
+ db.vouchers.push({id:++db.seq,type:'receipt',name:customers[(m+10)%8],amt:18000+(m+5)*3500,date:M(dm,12),due:'',method:'تحويل بنكي',note:'تحصيل فواتير',status:'done',costCenter:'المبيعات'});
+ db.vouchers.push({id:++db.seq,type:'receipt',name:customers[(m+12)%8],amt:12000+(m+5)*2200,date:M(dm,24),due:'',method:'تحويل بنكي',note:'دفعة على الحساب',status:'done',costCenter:'المبيعات'});
+ db.vouchers.push({id:++db.seq,type:'payment',name:suppliers[(m+6)%6],amt:15000+(m+5)*2800,date:M(dm,15),due:'',method:'تحويل بنكي',note:'سداد مورد',status:'done',costCenter:'التشغيل'});
+ db.vouchers.push({id:++db.seq,type:'paymentPetty',name:'مصروفات مكتبية وضيافة',amt:850+(m+5)*120,date:M(dm,18),due:'',method:'نقدًا',note:'نثريات شهرية',status:'done',costCenter:'الإدارة',accountCode:'5010'});
+ db.vouchers.push({id:++db.seq,type:'paymentOther',name:'إيجار وخدمات',amt:2500,date:M(dm,2),due:'',method:'تحويل بنكي',note:'إيجار وخدمات شهرية',status:'done',costCenter:'الإدارة',accountCode:'5011'});
 }
 db.vouchers.push({id:++db.seq,type:'chequeIn',name:customers[0],amt:24500,date:D(-6),due:D(18),method:'شيك',note:'شيك وارد قيد التحصيل',status:'pending',costCenter:'المبيعات'});
 db.vouchers.push({id:++db.seq,type:'chequeIn',name:customers[2],amt:17800,date:D(-40),due:D(-10),method:'شيك',note:'شيك وارد تم تحصيله',status:'done',costCenter:'المبيعات'});
@@ -1906,16 +1907,16 @@ db.vouchers.push({id:++db.seq,type:'receiptOther',name:'إيرادات متنو�
 const assets=[['أثاث ومعدات مكتبية',185000,7,'الإدارة',-14],['أجهزة حاسب وخوادم',142000,5,'التقنية',-10],['سيارة توزيع',118000,5,'التشغيل',-8],['معدات مخزن ورفوف',76000,10,'التشغيل',-6]];
 if(!db.assets.length)assets.forEach(([name,cost,lifeYears,costCenter,off])=>db.assets.push({id:++db.seq,name,date:M(off,10),cost,lifeYears,salvage:0,costCenter}));
 const salaries=[[4200,600],[3400,400],[3100,350],[3800,450],[3500,400],[3000,300]];
-for(let m=-2;m<=0;m++)employees.forEach((employee,i)=>{
+for(let m=-3;m<=-1;m++)employees.forEach((employee,i)=>{
  const [basic,allow]=salaries[i],insurance=Math.round(basic*0.0975),deductions=i===1?250:0,gross=basic+allow,net=gross-insurance-deductions;
- const status=m<0?'paid':'accrued',costCenter=i<2?'المبيعات':i===4?'الإدارة':'التشغيل';
+ const status=m<-1?'paid':'accrued',costCenter=i<2?'المبيعات':i===4?'الإدارة':'التشغيل';
  db.payroll.push({id:++db.seq,employee,month:M(m,1).slice(0,7),basic,allow,insurance,deductions,gross,net,status,costCenter});
  db.journals.push({id:++db.seq,date:M(m,28),note:'رواتب '+employee+' — '+M(m,1).slice(0,7),costCenter,lines:[{accountCode:'5003',debit:gross,credit:0},{accountCode:status==='paid'?'1001':'2005',debit:0,credit:net},{accountCode:'2006',debit:0,credit:insurance+deductions}]});
 });
-db.journals.push({id:++db.seq,date:M(-5,1),note:'رأس مال افتتاحي — إيداع بنكي',costCenter:'الإدارة',lines:[{accountCode:'1001',debit:350000,credit:0},{accountCode:'3001',debit:0,credit:350000}]});
-db.journals.push({id:++db.seq,date:M(-5,2),note:'أصول ثابتة مقابل رأس المال',costCenter:'الإدارة',lines:[{accountCode:'1201',debit:521000,credit:0},{accountCode:'3001',debit:0,credit:521000}]});
+db.journals.push({id:++db.seq,date:M(-6,1),note:'رأس مال افتتاحي — إيداع بنكي',costCenter:'الإدارة',lines:[{accountCode:'1001',debit:350000,credit:0},{accountCode:'3001',debit:0,credit:350000}]});
+db.journals.push({id:++db.seq,date:M(-6,2),note:'أصول ثابتة مقابل رأس المال',costCenter:'الإدارة',lines:[{accountCode:'1201',debit:521000,credit:0},{accountCode:'3001',debit:0,credit:521000}]});
 const depMonthly=db.assets.reduce((a,x)=>a+assetMonthly(x),0);
-for(let m=-5;m<0;m++)db.journals.push({id:++db.seq,date:M(m,28),note:'إهلاك شهر '+M(m,1).slice(0,7),depMonth:M(m,1).slice(0,7),costCenter:'الإدارة',lines:[{accountCode:'5005',debit:Math.round(depMonthly*100)/100,credit:0},{accountCode:'1202',debit:0,credit:Math.round(depMonthly*100)/100}]});
+for(let m=-6;m<=-1;m++)db.journals.push({id:++db.seq,date:M(m,28),note:'إهلاك شهر '+M(m,1).slice(0,7),depMonth:M(m,1).slice(0,7),costCenter:'الإدارة',lines:[{accountCode:'5005',debit:Math.round(depMonthly*100)/100,credit:0},{accountCode:'1202',debit:0,credit:Math.round(depMonthly*100)/100}]});
 db.journals.push({id:++db.seq,date:D(-8),note:'مصروف تسويق مستحق',costCenter:'التسويق',lines:[{accountCode:'5011',debit:9800,credit:0},{accountCode:'2005',debit:0,credit:9800}]});
 const v=vatCalc();
 db.journals.push({id:++db.seq,date:today(),note:'تسوية ضريبة القيمة المضافة — بيانات افتراضية',costCenter:'عام',lines:[{accountCode:'4001',debit:v.output,credit:0},{accountCode:'2003',debit:0,credit:v.output},{accountCode:'1104',debit:v.input,credit:0},{accountCode:'5001',debit:0,credit:v.input}]});
@@ -2267,8 +2268,11 @@ isel.value=[...isel.options].some(o=>o.value===icur)?icur:'';
 const selInv=selectedInvoice();
 document.getElementById('docInvoice').innerHTML=selInv?invoiceDoc(selInv.kind,selInv.x):
 docHead('فاتورة')+'<div><p>لا فاتورة مرحّلة بعد — رحّل فاتورة بيع أو شراء وستظهر هنا تلقائيًا للطباعة والتحميل.</p></div>'+pdocFoot('FIN-INV-01');
-document.getElementById('docReceipt').innerHTML=voucherDoc('سند قبض','استلمنا من السيد / الشركة',v&&receiptTypes.includes(v.type)?v:null);
-document.getElementById('docPayment').innerHTML=voucherDoc('سند صرف','اصرفوا للسيد / الشركة',v&&paymentTypes.includes(v.type)?v:null);
+const _manualAmt=+(document.getElementById('fAmt')||{}).value||0;
+const _defRec=v&&receiptTypes.includes(v.type)?v:(!_manualAmt?(db.vouchers||[]).slice().reverse().find(x=>x.status==='done'&&receiptTypes.includes(x.type)):null);
+const _defPay=v&&paymentTypes.includes(v.type)?v:(!_manualAmt?(db.vouchers||[]).slice().reverse().find(x=>x.status==='done'&&paymentTypes.includes(x.type)):null);
+document.getElementById('docReceipt').innerHTML=voucherDoc('سند قبض','استلمنا من السيد / الشركة',_defRec||null);
+document.getElementById('docPayment').innerHTML=voucherDoc('سند صرف','اصرفوا للسيد / الشركة',_defPay||null);
 const party=document.getElementById('fParty').value.trim()||(v?v.name:'')||db.customers[0]||'';
 const from=document.getElementById('fFrom').value,to=document.getElementById('fTo').value||document.getElementById('fDate').value;
 document.getElementById('docStatement').innerHTML=statementDoc(party,from,to);
@@ -4909,7 +4913,7 @@ function tfCExportBackup() {
                   exportedAt: new Date().toISOString(), db: db };
   tfCDownload('techfinance-backup-' + today() + '.json',
                JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-  toast('تم تحميل النسخة الاحتياطية الكاملة JSON — احفظها في مكان آمن، فبيانات الجلسة تُمحى عند الخروج.', 'success');
+  toast('تم تحميل النسخة الاحتياطية الكاملة JSON على جهازك بنجاح — يمكنك استعادتها في أي وقت.', 'success');
 }
 function tfCValidateBackup(root) {
   if (!root || typeof root !== 'object' || Array.isArray(root)) return { error: 'الملف ليس كائن JSON صالحًا' };
@@ -8030,6 +8034,151 @@ try { render(); } catch (e) {}
     };
     tfRenderSelectedReport.__tfV7Mgmt = true;
   }
+})();
+
+
+
+/* =====================================================================
+   TechFinance Web v8: Single-Source-of-Truth Reconciliation & Video Polish
+   1) Unifies Net Profit (exact match across Home, Dash, Income Statement & KPIs)
+   2) Clearly labels صافي المبيعات vs إجمالي المبيعات − المرتجعات everywhere
+   3) Calibrates Health Score with explicit weights (%) + Cash-Trap Penalty + CFO Insight
+   ===================================================================== */
+(function () {
+  if (window.__tfV8VideoPolish) return;
+  window.__tfV8VideoPolish = true;
+
+  // Authoritative P&L helper matching Income Statement (FIN-IS-01) & KPIs 100%
+  window.tfAuthoritativePL = function (t) {
+    ensureAccounts();
+    t = t || totals();
+    var leaf = sortedAccounts().filter(function (a) { return !a.group; });
+    var bal = function (a) { return accountBalance(a, t); };
+    var totRev = leaf.filter(function (a) { return a.type === 'إيراد'; }).reduce(function (s, a) { return s - bal(a); }, 0);
+    var totExp = leaf.filter(function (a) { return a.type === 'مصروف'; }).reduce(function (s, a) { return s + bal(a); }, 0);
+    var cogs = bal(findAccount('5001') || { code: '5001', system: 'cogs' });
+    var opEx = leaf.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات تشغيلية'; }).reduce(function (s, a) { return s + bal(a); }, 0);
+    var otherExp = leaf.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات أخرى'; }).reduce(function (s, a) { return s + bal(a); }, 0);
+    var otherRev = leaf.filter(function (a) { return a.type === 'إيراد' && !['4001', '4003'].includes(a.code); }).reduce(function (s, a) { return s - bal(a); }, 0);
+    var netSales = +(t.netSales || 0);
+    var grossSales = +(t.S || 0);
+    var salesRet = +(t.SR || 0);
+    var grossProfit = +(netSales - cogs);
+    var netProfit = +(totRev - totExp);
+    return {
+      grossSales: grossSales, salesRet: salesRet, netSales: netSales,
+      totRev: +totRev, totExp: +totExp,
+      cogs: cogs, grossProfit: grossProfit, opEx: opEx, otherExp: otherExp, otherRev: otherRev,
+      totalExpenses: +(opEx + otherExp), netProfit: netProfit
+    };
+  };
+
+  // Override Home Hero KPI reconciliation so Home === Income Statement === KPIs to the exact 0.01!
+  if (typeof tfBFixDashHero === 'function' && !tfBFixDashHero.__tfV8) {
+    var _origFixHero = tfBFixDashHero;
+    tfBFixDashHero = function (t) {
+      _origFixHero(t);
+      var hero = document.getElementById('kpiHero');
+      if (!hero) return;
+      var pl = tfAuthoritativePL(t);
+      var sym = esc(typeof curSym === 'function' ? curSym() : '');
+      hero.querySelectorAll('.card').forEach(function (card) {
+        var lbl = card.querySelector('.lbl');
+        var kpi = card.querySelector('.kpi');
+        if (!lbl || !kpi) return;
+        var title = lbl.textContent.trim();
+        var sub = kpi.nextElementSibling;
+        if (title === 'إجمالي المبيعات' || title === 'صافي المبيعات') {
+          lbl.textContent = 'صافي المبيعات';
+          kpi.innerHTML = fmt(pl.netSales) + ' <small>' + sym + '</small>';
+          if (sub) {
+            sub.innerHTML = '<span class="lbl">إجمالي المبيعات ' + fmt(pl.grossSales) + ' − مرتجعات ' + fmt(pl.salesRet) + '</span>';
+          }
+        } else if (title === 'صافي الأرباح') {
+          kpi.innerHTML = fmt(pl.netProfit) + ' <small>' + sym + '</small>';
+          if (sub) {
+            sub.innerHTML = '<span class="lbl">مطابق لقائمة الدخل: إجمالي الإيرادات ' + fmt(pl.totRev) +
+              ' − إجمالي التكاليف والمصروفات ' + fmt(pl.totExp) + '</span>';
+          }
+        }
+      });
+    };
+    tfBFixDashHero.__tfV8 = true;
+  }
+
+  // Upgrade Financial Health Score with explicit weights (%) + Cash-Trap Penalty + CFO Diagnostic Strip
+  if (typeof tfComputeFinancialRatios === 'function' && !tfComputeFinancialRatios.__tfV8) {
+    var _origCompute = tfComputeFinancialRatios;
+    tfComputeFinancialRatios = function (fromDate, toDate) {
+      var d = _origCompute(fromDate, toDate);
+      // Extract DSO, DIO, Collection Efficiency for honest working-capital trap check
+      var dso = d.dso || 0, dio = d.dio || 0, ccc = d.ccc || 0;
+      var collItem = null;
+      (d.categories || []).forEach(function (c) {
+        (c.items || []).forEach(function (it) { if (it.en === 'Collection Efficiency') collItem = it; });
+      });
+      var collEff = collItem && collItem.raw !== null ? collItem.raw : 100;
+
+      // Apply transparent Cash-Trap penalty if cash is trapped in receivables or slow inventory
+      var cashTrapPenalty = 0;
+      var trapReasons = [];
+      if (dso > 90) { cashTrapPenalty += 10; trapReasons.push('فترة التحصيل مرتفعة (' + fmt(dso) + ' يوم)'); }
+      if (dio > 120) { cashTrapPenalty += 8; trapReasons.push('بطء دوران المخزون (' + fmt(dio) + ' يوم)'); }
+      if (collEff < 50) { cashTrapPenalty += 8; trapReasons.push('كفاءة التحصيل منخفضة (' + fmt(collEff) + '%)'); }
+      if (ccc > 90) { cashTrapPenalty += 4; }
+
+      d.rawHealthScore = d.healthScore;
+      d.cashTrapPenalty = cashTrapPenalty;
+      d.trapReasons = trapReasons;
+      d.healthScore = Math.max(20, Math.min(100, d.healthScore - cashTrapPenalty));
+      d.cfoInsight = (d.netProfit > 0 && trapReasons.length > 0)
+        ? 'تشخيص المدير المالي: المنشأة رابحة دفتريًا (' + money(d.netProfit) + ')، لكن النقد محبوس عند العملاء وفي المخزون (' + trapReasons.join(' • ') + '). الأولوية الآن تسريع التحصيل وتصفية المخزون الراكد.'
+        : (d.netProfit <= 0
+            ? 'تشخيص المدير المالي: صافي الربح سالب (' + money(d.netProfit) + ') — الأولوية ضبط التكاليف ومراجعة هوامش البيع.'
+            : 'تشخيص المدير المالي: توازن صحي بين الربحية والسيولة وسرعة التحصيل.');
+
+      // Explicit % weight labels on all 5 pillars
+      d.pillars = (d.pillars || []).map(function (pl) {
+        var base = pl.name.replace(/\s*\(\d+%\)$/, '');
+        return { name: base + ' (' + pl.max + '%)', score: pl.score, max: pl.max };
+      });
+      return d;
+    };
+    tfComputeFinancialRatios.__tfV8 = true;
+  }
+
+  // Enhance tfRenderRatiosKpis to show exact weights note, Cash-Trap penalty badge, and CFO Insight strip
+  if (typeof tfRenderRatiosKpis === 'function' && !tfRenderRatiosKpis.__tfV8) {
+    var _origRenderKpis = tfRenderRatiosKpis;
+    tfRenderRatiosKpis = function () {
+      _origRenderKpis();
+      var hero = document.getElementById('tfKpiHealthHero');
+      if (!hero) return;
+      var f = (document.getElementById('kpiFrom') || {}).value || '';
+      var tTo = (document.getElementById('kpiTo') || {}).value || '';
+      var d = tfComputeFinancialRatios(f, tTo);
+      var box = hero.querySelector('.tf-health-hero');
+      if (!box) return;
+      var gradeEl = box.querySelector('.tf-health-gauge div');
+      if (gradeEl && d.cashTrapPenalty > 0) {
+        gradeEl.textContent = d.healthScore >= 65 ? 'ربحية جيدة — تنبيه سيولة' : 'ربحية دفترية — نقد محبوس';
+        gradeEl.style.color = '#fbbf24';
+      }
+      var extra = document.createElement('div');
+      extra.style.cssText = 'grid-column:1/-1;margin-top:8px;padding:10px 14px;border-radius:10px;background:rgba(201,162,39,.14);border:1px solid rgba(243,212,107,.55);font-size:12.5px;line-height:1.7;color:#fff';
+      extra.innerHTML =
+        '<div><b>' + esc(d.cfoInsight) + '</b></div>' +
+        '<div style="font-size:11.5px;color:#e2e8f0;margin-top:4px">' +
+          'أوزان الاحتساب (100 نقطة): السيولة 20% + الربحية 25% + الكفاءة ودورة النقد 20% + الملاءة 20% + الانضباط التشغيلي 15%' +
+          (d.cashTrapPenalty > 0 ? ' — <b>خصم تنبيه السيولة المحبوسة: −' + d.cashTrapPenalty + ' نقطة</b> (قبل الخصم: ' + d.rawHealthScore + '/100)' : '') +
+        '</div>';
+      box.appendChild(extra);
+    };
+    tfRenderRatiosKpis.__tfV8 = true;
+  }
+
+  // Also ensure Home/Dash re-render cleanly with reconciled numbers right now
+  try { render(); } catch (e) {}
 })();
 
 </script></body></html>
