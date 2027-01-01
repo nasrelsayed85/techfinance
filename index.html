@@ -290,10 +290,43 @@ input,select,textarea{font-variant-numeric:tabular-nums}
 .kpi-hero .card{display:flex;flex-direction:column}
 .kpi-hero .kpi-top{order:0;flex-direction:row-reverse}
 @media(max-width:900px){.login-split{grid-template-columns:1fr}.login-brand h3{margin-top:170px}.login-form{padding:28px 22px}}
-/* ضبط طباعة النماذج المعتمدة: A4 بلا قصّ للشريط الكحلي أو التذييل */
+/* ضبط طباعة النماذج المعتمدة: A4 عرض وطول كامل بلا قصّ أو صفحة ثانية فارغة */
 .pdoc .doc-body{padding:0}
-@page{size:A4;margin:10mm}
-@media print{html,body{background:#fff!important}body>*:not(#printArea):not(.tf-sprite){display:none!important}#printArea{display:block!important}.tf-sprite{position:absolute;width:0;height:0;overflow:hidden}.doc{border:0!important;box-shadow:none!important;border-radius:0!important}.pdoc{padding:0!important}.pdoc-banner,.pdoc-foot{margin-inline:0!important}.pdoc,.pdoc *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.pdoc tr{break-inside:avoid}.pdoc thead{display:table-header-group}.pdoc-sign,.pdoc-strip,.pdoc-rows{break-inside:avoid}button,input,select,textarea,.entry-actions{display:none!important}}
+@page{size:A4 portrait;margin:8mm}
+#printArea.tf-print-measure{position:fixed!important;left:-12000px!important;top:0!important;display:block!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important}
+.tf-print-root .pdoc{padding:0!important;width:100%!important;box-sizing:border-box!important}
+.tf-print-root .pdoc-banner{margin:10px 0 0!important;padding:14px 20px!important;border-radius:0 0 0 36px!important}
+.tf-print-root .pdoc-banner h3{font-size:24px!important}
+.tf-print-root .pdoc-banner .doc-ico{width:54px!important;height:54px!important}
+.tf-print-root .pdoc-top{gap:12px!important}
+.tf-print-root .pdoc-meta-box{padding:7px 11px!important;font-size:12px!important;line-height:1.7!important}
+.tf-print-root .pdoc-strip{margin:11px 0!important}
+.tf-print-root .pdoc-strip div{padding:8px 11px!important;font-size:12.5px!important}
+.tf-print-root .pdoc-rows{margin:10px 0!important}
+.tf-print-root .pdoc-rows .r{padding:8px 12px!important}
+.tf-print-root .pdoc-amt{padding:7px 14px!important;font-size:17px!important}
+.tf-print-root .pdoc table{width:100%!important;max-width:100%!important;margin-top:10px!important;table-layout:auto!important;border-collapse:collapse!important}
+.tf-print-root .pdoc th,.tf-print-root .pdoc td{padding:7px 8px!important;font-size:12.5px!important;word-break:break-word!important}
+.tf-print-root .pdoc-sign{margin:16px 0 12px!important;gap:10px!important}
+.tf-print-root .pdoc-sign div{min-height:70px!important;padding:10px!important}
+.tf-print-root .pdoc-sign b{margin-bottom:18px!important}
+.tf-print-root .pdoc-stamp{width:86px!important;height:86px!important;font-size:11px!important}
+.tf-print-root .pdoc-foot{margin:0!important;padding:10px 18px!important}
+.tf-print-root.tf-fit-onepage .pdoc{display:flex!important;flex-direction:column!important}
+.tf-print-root.tf-fit-onepage .pdoc-foot{margin-top:auto!important}
+@media print{
+  html,body{margin:0!important;padding:0!important;width:100%!important;height:auto!important;background:#fff!important;overflow:visible!important}
+  body>*:not(#printArea):not(.tf-sprite){display:none!important}
+  #printArea{display:block!important;position:static!important;left:auto!important;top:auto!important;visibility:visible!important;width:100%!important;margin:0 auto!important;padding:0!important;overflow:visible!important}
+  .tf-sprite{position:absolute;width:0;height:0;overflow:hidden}
+  .doc,.tf-print-root{border:0!important;box-shadow:none!important;border-radius:0!important;margin:0!important;width:100%!important;max-width:100%!important;overflow:visible!important}
+  .tf-print-root.tf-fit-onepage{page-break-after:avoid!important;break-after:avoid!important}
+  .pdoc,.pdoc *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .pdoc tr{break-inside:avoid;page-break-inside:avoid}
+  .pdoc thead{display:table-header-group}
+  .pdoc-sign,.pdoc-strip,.pdoc-rows,.pdoc-foot,.tf-rep-kpis{break-inside:avoid;page-break-inside:avoid}
+  button,input,select,textarea,.entry-actions,.no-print{display:none!important}
+}
 
 /* ===== Phase 2 Polish: Login Fidelity, Sidebar Contrast, Sticky Module Bar, Mobile Zero-Overflow ===== */
 html,body{overflow-x:hidden;max-width:100%}
@@ -1139,12 +1172,25 @@ window.TF_LAUNCH_CONFIG={
       </div>
     </div>
     <div class="tf-ws-tools">
+      <div class="tf-print-opts" aria-label="إعدادات صفحة A4">
+        <select id="tfWsOrientSel" onchange="tfLibSetPrintOpt('orient',this.value)" title="اتجاه صفحة الطباعة">
+          <option value="portrait">📄 عمودي A4</option>
+          <option value="landscape">📃 أفقي A4</option>
+        </select>
+        <select id="tfWsFitSel" onchange="tfLibSetPrintOpt('fit',this.value)" title="ضبط عرض وطول الصفحة">
+          <option value="auto">📐 ملاءمة ذكية (A4)</option>
+          <option value="onepage">1️⃣ صفحة واحدة (عرض وطول)</option>
+          <option value="width">📑 عرض الصفحة (متعدد)</option>
+        </select>
+      </div>
       <div class="tf-zoom-grp" aria-label="التكبير والتصغير">
         <button type="button" class="btn2" onclick="tfLibZoom(-0.1)" title="تصغير">🔍−</button>
         <span id="tfZoomLbl">100%</span>
         <button type="button" class="btn2" onclick="tfLibZoom(0.1)" title="تكبير">🔍+</button>
-        <button type="button" class="btn2" onclick="tfLibFitWidth()" title="ملاءمة العرض">↔ ملاءمة</button>
+        <button type="button" class="btn2" onclick="tfLibFitWidth()" title="ملاءمة العرض">↔ عرض</button>
+        <button type="button" class="btn2" onclick="tfLibFitPage()" title="ملاءمة عرض وطول الصفحة">⤢ كامل الصفحة</button>
       </div>
+      <span id="tfWsPageInfo" class="tf-page-pill">A4 • صفحة 1</span>
       <button type="button" class="btn" onclick="tfLibPrintActive()">🖨 طباعة / PDF</button>
       <button type="button" class="btn2" onclick="tfLibDownloadActive()">⬇ تحميل ملف</button>
     </div>
@@ -1344,7 +1390,7 @@ window.TF_LAUNCH_CONFIG={
 </div></div></div>
 <div id="printArea"></div>
 <script>
-const KEY='tf_trial_session_v5';
+const KEY='tf_trial_session_v6';
 localStorage.removeItem('tf_trial_v1');localStorage.removeItem('tf_trial_start');
 let db=Object.assign({sales:[],purchases:[],returns:[],vouchers:[],items:[],customers:[],suppliers:[],employees:[],accounts:[],journals:[],assets:[],payroll:[],bankRec:{},costCenters:['عام','المبيعات','التشغيل','الإدارة','التسويق'],closedMonths:[],users:[{username:'demo',role:'مدير',active:true}],currentUser:'demo',audit:[],vatRate:15,vatInclusive:true,vatPosted:{output:0,input:0},bankPosted:{charges:0,interest:0},company:'',logo:'',currency:'SAR',seq:1000,ownData:false},
 JSON.parse(sessionStorage.getItem(KEY)||'{}'));
@@ -1628,7 +1674,7 @@ document.getElementById(u!=='0'?'loginUser':'loginPass').focus();return}
 err.classList.remove('show');
 sessionStorage.setItem('tf_logged','1');logAudit('تسجيل دخول تجريبي','0 / 0');save();enter();
 if(!sessionStorage.getItem('tf_welcomed')){sessionStorage.setItem('tf_welcomed','1');
-toast('أهلًا بك في TechFinance — جميع الموديولات والـ 29 تقريرًا و28 مؤشر أداء جاهزة مجانًا، ويمكنك حفظ نسخة احتياطية JSON أو تصدير تقاريرك PDF/Excel في أي وقت.','success')}}
+toast('أهلًا بك في TechFinance — جميع الموديولات و29 تقريرًا تحليليًا و28 نموذج طباعة و28 مؤشر أداء جاهزة مجانًا، ويمكنك حفظ نسخة احتياطية JSON أو تصدير تقاريرك PDF/Excel في أي وقت.','success')}}
 let tfLeaving=false;
 function logout(){document.getElementById('logoutModal').classList.remove('hidden')}
 function closeLogout(){document.getElementById('logoutModal').classList.add('hidden')}
@@ -1804,16 +1850,22 @@ if(!requireOpen(vt))return;
 const pKey='VAT:'+vf+'_'+vt;
 if((db.journals||[]).some(j=>j.ref===pKey))return alert('تم إقفال ضريبة الفترة ('+vf+' إلى '+vt+') من قبل');
 const rate=(+db.vatRate||15)/100,inc=db.vatInclusive!==false;
-const sSum=(db.sales||[]).filter(x=>x.date>=vf&&x.date<=vt&&x.status!=='cancelled'&&x.status!=='draft').reduce((a,x)=>a+(+x.total||0),0)
-  -(db.returns||[]).filter(x=>x.kind==='sales'&&x.date>=vf&&x.date<=vt).reduce((a,x)=>a+(+x.total||0),0);
+const sGross=(db.sales||[]).filter(x=>x.date>=vf&&x.date<=vt&&x.status!=='cancelled'&&x.status!=='draft').reduce((a,x)=>a+(+x.total||0),0);
+const sRet=(db.returns||[]).filter(x=>x.kind==='sales'&&x.date>=vf&&x.date<=vt).reduce((a,x)=>a+(+x.total||0),0);
 const pSum=(db.purchases||[]).filter(x=>x.date>=vf&&x.date<=vt&&x.status!=='cancelled'&&x.status!=='draft').reduce((a,x)=>a+(+x.total||0),0)
   -(db.returns||[]).filter(x=>x.kind==='purchases'&&x.date>=vf&&x.date<=vt).reduce((a,x)=>a+(+x.total||0),0);
-const dOut=+(inc?sSum-sSum/(1+rate):sSum*rate).toFixed(2);
+const dOutSales=+(inc?sGross-sGross/(1+rate):sGross*rate).toFixed(2);
+const dOutRet=+(inc?sRet-sRet/(1+rate):sRet*rate).toFixed(2);
+const dOut=+(dOutSales-dOutRet).toFixed(2);
 const dIn=+(inc?pSum-pSum/(1+rate):pSum*rate).toFixed(2);
 if(Math.abs(dOut)<0.01&&Math.abs(dIn)<0.01)return alert('لا توجد ضريبة مخرجات أو مدخلات خلال الفترة ('+vf+' إلى '+vt+')');
 const lines=[];
-if(Math.abs(dOut)>=0.01){if(dOut>0)lines.push({accountCode:'4001',debit:dOut,credit:0},{accountCode:'2003',debit:0,credit:dOut});
-else lines.push({accountCode:'2003',debit:-dOut,credit:0},{accountCode:'4001',debit:0,credit:-dOut})}
+if(Math.abs(dOutSales)>=0.01||Math.abs(dOutRet)>=0.01){
+  if(dOutSales>0)lines.push({accountCode:'4001',debit:dOutSales,credit:0});
+  if(dOutRet>0)lines.push({accountCode:'4003',debit:0,credit:dOutRet});
+  if(dOut>0)lines.push({accountCode:'2003',debit:0,credit:dOut});
+  else if(dOut<0)lines.push({accountCode:'2003',debit:-dOut,credit:0});
+}
 if(Math.abs(dIn)>=0.01){if(dIn>0)lines.push({accountCode:'1104',debit:dIn,credit:0},{accountCode:'5001',debit:0,credit:dIn});
 else lines.push({accountCode:'5001',debit:-dIn,credit:0},{accountCode:'1104',debit:0,credit:-dIn})}
 db.journals.push({id:++db.seq,date:vt,ref:pKey,note:'إقفال وتسوية ضريبة القيمة المضافة ('+vf+' إلى '+vt+')',costCenter:'عام',lines});
@@ -1992,8 +2044,10 @@ db.journals.push({id:++db.seq,date:M(-6,2),note:'أصول ثابتة مقابل 
 const depMonthly=db.assets.reduce((a,x)=>a+assetMonthly(x),0);
 for(let m=-6;m<=-1;m++)db.journals.push({id:++db.seq,date:M(m,28),note:'إهلاك شهر '+M(m,1).slice(0,7),depMonth:M(m,1).slice(0,7),costCenter:'الإدارة',lines:[{accountCode:'5005',debit:Math.round(depMonthly*100)/100,credit:0},{accountCode:'1202',debit:0,credit:Math.round(depMonthly*100)/100}]});
 db.journals.push({id:++db.seq,date:D(-8),note:'مصروف تسويق مستحق',costCenter:'التسويق',lines:[{accountCode:'5011',debit:9800,credit:0},{accountCode:'2005',debit:0,credit:9800}]});
-const v=vatCalc();
-db.journals.push({id:++db.seq,date:today(),note:'تسوية ضريبة القيمة المضافة — بيانات افتراضية',costCenter:'عام',lines:[{accountCode:'4001',debit:v.output,credit:0},{accountCode:'2003',debit:0,credit:v.output},{accountCode:'1104',debit:v.input,credit:0},{accountCode:'5001',debit:0,credit:v.input}]});
+const v=vatCalc(),_tV=totals(),_rV=(+db.vatRate||15)/100;
+const _srVat=db.vatInclusive?Math.round((_tV.SR-_tV.SR/(1+_rV))*100)/100:0;
+const _sVat=Math.round((v.output+_srVat)*100)/100;
+db.journals.push({id:++db.seq,date:today(),note:'تسوية ضريبة القيمة المضافة — بيانات افتراضية',costCenter:'عام',lines:[{accountCode:'4001',debit:_sVat,credit:0},...(_srVat>0?[{accountCode:'4003',debit:0,credit:_srVat}]:[]),{accountCode:'2003',debit:0,credit:v.output},{accountCode:'1104',debit:v.input,credit:0},{accountCode:'5001',debit:0,credit:v.input}]});
 db.vatPosted={output:v.output,input:v.input};
 const cashNow=totals().cash;
 db.bankRec={month:monthOf(today()),statement:Math.round((cashNow-12500+9800)*100)/100,transit:12500,outstanding:9800,charges:640,interest:910};
@@ -2195,16 +2249,17 @@ return pdocHead(sale?'فاتورة مبيعات':'فاتورة مشتريات',s
 `رقم الفاتورة: <b>${no}</b><br>التاريخ الهجري: <b>${hijri(x.date)}</b><br>التاريخ: <b>${x.date||''} م</b>${p.taxNo?'<br>الرقم الضريبي: <b>'+esc(p.taxNo)+'</b>':''}${barcodeHtml(no)}`,'invoices')+
 `<div class="pdoc-strip"><div>الفرع:<b>${esc(p.branch||'الفرع الرئيسي')}</b></div><div>رقم الفاتورة:<b>${no}</b></div><div>${sale?'العميل':'المورد'}:<b>${esc(x.name)}</b></div><div>الاستحقاق:<b>${x.due||'—'}</b></div></div>`+
 tbl(linesOf(x).map(l=>`<tr><td class="col-item">${esc(l.item)}</td><td class="col-num">${fmt(l.qty)}</td><td class="col-num">${fmt(l.price)}</td><td class="col-num">${fmt((+l.qty||0)*(+l.price||0))}</td></tr>`).join('')+
-`<tr><td colspan="3" style="text-align:left;font-weight:700">المجموع قبل ضريبة القيمة المضافة${db.vatInclusive?' (الأسعار شاملة الضريبة 15% ومطابقة لقيد 2003)':''}</td><td class="col-num">${fmt(subTot)}</td></tr>`+
-`<tr><td colspan="3" style="text-align:left;font-weight:700">ضريبة القيمة المضافة (${fmt(ratePct)}%)</td><td class="col-num">${fmt(vatAmt)}</td></tr>`+
-`<tr class="total"><td colspan="3">الإجمالي النهائي شامل الضريبة</td><td class="col-num">${fmt(grandTot)}</td></tr>`,['الصنف','الكمية','السعر','الإجمالي']).replace('<table>','<table class="pdoc-tbl-inv">')+
+(db.vatInclusive?`<tr><td colspan="3" style="text-align:left;font-weight:700">إجمالي البنود (شامل ضريبة ${fmt(ratePct)}%)</td><td class="col-num">${fmt(grandTot)}</td></tr>`:'')+
+`<tr><td colspan="3" style="text-align:left;font-weight:700">${db.vatInclusive?'منها: ':''}المجموع الصافي قبل ضريبة القيمة المضافة</td><td class="col-num">${fmt(subTot)}</td></tr>`+
+`<tr><td colspan="3" style="text-align:left;font-weight:700">${db.vatInclusive?'منها: ':''}ضريبة القيمة المضافة (${fmt(ratePct)}%) — مطابقة لقيد 2003</td><td class="col-num">${fmt(vatAmt)}</td></tr>`+
+`<tr class="total"><td colspan="3">الإجمالي النهائي المستحق شامل الضريبة</td><td class="col-num">${fmt(grandTot)}</td></tr>`,['الصنف','الكمية',db.vatInclusive?'السعر (شامل '+fmt(ratePct)+'%)':'السعر',db.vatInclusive?'الإجمالي (شامل '+fmt(ratePct)+'%)':'الإجمالي']).replace('<table>','<table class="pdoc-tbl-inv">')+
 `<div class="pdoc-rows"><div class="r"><span class="k">المبلغ وقدره</span><span>${tafqeet(grandTot)} ${curName()} فقط &nbsp; <span class="pdoc-amt">${money(grandTot)}</span></span></div></div>
 <div class="pdoc-sign"><div><b>${esc(p.sigAcc||'المحاسب')}</b></div><div><b>${esc(p.sigCfo||'المدير المالي')}</b></div><div><b>${sale?'العميل':'المورد'}</b></div></div>`+pdocFoot(sale?'FIN-INV-01':'FIN-PUR-01')}
 function selectedInvoice(){const v=document.getElementById('fInvoice').value;
 if(v){const[kind,id]=v.split(':');const x=db[kind].find(y=>String(y.id)===id);if(x)return{kind,x}}
 const x=db.sales[db.sales.length-1];return x?{kind:'sales',x}:null}
 function printInvoice(kind,id){const x=db[kind].find(y=>y.id===id);if(!x)return;
-document.getElementById('printArea').innerHTML='<div class="doc">'+invoiceDoc(kind,x)+'</div>';toast('تم تجهيز الفاتورة للطباعة / PDF','success');setTimeout(()=>window.print(),80)}
+printHtml(invoiceDoc(kind,x),{orient:'portrait',fit:'auto'});}
 function downloadInvoice(){const sel=selectedInvoice();if(!sel)return alert('رحّل فاتورة أولًا');
 const html=docFileHtml('فاتورة '+(sel.x.no||sel.x.id),invoiceDoc(sel.kind,sel.x));
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
@@ -2240,12 +2295,67 @@ tbl(pend.map(v=>`<tr><td>${esc(v.date||'')}</td><td>CHQ-${v.id}</td><td style="t
 `<p class="lbl">ملاحظة: هذا الكشف صادر آليًا وفق الحركات المرحّلة، وفي حال وجود أي ملاحظات يرجى التواصل خلال 7 أيام.</p>
 <div class="pdoc-sign"><div><b>إعداد: ${esc((typeof tfGetProfile==='function'?tfGetProfile().sigAcc:'')||'المحاسب')}</b></div><div><div class="pdoc-stamp">${esc((typeof tfGetProfile==='function'?tfGetProfile().stampText:'')||'معتمد إلكترونيًا ✓')}</div></div><div><b>اعتماد: ${esc((typeof tfGetProfile==='function'?tfGetProfile().sigCfo:'')||'المدير المالي')}</b></div></div>`+
 pdocFoot('FIN-CS-01')}
-function printHtml(inner){const pa=document.getElementById('printArea');pa.innerHTML='<div class="doc">'+inner+'</div>';pa.querySelectorAll('button,input,select,textarea,.entry-actions').forEach(e=>e.remove());
-toast('تم تجهيز المستند للطباعة — اختر طابعتك أو «حفظ كـ PDF» من نافذة الطباعة.','success');setTimeout(()=>window.print(),80)}
-function docFileHtml(title,inner){const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
+function tfApplyDynamicPageCss(orient){
+  var st=document.getElementById('tfDynamicPageStyle');
+  if(!st){st=document.createElement('style');st.id='tfDynamicPageStyle';document.head.appendChild(st);}
+  var o=(orient==='landscape')?'landscape':'portrait';
+  st.textContent='@page{size:A4 '+o+';margin:8mm}';
+}
+function tfPreparePrintFit(inner,opts){
+  opts=opts||{};
+  var orient=(opts.orient==='landscape')?'landscape':'portrait';
+  var fit=opts.fit||'auto'; // auto | onepage | width
+  tfApplyDynamicPageCss(orient);
+  var pa=document.getElementById('printArea');
+  if(!pa)return {scale:1,pages:1,mode:'onepage',orient:orient};
+  pa.innerHTML='<div class="doc tf-print-root">'+inner+'</div>';
+  pa.querySelectorAll('button,input,select,textarea,.entry-actions,.no-print').forEach(function(e){e.remove()});
+  var root=pa.querySelector('.tf-print-root');
+  var pdoc=root?root.querySelector('.pdoc'):null;
+  // Exact A4 printable area at 96 DPI with 8mm margins (194x281mm portrait, 281x194mm landscape)
+  var pageW=(orient==='landscape')?1056:732;
+  var pageH=(orient==='landscape')?726:1052;
+  pa.classList.add('tf-print-measure');
+  pa.style.width=pageW+'px';
+  root.style.zoom='1';
+  if(pdoc)pdoc.style.minHeight='';
+  root.classList.remove('tf-fit-onepage');
+  var realW=Math.max(root.scrollWidth||pageW,root.offsetWidth||pageW);
+  var realH=Math.max(root.scrollHeight||pageH,root.offsetHeight||pageH);
+  var wantOnePage=(fit==='onepage')||(fit==='auto'&&!opts.multiPage&&realH<=pageH*1.52);
+  var scaleW=realW>pageW?(pageW/realW):1;
+  var scaleH=(wantOnePage&&realH>pageH)?(pageH/realH):1;
+  var scale=Math.min(scaleW,scaleH,1);
+  if(wantOnePage){
+    scale=Math.max(0.54,+(scale*(scale<1?0.985:1)).toFixed(4));
+    root.classList.add('tf-fit-onepage');
+    root.style.zoom=String(scale);
+    if(pdoc){
+      var targetMinH=Math.floor((pageH/scale)-8);
+      if(realH<targetMinH)pdoc.style.minHeight=targetMinH+'px';
+    }
+  }else{
+    scale=Math.max(0.62,+(scaleW*(scaleW<1?0.985:1)).toFixed(4));
+    root.style.zoom=String(scale);
+  }
+  pa.classList.remove('tf-print-measure');
+  pa.style.width='';
+  var estPages=wantOnePage?1:Math.max(1,Math.ceil((realH*scale)/pageH));
+  return {scale:scale,pages:estPages,mode:wantOnePage?'onepage':'width',orient:orient,realW:realW,realH:realH,pageW:pageW,pageH:pageH};
+}
+function printHtml(inner,opts){
+  var info=tfPreparePrintFit(inner,opts);
+  var msg=info.mode==='onepage'
+    ?('تم ضبط النموذج على صفحة A4 واحدة ('+(info.orient==='landscape'?'أفقي':'عمودي')+' — ملاءمة '+Math.round(info.scale*100)+'%) للطباعة / PDF.')
+    :('تم ضبط عرض التقرير بالكامل على A4 ('+(info.orient==='landscape'?'أفقي':'عمودي')+' — ~'+info.pages+' صفحات) للطباعة / PDF.');
+  toast(msg,'success');
+  setTimeout(function(){window.print()},90);
+}
+function docFileHtml(title,inner,opts){opts=opts||{};const orient=(opts.orient==='landscape')?'landscape':'portrait';const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
 const sprite=(document.querySelector('.tf-sprite')||{}).outerHTML||'';
-return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'body{margin:24px;background:#fff}.doc{max-width:900px;margin:auto}</style></head><body>'+sprite+'<div class="doc">'+inner+'</div></body></html>'}
-function downloadDocHtml(title,inner,filename){const html=docFileHtml(title,inner);
+const wPx=orient==='landscape'?'1123px':'794px',hPx=orient==='landscape'?'794px':'1123px';
+return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'@page{size:A4 '+orient+';margin:8mm}body{margin:18px auto;background:#f1f5f9}#printArea{display:block!important}.doc{width:'+wPx+';min-height:'+hPx+';margin:auto;background:#fff;box-shadow:0 8px 24px rgba(10,31,68,.15)}.doc .pdoc{min-height:'+hPx+';display:flex;flex-direction:column}.doc .pdoc-foot{margin-top:auto}@media print{body{margin:0;background:#fff}#printArea,.doc{width:100%!important;min-height:auto!important;box-shadow:none!important}}</style></head><body>'+sprite+'<div id="printArea"><div class="doc tf-print-root tf-fit-onepage">'+inner+'</div></div></body></html>'}
+function downloadDocHtml(title,inner,filename,opts){const html=docFileHtml(title,inner,opts);
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));
 a.download=filename+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function downloadDocById(id,filename){const el=document.getElementById(id);if(!el)return;
@@ -2477,8 +2587,7 @@ else if(e.key==='Escape')close();});
 function printBarcodeLabels(){const items=allItemNames().map(n=>itemStats(n)).filter(i=>i.code);
 if(!items.length)return alert('لا أصناف لها باركود بعد — أضف الكود من البيانات الأساسية');
 document.getElementById('printArea').innerHTML='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">'+items.map(i=>`<div style="border:2px solid #0a1f44;border-radius:10px;padding:14px;text-align:center"><div style="font-weight:bold;color:#0a1f44">${esc(db.company)||'TechFinance'}</div><div>${esc(i.name)}</div><div style="font-family:monospace;font-size:26px;letter-spacing:4px">||| ${esc(i.code)} |||</div><div>${money(i.price)}</div></div>`).join('')+'</div>';window.print()}
-function printDoc(id){const src=document.getElementById(id);if(!src)return;const pa=document.getElementById('printArea');pa.innerHTML='<div class="doc">'+src.innerHTML+'</div>';pa.querySelectorAll('button,input,select,textarea,.entry-actions').forEach(e=>e.remove());
-toast('تم تجهيز المستند للطباعة — اختر طابعتك أو «حفظ كـ PDF» من نافذة الطباعة.','success');setTimeout(()=>window.print(),80)}
+function printDoc(id){const src=document.getElementById(id);if(!src)return;printHtml(src.innerHTML,{orient:'portrait',fit:'auto'})}
 function exportExcel(){const t=totals();
 const sec=(title,heads,rows)=>`<h2>${title}</h2><table border="1"><tr>${heads.map(h=>'<th>'+h+'</th>').join('')}</tr>${rows}</table>`;
 const html='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body dir="rtl">'+
@@ -7318,8 +7427,13 @@ try { render(); } catch (e) {}
       netProfit = (netSales - cogs) - opEx + otherNet;
     }
 
-    var grossProfit = netSales - cogs;
-    var ebit = grossProfit - opEx;
+    var vatFactor = (db.vatInclusive !== false) ? (1 + (+db.vatRate || 15) / 100) : 1;
+    var salesExVat = !hasRange
+      ? +(-(balOf(findAccount('4001') || { code: '4001', system: 'S' }) + balOf(findAccount('4003') || { code: '4003', system: 'SR' }))).toFixed(2)
+      : +(netSales / vatFactor).toFixed(2);
+    var revExVat = !hasRange ? fullRev : +(salesExVat + Math.max(0, otherNet)).toFixed(2);
+    var grossProfit = +(salesExVat - cogs).toFixed(2);
+    var ebit = +(grossProfit - opEx).toFixed(2);
 
     // Safe division helper
     var div = function (a, b) { return (Math.abs(b) > 0.0001) ? (a / b) : null; };
@@ -7330,22 +7444,22 @@ try { render(); } catch (e) {}
     var cashRatio = div(cashBal, curLiab);
     var workingCapital = curAssets - curLiab;
 
-    // 2) Profitability (6)
-    var grossMargin = div(grossProfit * 100, netSales);
-    var opMargin = div(ebit * 100, netSales);
-    var netMargin = div(netProfit * 100, netSales);
+    // 2) Profitability (6) — Unified on VAT-Excluded Revenue (IFRS/SOCPA standard, exact match with FIN-IS-01!)
+    var grossMargin = div(grossProfit * 100, salesExVat);
+    var opMargin = div(ebit * 100, salesExVat);
+    var netMargin = div(netProfit * 100, revExVat);
     var roa = div(netProfit * 100, totalAssets);
     var roe = div(netProfit * 100, totalEquity);
-    var opexRatio = div(opEx * 100, netSales);
+    var opexRatio = div(opEx * 100, salesExVat);
 
-    // 3) Efficiency & Cash Cycle (7)
+    // 3) Efficiency & Cash Cycle (7) — DSO/AR Turnover use VAT-inclusive netSales (matching 1101 Receivables!)
     var invTurnover = div(cogs, invBal);
     var dio = invTurnover && invTurnover > 0 ? (daysInPeriod / invTurnover) : null;
     var recvTurnover = div(netSales, recvBal);
     var dso = (netSales > 0 && recvBal >= 0) ? ((recvBal / netSales) * daysInPeriod) : null;
     var dpo = (netPurchases > 0 && payBal >= 0) ? ((payBal / netPurchases) * daysInPeriod) : null;
     var ccc = (dio !== null || dso !== null || dpo !== null) ? ((dio || 0) + (dso || 0) - (dpo || 0)) : null;
-    var assetTurnover = div(netSales, totalAssets);
+    var assetTurnover = div(salesExVat, totalAssets);
 
     // 4) Leverage & Solvency (4)
     var debtRatio = div(totalLiab * 100, totalAssets);
@@ -7376,7 +7490,7 @@ try { render(); } catch (e) {}
     var topCustConc = div(maxCustSales * 100, grossSales);
 
     var payrollTotal = (db.payroll || []).filter(function (p) { return !hasRange || inP(p.month + '-28'); }).reduce(function (s, p) { return s + (+p.gross || 0); }, 0);
-    var payrollToRev = div(payrollTotal * 100, netSales);
+    var payrollToRev = div(payrollTotal * 100, salesExVat);
 
     // Health Score out of 100 (5 transparent weighted pillars)
     var pLiq = 0;
@@ -7423,23 +7537,23 @@ try { render(); } catch (e) {}
       },
       {
         key: 'prof', title: '2) نسب الربحية والعائد على الاستثمار', en: 'PROFITABILITY RATIOS', items: [
-          { name: 'هامش مجمل الربح', en: 'Gross Profit Margin', val: fPct(grossMargin), raw: grossMargin, bar: Math.max(0, Math.min(100, grossMargin || 0)), bench: '≥ 25%', status: grossMargin === null ? 'info' : (grossMargin >= 25 ? 'ok' : grossMargin >= 15 ? 'warn' : 'bad'), formula: 'مجمل الربح ÷ صافي المبيعات × 100' },
-          { name: 'هامش الربح التشغيلي (EBIT)', en: 'Operating Margin', val: fPct(opMargin), raw: opMargin, bar: Math.max(0, Math.min(100, opMargin || 0)), bench: '≥ 15%', status: opMargin === null ? 'info' : (opMargin >= 15 ? 'ok' : opMargin >= 8 ? 'warn' : 'bad'), formula: 'الربح التشغيلي ÷ صافي المبيعات × 100' },
-          { name: 'هامش صافي الربح', en: 'Net Profit Margin', val: fPct(netMargin), raw: netMargin, bar: Math.max(0, Math.min(100, netMargin || 0)), bench: '≥ 10%', status: netMargin === null ? 'info' : (netMargin >= 10 ? 'ok' : netMargin > 0 ? 'warn' : 'bad'), formula: 'صافي الربح ÷ صافي المبيعات × 100' },
+          { name: 'هامش مجمل الربح', en: 'Gross Profit Margin', val: fPct(grossMargin), raw: grossMargin, bar: Math.max(0, Math.min(100, grossMargin || 0)), bench: '≥ 25%', status: grossMargin === null ? 'info' : (grossMargin >= 25 ? 'ok' : grossMargin >= 15 ? 'warn' : 'bad'), formula: 'مجمل الربح ÷ صافي المبيعات بدون الضريبة × 100' },
+          { name: 'هامش الربح التشغيلي (EBIT)', en: 'Operating Margin', val: fPct(opMargin), raw: opMargin, bar: Math.max(0, Math.min(100, opMargin || 0)), bench: '≥ 15%', status: opMargin === null ? 'info' : (opMargin >= 15 ? 'ok' : opMargin >= 8 ? 'warn' : 'bad'), formula: 'الربح التشغيلي ÷ صافي المبيعات بدون الضريبة × 100' },
+          { name: 'هامش صافي الربح', en: 'Net Profit Margin', val: fPct(netMargin), raw: netMargin, bar: Math.max(0, Math.min(100, netMargin || 0)), bench: '≥ 10%', status: netMargin === null ? 'info' : (netMargin >= 10 ? 'ok' : netMargin > 0 ? 'warn' : 'bad'), formula: 'صافي الربح ÷ إجمالي الإيرادات بدون الضريبة (مطابق لقائمة الدخل)' },
           { name: 'العائد على الأصول (ROA)', en: 'Return on Assets', val: fPct(roa), raw: roa, bar: Math.max(0, Math.min(100, (roa || 0) * 2)), bench: '≥ 10%', status: roa === null ? 'info' : (roa >= 10 ? 'ok' : roa > 0 ? 'warn' : 'bad'), formula: 'صافي الربح ÷ إجمالي الأصول × 100' },
           { name: 'العائد على حقوق الملكية (ROE)', en: 'Return on Equity', val: fPct(roe), raw: roe, bar: Math.max(0, Math.min(100, roe || 0)), bench: '≥ 15%', status: roe === null ? 'info' : (roe >= 15 ? 'ok' : roe > 0 ? 'warn' : 'bad'), formula: 'صافي الربح ÷ إجمالي حقوق الملكية × 100' },
-          { name: 'نسبة المصروفات التشغيلية', en: 'Operating Expense Ratio', val: fPct(opexRatio), raw: opexRatio, bar: Math.max(0, Math.min(100, opexRatio || 0)), bench: '≤ 30%', status: opexRatio === null ? 'info' : (opexRatio <= 30 ? 'ok' : opexRatio <= 45 ? 'warn' : 'bad'), formula: 'المصروفات التشغيلية ÷ صافي المبيعات × 100' }
+          { name: 'نسبة المصروفات التشغيلية', en: 'Operating Expense Ratio', val: fPct(opexRatio), raw: opexRatio, bar: Math.max(0, Math.min(100, opexRatio || 0)), bench: '≤ 30%', status: opexRatio === null ? 'info' : (opexRatio <= 30 ? 'ok' : opexRatio <= 45 ? 'warn' : 'bad'), formula: 'المصروفات التشغيلية ÷ صافي المبيعات بدون الضريبة × 100' }
         ]
       },
       {
         key: 'eff', title: '3) نسب الكفاءة والنشاط ودورة التحول النقدي', en: 'EFFICIENCY & CASH CYCLE', items: [
           { name: 'معدل دوران المخزون', en: 'Inventory Turnover', val: fX(invTurnover), raw: invTurnover, bar: Math.min(100, (invTurnover || 0) * 15), bench: '≥ 3.0x', status: invTurnover === null ? 'info' : (invTurnover >= 3 ? 'ok' : invTurnover >= 1.5 ? 'warn' : 'bad'), formula: 'تكلفة المبيعات ÷ قيمة المخزون' },
           { name: 'متوسط أيام بقاء المخزون (DIO)', en: 'Days Inventory Outstanding', val: fDays(dio), raw: dio, bar: Math.max(10, Math.min(100, 100 - ((dio || 0) / 2))), bench: '≤ 60 يوم', status: dio === null ? 'info' : (dio <= 60 ? 'ok' : dio <= 100 ? 'warn' : 'bad'), formula: '(المخزون ÷ تكلفة المبيعات) × أيام الفترة (' + daysInPeriod + ')' },
-          { name: 'معدل دوران الذمم المدينة', en: 'Receivables Turnover', val: fX(recvTurnover), raw: recvTurnover, bar: Math.min(100, (recvTurnover || 0) * 15), bench: '≥ 4.0x', status: recvTurnover === null ? 'info' : (recvTurnover >= 4 ? 'ok' : recvTurnover >= 2 ? 'warn' : 'bad'), formula: 'صافي المبيعات ÷ أرصدة العملاء' },
-          { name: 'أيام تحصيل العملاء (DSO)', en: 'Days Sales Outstanding', val: fDays(dso), raw: dso, bar: Math.max(10, Math.min(100, 100 - (dso || 0))), bench: '≤ 45 يوم', status: dso === null ? 'info' : (dso <= 45 ? 'ok' : dso <= 75 ? 'warn' : 'bad'), formula: '(أرصدة العملاء ÷ صافي المبيعات) × أيام الفترة' },
+          { name: 'معدل دوران الذمم المدينة', en: 'Receivables Turnover', val: fX(recvTurnover), raw: recvTurnover, bar: Math.min(100, (recvTurnover || 0) * 15), bench: '≥ 4.0x', status: recvTurnover === null ? 'info' : (recvTurnover >= 4 ? 'ok' : recvTurnover >= 2 ? 'warn' : 'bad'), formula: 'صافي المبيعات شامل الضريبة ÷ أرصدة العملاء (مطابق لحساب 1101)' },
+          { name: 'أيام تحصيل العملاء (DSO)', en: 'Days Sales Outstanding', val: fDays(dso), raw: dso, bar: Math.max(10, Math.min(100, 100 - (dso || 0))), bench: '≤ 45 يوم', status: dso === null ? 'info' : (dso <= 45 ? 'ok' : dso <= 75 ? 'warn' : 'bad'), formula: '(أرصدة العملاء ÷ صافي المبيعات شامل الضريبة) × أيام الفترة' },
           { name: 'أيام سداد الموردين (DPO)', en: 'Days Payables Outstanding', val: fDays(dpo), raw: dpo, bar: Math.min(100, (dpo || 0)), bench: '30 – 75 يوم', status: dpo === null ? 'info' : (dpo >= 30 && dpo <= 90 ? 'ok' : 'warn'), formula: '(أرصدة الموردين ÷ صافي المشتريات) × أيام الفترة' },
           { name: 'دورة التحول النقدي (CCC)', en: 'Cash Conversion Cycle', val: fDays(ccc), raw: ccc, bar: Math.max(10, Math.min(100, 100 - Math.max(0, ccc || 0) / 1.5)), bench: '≤ 45 يوم', status: ccc === null ? 'info' : (ccc <= 45 ? 'ok' : ccc <= 90 ? 'warn' : 'bad'), formula: 'DIO + DSO − DPO' },
-          { name: 'معدل دوران الأصول', en: 'Asset Turnover', val: fX(assetTurnover), raw: assetTurnover, bar: Math.min(100, (assetTurnover || 0) * 50), bench: '≥ 0.8x', status: assetTurnover === null ? 'info' : (assetTurnover >= 0.8 ? 'ok' : assetTurnover >= 0.4 ? 'warn' : 'bad'), formula: 'صافي المبيعات ÷ إجمالي الأصول' }
+          { name: 'معدل دوران الأصول', en: 'Asset Turnover', val: fX(assetTurnover), raw: assetTurnover, bar: Math.min(100, (assetTurnover || 0) * 50), bench: '≥ 0.8x', status: assetTurnover === null ? 'info' : (assetTurnover >= 0.8 ? 'ok' : assetTurnover >= 0.4 ? 'warn' : 'bad'), formula: 'صافي المبيعات بدون الضريبة ÷ إجمالي الأصول' }
         ]
       },
       {
@@ -7454,18 +7568,18 @@ try { render(); } catch (e) {}
         key: 'ops', title: '5) مؤشرات الأداء التشغيلية والتجارية (KPIs)', en: 'OPERATIONAL & COMMERCIAL KPIs', items: [
           { name: 'متوسط قيمة فاتورة البيع (AOV)', en: 'Average Invoice Value', val: money(aov), raw: aov, bar: aov > 0 ? 75 : 0, bench: 'مؤشر نمو', status: aov > 0 ? 'info' : 'warn', formula: 'إجمالي المبيعات ÷ عدد فواتير البيع (' + pSalesArr.length + ')' },
           { name: 'نسبة مرتجعات المبيعات', en: 'Sales Return Rate', val: fPct(returnRate), raw: returnRate, bar: Math.min(100, (returnRate || 0) * 5), bench: '≤ 5%', status: returnRate === null ? 'ok' : (returnRate <= 5 ? 'ok' : returnRate <= 10 ? 'warn' : 'bad'), formula: 'مرتجعات المبيعات ÷ إجمالي المبيعات × 100' },
-          { name: 'كفاءة التحصيل النقدي', en: 'Collection Efficiency', val: fPct(collectionEff), raw: collectionEff, bar: Math.max(0, Math.min(100, collectionEff || 0)), bench: '≥ 70%', status: collectionEff === null ? 'info' : (collectionEff >= 70 ? 'ok' : collectionEff >= 45 ? 'warn' : 'bad'), formula: 'المتحصلات النقدية والبنكية ÷ صافي المبيعات × 100' },
+          { name: 'كفاءة التحصيل النقدي', en: 'Collection Efficiency', val: fPct(collectionEff), raw: collectionEff, bar: Math.max(0, Math.min(100, collectionEff || 0)), bench: '≥ 70%', status: collectionEff === null ? 'info' : (collectionEff >= 70 ? 'ok' : collectionEff >= 45 ? 'warn' : 'bad'), formula: 'المتحصلات النقدية والبنكية ÷ صافي المبيعات شامل الضريبة × 100' },
           { name: 'نمو المبيعات الشهري (MoM)', en: 'MoM Sales Growth', val: momGrowth === null ? '—' : ((momGrowth >= 0 ? '+' : '') + fmt(momGrowth) + '%'), raw: momGrowth, bar: Math.max(10, Math.min(100, 50 + (momGrowth || 0))), bench: '> 0%', status: momGrowth === null ? 'info' : (momGrowth >= 0 ? 'ok' : 'bad'), formula: 'نسبة تغير آخر شهر عن الشهر السابق له' },
           { name: 'مخاطر نفاد المخزون', en: 'Low-Stock Risk %', val: fPct(lowStockPct), raw: lowStockPct, bar: Math.min(100, lowStockPct), bench: '≤ 10%', status: lowStockPct <= 10 ? 'ok' : lowStockPct <= 25 ? 'warn' : 'bad', formula: 'أصناف عند أو دون الحد الأدنى (' + lowStockCnt + ' / ' + allItems.length + ')' },
           { name: 'تركّز المبيعات بأكبر عميل', en: 'Top Customer Concentration', val: fPct(topCustConc), raw: topCustConc, bar: Math.min(100, topCustConc || 0), bench: '≤ 30%', status: topCustConc === null ? 'info' : (topCustConc <= 30 ? 'ok' : topCustConc <= 50 ? 'warn' : 'bad'), formula: 'مبيعات أكبر عميل ÷ إجمالي المبيعات × 100' },
-          { name: 'نسبة الرواتب إلى الإيرادات', en: 'Payroll-to-Revenue %', val: fPct(payrollToRev), raw: payrollToRev, bar: Math.min(100, payrollToRev || 0), bench: '≤ 25%', status: payrollToRev === null ? 'info' : (payrollToRev <= 25 ? 'ok' : payrollToRev <= 40 ? 'warn' : 'bad'), formula: 'إجمالي الرواتب والأجور ÷ صافي المبيعات × 100' }
+          { name: 'نسبة الرواتب إلى الإيرادات', en: 'Payroll-to-Revenue %', val: fPct(payrollToRev), raw: payrollToRev, bar: Math.min(100, payrollToRev || 0), bench: '≤ 25%', status: payrollToRev === null ? 'info' : (payrollToRev <= 25 ? 'ok' : payrollToRev <= 40 ? 'warn' : 'bad'), formula: 'إجمالي الرواتب والأجور ÷ صافي المبيعات بدون الضريبة × 100' }
         ]
       }
     ];
 
     return {
       fromDate: fromDate || '', toDate: toDate || '', daysInPeriod: daysInPeriod,
-      netSales: netSales, grossProfit: grossProfit, ebit: ebit, netProfit: netProfit,
+      netSales: netSales, salesExVat: salesExVat, revExVat: revExVat, grossProfit: grossProfit, ebit: ebit, netProfit: netProfit,
       cashBal: cashBal, recvBal: recvBal, invBal: invBal, payBal: payBal,
       curAssets: curAssets, totalAssets: totalAssets, curLiab: curLiab, totalLiab: totalLiab, totalEquity: totalEquity,
       workingCapital: workingCapital, dio: dio, dso: dso, dpo: dpo, ccc: ccc,
@@ -7530,8 +7644,8 @@ try { render(); } catch (e) {}
 
     if (topSum) {
       topSum.innerHTML =
-        '<div class="tf-mod-kpi"><div class="mk-l">صافي المبيعات</div><div class="mk-v">' + money(d.netSales) + '</div></div>' +
-        '<div class="tf-mod-kpi ok"><div class="mk-l">مجمل الربح</div><div class="mk-v">' + money(d.grossProfit) + '</div></div>' +
+        '<div class="tf-mod-kpi"><div class="mk-l">صافي المبيعات (بدون الضريبة)</div><div class="mk-v">' + money(d.salesExVat) + '</div></div>' +
+        '<div class="tf-mod-kpi ok"><div class="mk-l">مجمل الربح (بدون الضريبة)</div><div class="mk-v">' + money(d.grossProfit) + '</div></div>' +
         '<div class="tf-mod-kpi ' + (d.netProfit >= 0 ? 'ok' : 'bad') + '"><div class="mk-l">صافي الربح</div><div class="mk-v">' + money(d.netProfit) + '</div></div>' +
         '<div class="tf-mod-kpi ' + (d.workingCapital >= 0 ? 'ok' : 'bad') + '"><div class="mk-l">رأس المال العامل</div><div class="mk-v">' + money(d.workingCapital) + '</div></div>' +
         '<div class="tf-mod-kpi"><div class="mk-l">السيولة المتاحة (1001)</div><div class="mk-v">' + money(d.cashBal) + '</div></div>' +
@@ -7610,7 +7724,7 @@ try { render(); } catch (e) {}
     return pdocHead('تقرير النسب المالية ومؤشرات الأداء الرئيسية (KPIs)', 'FINANCIAL RATIOS & EXECUTIVE KPIs REPORT', meta, 'reports') +
       '<div class="tf-rep-kpis">' +
         '<div class="tf-rep-kpi pos"><div class="k-lbl">مؤشر الصحة المالية</div><div class="k-val">' + d.healthScore + ' / 100</div></div>' +
-        '<div class="tf-rep-kpi"><div class="k-lbl">صافي المبيعات</div><div class="k-val">' + money(d.netSales) + '</div></div>' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">صافي المبيعات (بدون الضريبة)</div><div class="k-val">' + money(d.salesExVat) + '</div></div>' +
         '<div class="tf-rep-kpi pos"><div class="k-lbl">صافي الربح</div><div class="k-val">' + money(d.netProfit) + '</div></div>' +
         '<div class="tf-rep-kpi"><div class="k-lbl">رأس المال العامل</div><div class="k-val">' + money(d.workingCapital) + '</div></div>' +
       '</div>' +
@@ -8154,10 +8268,11 @@ try { render(); } catch (e) {}
     var netSales = +(t.netSales || 0).toFixed(2);
     var grossSales = +(t.S || 0).toFixed(2);
     var salesRet = +(t.SR || 0).toFixed(2);
-    var grossProfit = +(netSales - cogs).toFixed(2);
+    var salesExVat = +(-(bal(findAccount('4001') || { code: '4001', system: 'S' }) + bal(findAccount('4003') || { code: '4003', system: 'SR' }))).toFixed(2);
+    var grossProfit = +(salesExVat - cogs).toFixed(2);
     var netProfit = +(totRev - totExp).toFixed(2);
     return {
-      grossSales: grossSales, salesRet: salesRet, netSales: netSales,
+      grossSales: grossSales, salesRet: salesRet, netSales: netSales, salesExVat: salesExVat,
       totRev: +totRev, totExp: +totExp,
       cogs: cogs, grossProfit: grossProfit, opEx: opEx, otherExp: otherExp, otherRev: otherRev,
       totalExpenses: +(opEx + otherExp), netProfit: netProfit
@@ -8183,7 +8298,7 @@ try { render(); } catch (e) {}
           lbl.textContent = 'صافي المبيعات';
           kpi.innerHTML = fmt(pl.netSales) + ' <small>' + sym + '</small>';
           if (sub) {
-            sub.innerHTML = '<span class="lbl">إجمالي الفواتير ' + fmt(pl.grossSales) + ' − مرتجعات ' + fmt(pl.salesRet) + (db.vatInclusive ? ' (شامل ضريبة ' + fmt(db.vatRate || 15) + '%)' : '') + '</span>';
+            sub.innerHTML = '<span class="lbl">فواتير ' + fmt(pl.grossSales) + ' − مرتجعات ' + fmt(pl.salesRet) + (db.vatInclusive ? ' (شامل ' + fmt(db.vatRate || 15) + '% • بدون الضريبة ' + fmt(pl.salesExVat) + ')' : '') + '</span>';
           }
         } else if (title === 'صافي الأرباح') {
           kpi.innerHTML = fmt(pl.netProfit) + ' <small>' + sym + '</small>';
@@ -8375,8 +8490,11 @@ try { render(); } catch (e) {}
     '.tf-ws-title-wrap b{font-size:15px;color:#fff}' +
     '.tf-ws-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}' +
     '.tf-zoom-grp{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.1);padding:3px 6px;border-radius:8px}' +
-    '.tf-zoom-grp button{padding:5px 8px;font-size:12px;margin:0}' +
+    '.tf-zoom-grp button{padding:5px 8px;font-size:12px;margin:0;min-height:32px}' +
     '.tf-zoom-grp span{font-size:12px;font-weight:700;min-width:40px;text-align:center;direction:ltr}' +
+    '.tf-print-opts{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}' +
+    '.tf-print-opts select{padding:5px 8px;border-radius:8px;border:1px solid rgba(243,212,107,.5);background:#122b59;color:#fff;font-size:12px;font-weight:700;min-width:auto;margin:0;cursor:pointer}' +
+    '.tf-page-pill{background:rgba(201,162,39,.22);border:1px solid #c9a227;color:#f3d46b;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}' +
     '.tf-ws-split{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}' +
     '.tf-ws-sidebar{background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:14px;position:sticky;top:68px;max-height:calc(100vh - 90px);overflow-y:auto}' +
     '.tf-ws-mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px}' +
@@ -8386,7 +8504,13 @@ try { render(); } catch (e) {}
     '#tfWsControls input,#tfWsControls select,#tfWsControls textarea{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;width:100%;box-sizing:border-box;background:#fff}' +
     '.tf-ws-stage-outer{background:#e2e8f0;border-radius:12px;padding:16px;overflow-x:auto;display:flex;justify-content:center;min-height:560px}' +
     '.tf-ws-a4-wrap{width:794px;min-width:794px;flex-shrink:0;transform-origin:top center;transition:transform .15s}' +
-    '.tf-ws-a4-wrap .doc{margin:0;box-shadow:0 12px 32px rgba(10,31,68,.18)}' +
+    '.tf-ws-a4-wrap.is-landscape{width:1123px;min-width:1123px}' +
+    '.tf-ws-a4-wrap .doc{margin:0;box-shadow:0 12px 32px rgba(10,31,68,.18);min-height:1123px;display:flex;flex-direction:column}' +
+    '.tf-ws-a4-wrap.is-landscape .doc{min-height:794px}' +
+    '.tf-ws-a4-wrap .doc .pdoc{flex:1;display:flex;flex-direction:column;padding:20px 24px 0}' +
+    '.tf-ws-a4-wrap .doc .pdoc-banner{margin:12px -24px 0;padding:15px 24px}' +
+    '.tf-ws-a4-wrap .doc .pdoc-foot{margin:auto -24px 0;padding:11px 24px}' +
+    '.tf-ws-a4-wrap .doc table{width:100%;table-layout:auto}' +
     '.tf-ws-mobile-bar{display:none}' +
     '.tf-blank-line{border-bottom:1.5px dotted #64748b;display:inline-block;min-width:140px;height:18px;vertical-align:bottom}' +
     '@media(max-width:960px){' +
@@ -8465,6 +8589,8 @@ try { render(); } catch (e) {}
     activeId: null,
     mode: 'posted', // posted | manual | blank
     zoom: 1,
+    orient: 'portrait', // portrait | landscape
+    fit: 'auto',        // auto | onepage | width
     sel: {},        // selected posted IDs per template
     m: {            // manual form fields
       no: '1001', date: today(), due: plus30(), party: '', amt: 5000, method: 'تحويل بنكي',
@@ -8546,15 +8672,38 @@ try { render(); } catch (e) {}
   window.tfLibSetSel = function (k, v) { tfLibState.sel[k] = v; tfLibRenderWorkspacePreview(); };
   window.tfLibSetM = function (k, v) { tfLibState.m[k] = v; tfLibRenderWorkspacePreview(); };
 
+  var MULTI_PAGE_IDS = ['stmt', 'tb', 'is', 'bs', 'cf', 'ar'];
+
+  window.tfLibSetPrintOpt = function (key, val) {
+    tfLibState[key] = val;
+    var wrap = document.getElementById('tfWsA4Wrap');
+    if (wrap) wrap.classList.toggle('is-landscape', tfLibState.orient === 'landscape');
+    tfLibFitWidth();
+    tfLibUpdatePageBadge();
+  };
+
   window.tfLibZoom = function (delta) {
-    tfLibState.zoom = Math.max(0.35, Math.min(1.4, +(tfLibState.zoom + delta).toFixed(2)));
+    tfLibState.zoom = Math.max(0.3, Math.min(1.4, +(tfLibState.zoom + delta).toFixed(2)));
     applyZoom();
   };
   window.tfLibFitWidth = function () {
     var outer = document.getElementById('tfWsStageOuter');
     if (!outer) return;
+    var baseW = tfLibState.orient === 'landscape' ? 1123 : 794;
     var avail = Math.max(260, outer.clientWidth - 24);
-    tfLibState.zoom = avail < 794 ? +(avail / 794).toFixed(2) : 1;
+    tfLibState.zoom = avail < baseW ? +(avail / baseW).toFixed(3) : 1;
+    applyZoom();
+  };
+  window.tfLibFitPage = function () {
+    var outer = document.getElementById('tfWsStageOuter');
+    var wrap = document.getElementById('tfWsA4Wrap');
+    if (!outer || !wrap) return;
+    var baseW = tfLibState.orient === 'landscape' ? 1123 : 794;
+    var baseH = Math.max(tfLibState.orient === 'landscape' ? 794 : 1123, wrap.scrollHeight || 1123);
+    var availW = Math.max(260, outer.clientWidth - 24);
+    var availH = Math.max(420, window.innerHeight - 210);
+    var z = Math.min(availW / baseW, availH / baseH, 1);
+    tfLibState.zoom = Math.max(0.3, +z.toFixed(3));
     applyZoom();
   };
   function applyZoom() {
@@ -8562,10 +8711,21 @@ try { render(); } catch (e) {}
     var lbl = document.getElementById('tfZoomLbl');
     if (lbl) lbl.textContent = Math.round(tfLibState.zoom * 100) + '%';
     if (wrap) {
+      wrap.classList.toggle('is-landscape', tfLibState.orient === 'landscape');
       wrap.style.transform = 'scale(' + tfLibState.zoom + ')';
-      var docH = wrap.scrollHeight || 950;
+      var docH = wrap.scrollHeight || (tfLibState.orient === 'landscape' ? 794 : 1123);
       wrap.style.marginBottom = tfLibState.zoom < 1 ? (-Math.round(docH * (1 - tfLibState.zoom)) + 'px') : '0px';
     }
+  }
+  function tfLibUpdatePageBadge() {
+    var pill = document.getElementById('tfWsPageInfo');
+    if (!pill || !tfLibState.activeId) return;
+    var isMulti = MULTI_PAGE_IDS.indexOf(tfLibState.activeId) >= 0;
+    var info = tfPreparePrintFit(tfLibBuildDocHtml(), { orient: tfLibState.orient, fit: tfLibState.fit, multiPage: isMulti });
+    var oTxt = info.orient === 'landscape' ? 'A4 أفقي' : 'A4 عمودي';
+    pill.textContent = info.mode === 'onepage'
+      ? (oTxt + ' • صفحة 1 (' + Math.round(info.scale * 100) + '%)')
+      : (oTxt + ' • ' + info.pages + ' صفحات (عرض ' + Math.round(info.scale * 100) + '%)');
   }
   window.addEventListener('resize', function () { if (tfLibState.activeId) tfLibFitWidth(); });
 
@@ -8942,19 +9102,27 @@ try { render(); } catch (e) {}
   window.tfLibRenderWorkspacePreview = function () {
     var box = document.getElementById('tfWsPreview');
     if (!box || !tfLibState.activeId) return;
+    var oSel = document.getElementById('tfWsOrientSel');
+    var fSel = document.getElementById('tfWsFitSel');
+    if (oSel) oSel.value = tfLibState.orient || 'portrait';
+    if (fSel) fSel.value = tfLibState.fit || 'auto';
     box.innerHTML = tfLibBuildDocHtml();
-    setTimeout(applyZoom, 20);
+    setTimeout(function () {
+      applyZoom();
+      tfLibUpdatePageBadge();
+    }, 25);
   };
 
   window.tfLibPrintActive = function () {
     if (!tfLibState.activeId) return;
-    printHtml(tfLibBuildDocHtml());
+    var isMulti = MULTI_PAGE_IDS.indexOf(tfLibState.activeId) >= 0;
+    printHtml(tfLibBuildDocHtml(), { orient: tfLibState.orient, fit: tfLibState.fit, multiPage: isMulti });
   };
 
   window.tfLibDownloadActive = function () {
     if (!tfLibState.activeId) return;
     var tpl = TF_LIBRARY.find(function (x) { return x.id === tfLibState.activeId; });
-    downloadDocHtml(tpl ? tpl.name : 'نموذج TechFinance', tfLibBuildDocHtml(), 'TechFinance-' + (tpl ? tpl.code : 'form'));
+    downloadDocHtml(tpl ? tpl.name : 'نموذج TechFinance', tfLibBuildDocHtml(), 'TechFinance-' + (tpl ? tpl.code : 'form'), { orient: tfLibState.orient });
   };
 
   // Hook into render() so library & unified company identity always stay in sync
