@@ -1395,7 +1395,7 @@ window.TF_LAUNCH_CONFIG={
 <div class="steps">
 <div class="step"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-dash"></use></svg></span><br><b>1) ابدأ فورًا مجانًا (0 / 0)</b><br>بيانات افتراضية كبيرة (6 شهور) لعرض جميع التقارير، وبزر المسح تبدأ ببياناتك أنت.</div>
 <div class="step"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-reports"></use></svg></span><br><b>2) حمّل بياناتك</b><br>صدّر Excel أو PDF قبل الخروج حتى لا تضيع مع محو بيانات الجلسة.</div>
-<div class="step"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-company"></use></svg></span><br><b>3) اطلب النسخة الكاملة — عرض إطلاق لفترة محدودة</b><br><b>50 ريالًا فقط</b> <span style="text-decoration:line-through">بدلًا من 500 ريال</span>.<br>ادفع بتحويل بنكي أو محفظة، ثم سجّل في نموذج التسجيل أسفل هذه الخطوات وحمّل إيصال الدفع؛ ويبقى الطلب بانتظار تأكيد الاستلام واعتماد الإدارة، وبعد الاعتماد يصلك كود التحميل المباشر للنسخة الكاملة.<br>بيانات التحويل تُعلن عند الطلب من المدونة: <a style="color:var(--navy);font-weight:bold" href="https://www.techfinance-ar.com" target="_blank" rel="noopener">www.techfinance-ar.com</a></div>
+<div class="step"><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-company"></use></svg></span><br><b>3) اطلب النسخة الكاملة — عرض إطلاق لفترة محدودة</b><br><b>100 ريال فقط</b> <span style="text-decoration:line-through">بدلًا من 1000 ريال</span>.<br>ادفع بتحويل بنكي أو محفظة، ثم سجّل في نموذج التسجيل أسفل هذه الخطوات وحمّل إيصال الدفع؛ ويبقى الطلب بانتظار تأكيد الاستلام واعتماد الإدارة، وبعد الاعتماد يصلك كود التحميل المباشر للنسخة الكاملة.<br>بيانات التحويل تُعلن عند الطلب من المدونة: <a style="color:var(--navy);font-weight:bold" href="https://www.techfinance-ar.com" target="_blank" rel="noopener">www.techfinance-ar.com</a></div>
 </div>
 <p>للطلب أو الاستفسار: <a style="color:var(--navy);font-weight:bold" href="https://www.techfinance-ar.com" target="_blank" rel="noopener">www.techfinance-ar.com</a></p><div class="order-form-slot" data-prefix="app"></div></section>
 </div>
@@ -2677,7 +2677,7 @@ function buildOrderForms(){
     <label>رقم الجوال / واتساب *<input id="${p}OrderPhone" name="phone" type="tel" autocomplete="tel" required placeholder="05xxxxxxxx"></label>
     <label>اسم الشركة (اختياري)<input id="${p}OrderCompany" name="company" autocomplete="organization" placeholder="اسم الشركة أو المنشأة"></label>
     <label>طريقة الدفع *<select id="${p}OrderMethod" name="method" required><option value="">اختر طريقة الدفع</option><option>تحويل بنكي</option><option>محفظة</option></select></label>
-    <label>المبلغ (ريال) *<input id="${p}OrderAmount" name="amount" type="number" value="50" min="50" step="0.01" required></label>
+    <label>المبلغ (ريال) *<input id="${p}OrderAmount" name="amount" type="number" value="100" min="100" step="0.01" required></label>
     <label>تاريخ التحويل *<input id="${p}OrderDate" name="transferDate" type="date" required></label>
     <label>رقم مرجع العملية *<input id="${p}OrderRef" name="reference" required placeholder="رقم مرجع التحويل"></label>
     <label>تحميل إيصال الدفع *<input id="${p}OrderReceipt" name="receipt" type="file" accept="image/*,.pdf" required></label>
@@ -2699,7 +2699,7 @@ function submitOrderForm(e,p){
  const receipt=document.getElementById(p+'OrderReceipt').files[0];
  const fail=msg=>{status.className='order-status show';status.style.background='#fff3f3';status.style.borderColor='#d88';status.textContent=msg};
  if(!form.checkValidity()){form.reportValidity();return}
- if(+val('OrderAmount')!==50)return fail('المبلغ المطلوب في عرض الإطلاق 50 ريالًا؛ صحّح المبلغ ليطابق إيصال الدفع.');
+ if(+val('OrderAmount')!==100)return fail('المبلغ المطلوب في عرض الإطلاق 100 ريال؛ صحّح المبلغ ليطابق إيصال الدفع.');
  if(val('OrderDate')>today())return fail('تاريخ التحويل لا يمكن أن يكون في المستقبل.');
  if(!receipt)return fail('حمّل إيصال الدفع أولًا (صورة أو PDF).');
  if(receipt.size>5*1024*1024)return fail('حجم إيصال الدفع أكبر من 5 ميجابايت؛ حمّل نسخة أصغر.');
@@ -2707,12 +2707,12 @@ function submitOrderForm(e,p){
  const endpoint=(window.TF_LAUNCH_CONFIG&&TF_LAUNCH_CONFIG.orderEndpoint||'').trim();
  if(endpoint){
   const btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='جارٍ إرسال التسجيل والإيصال…';
-  const fd=new FormData(form);fd.append('amountSar','50');fd.append('status','pending_admin_approval');
+  const fd=new FormData(form);fd.append('amountSar','100');fd.append('status','pending_admin_approval');
   fetch(endpoint,{method:'POST',body:fd}).then(async r=>{
    if(!r.ok)throw new Error('HTTP '+r.status);
    status.className='order-status show';status.style.background='#eaf7ee';status.style.borderColor='#1e8e4f';
    status.textContent='⏳ وصل طلبك وهو بانتظار تأكيد الاستلام واعتماد الإدارة. بعد الاعتماد فقط يصلك كود التحميل المباشر إلى البريد أو الجوال المسجل.';
-   form.reset();document.getElementById(p+'OrderAmount').value='50';document.getElementById(p+'OrderDate').value=today();
+   form.reset();document.getElementById(p+'OrderAmount').value='100';document.getElementById(p+'OrderDate').value=today();
   }).catch(()=>{fail('تعذر إرسال الطلب الآن؛ لم يُحفظ التسجيل أو الإيصال. حاول مرة أخرى لاحقًا.')})
   .finally(()=>{btn.disabled=false;btn.textContent='إرسال التسجيل والإيصال لتأكيد الاستلام واعتماد الإدارة'});
   return;
