@@ -622,14 +622,33 @@ window.TF_LAUNCH_CONFIG={
 </section>
 
 
-<section id="companySec"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-company"></use></svg></span>بيانات الشركة واللوجو</h2>
-<p>اكتب اسم الشركة وارفع شعارها مرة واحدة، ويظهران تلقائيًا في ترويسة الفواتير والسندات وكشف الحساب وميزان المراجعة وكل التقارير.</p>
-<label>اسم الشركة <input id="company" placeholder="اسم شركتك"></label>
-<label>شعار الشركة / صورة <input type="file" accept="image/*" onchange="loadLogo(event)"></label>
-<label>العملة المحلية <select id="currencySel" onchange="setCurrency(this.value)"></select></label>
-<p class="lbl">اختر عملة بلدك، وستظهر في الشاشة الرئيسية ولوحة التحكم والفواتير والسندات وكشف الحساب وميزان المراجعة والتقارير. جميع الأرقام تظهر بالإنجليزية (0-9).</p>
-<div id="logoBox" style="margin:10px 0"></div>
-<button class="btn" onclick="saveCompany()">حفظ بيانات الشركة</button></section>
+<section id="companySec"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-company"></use></svg></span>هوية الشركة الموحدة واللوجو والعملة</h2>
+<div class="tf-exec-card">
+  <div class="tf-exec-head">
+    <div><div class="eh-title">🏢 إعدادات الهوية الموحدة لجميع النماذج والتقارير (28 نموذجًا)</div><div class="eh-en">UNIFIED COMPANY IDENTITY, STAMP &amp; SIGNATURES</div></div>
+  </div>
+  <div class="tf-exec-body">
+    <div class="tf-exec-grid">
+      <label>اسم الشركة (عربي) *<input id="company" placeholder="مثال: TechFinance — تيك فاينانس"></label>
+      <label>اسم الشركة (إنجليزي)<input id="compEn" dir="ltr" placeholder="TechFinance Smart Accounting"></label>
+      <label>الرقم الضريبي (VAT No)<input id="compTaxNo" dir="ltr" placeholder="300xxxxxxxxx003"></label>
+      <label>السجل التجاري (CR No)<input id="compCrNo" dir="ltr" placeholder="1010xxxxxx"></label>
+      <label>الفرع<input id="compBranch" placeholder="الفرع الرئيسي"></label>
+      <label>العنوان / المدينة<input id="compAddress" placeholder="الرياض — المملكة العربية السعودية"></label>
+      <label>رقم الهاتف<input id="compPhone" dir="ltr" placeholder="+966 5x xxx xxxx"></label>
+      <label>البريد الإلكتروني<input id="compEmail" dir="ltr" placeholder="info@techfinance-ar.com"></label>
+      <label>العملة المحلية<select id="currencySel" onchange="setCurrency(this.value)"></select></label>
+      <label>نص الختم الإلكتروني<input id="compStamp" placeholder="معتمد إلكترونيًا ✓"></label>
+      <label>توقيع المحاسب<input id="compSigAcc" placeholder="المحاسب"></label>
+      <label>توقيع المدير المالي<input id="compSigCfo" placeholder="المدير المالي"></label>
+      <label style="grid-column:1/-1">شعار الشركة / اللوجو (يظهر فورًا في كل النماذج والتقارير)<input type="file" accept="image/*" onchange="loadLogo(event)"></label>
+    </div>
+    <div id="logoBox" style="margin:10px 0"></div>
+  </div>
+  <div class="tf-exec-foot">
+    <div><button type="button" class="btn" onclick="saveCompany()">✓ حفظ الهوية الموحدة وتطبيقها على كل النماذج</button> <button type="button" class="btn2" onclick="show('forms')">📚 معاينة مكتبة النماذج</button></div>
+  </div>
+</div></section>
 
 <section id="customers"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-customers"></use></svg></span>موديول العملاء</h2>
 <div class="hint">💡 أضف العميل من نموذج الإضافة، ثم اختره بالأحرف والتطابقات في الفواتير والسندات وكشوفات الحساب والتقارير. الرصيد محسوب تلقائيًا من الحركات.</div>
@@ -1089,31 +1108,85 @@ window.TF_LAUNCH_CONFIG={
 </section>
 
 
-<section id="forms"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-forms"></use></svg></span>النماذج المعتمدة — فاتورة وسندات وكشف حساب وميزان مراجعة</h2>
-<p>كل النماذج بنفس التصميم الكحلي والذهبي، وباسم الشركة وشعارها، ومربوطة بالحركات المرحّلة، وقابلة للطباعة أو الحفظ PDF.</p>
-<div class="hint">💡 اختر سندًا مرحّلًا لتعبئة نموذجه تلقائيًا، واكتب أحرفًا من اسم الطرف واختر من التطابقات ليتحدث كشف حسابه (عميلًا كان أو موردًا) بكل حركاته مرتبة بالتاريخ.</div>
-<label>فاتورة مرحّلة <select id="fInvoice" onchange="render()"></select></label>
-<label>سند مرحّل <select id="fVoucher" onchange="render()"></select></label>
-<label>رقم المستند <input id="fNo" value="1001"></label><label>التاريخ <input id="fDate" type="date" onchange="render()"></label>
-<label>الطرف <span class="ac-wrap"><input id="fParty" class="ac" data-ac="parties" placeholder="اكتب أحرفًا من اسم العميل / المورد واختر" autocomplete="off" oninput="render()"></span></label>
-<label>من <input id="fFrom" type="date" onchange="render()"></label><label>إلى <input id="fTo" type="date" onchange="render()"></label>
-<label>المبلغ (يدوي عند عدم اختيار سند) <input id="fAmt" type="number" placeholder="0" oninput="render()"></label>
-<label>طريقة الدفع <select id="fMethod" onchange="render()"><option>نقدًا</option><option>تحويل بنكي</option><option>شيك</option></select></label>
-<label>البيان <input id="fNote" placeholder="بيان السند" oninput="render()"></label>
-<button class="btn" onclick="render()">تحديث النماذج</button> <button class="btn2" onclick="openEntry('statement')">📄 فتح نموذج كشف حساب</button>
+<section id="forms">
+<h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-forms"></use></svg></span>مكتبة النماذج والطباعة الاحترافية</h2>
 
-<div class="tf-form-tabs" role="tablist">
-<button type="button" class="btn2 on" data-ftab="fTabReceipt" onclick="tfSwitchFormTab('fTabReceipt',this)">سند قبض FIN-RV-01</button>
-<button type="button" class="btn2" data-ftab="fTabPayment" onclick="tfSwitchFormTab('fTabPayment',this)">سند صرف FIN-PV-01</button>
-<button type="button" class="btn2" data-ftab="fTabInvoice" onclick="tfSwitchFormTab('fTabInvoice',this)">فاتورة FIN-INV-01</button>
-<button type="button" class="btn2" data-ftab="fTabStatement" onclick="tfSwitchFormTab('fTabStatement',this)">كشف حساب FIN-CS-01</button>
-<button type="button" class="btn2" data-ftab="fTabTrial" onclick="tfSwitchFormTab('fTabTrial',this)">ميزان مراجعة FIN-TB-01</button>
+<div id="tfLibBrowser">
+  <div class="tf-lib-topbar">
+    <div class="tf-lib-search-wrap">
+      <input id="tfLibSearch" placeholder="🔍 ابحث باسم النموذج أو الكود (مثال: FIN-QT-01، عرض سعر، فاتورة، سلفة، إجازة)..." oninput="tfLibRenderGrid()">
+    </div>
+    <button type="button" class="btn2" onclick="show('companySec')">⚙️ هوية الشركة والختم</button>
+  </div>
+  <div class="tf-lib-cats" id="tfLibCats" role="tablist">
+    <button type="button" class="tf-wh-tab active" data-lcat="all" onclick="tfLibSetCat('all')">📚 الكل (28)</button>
+    <button type="button" class="tf-wh-tab" data-lcat="fin" onclick="tfLibSetCat('fin')">💰 مستندات مالية (6)</button>
+    <button type="button" class="tf-wh-tab" data-lcat="trade" onclick="tfLibSetCat('trade')">🧾 مبيعات ومشتريات (6)</button>
+    <button type="button" class="tf-wh-tab" data-lcat="rep" onclick="tfLibSetCat('rep')">📊 تقارير مالية (7)</button>
+    <button type="button" class="tf-wh-tab" data-lcat="inv" onclick="tfLibSetCat('inv')">📦 مخزون (1)</button>
+    <button type="button" class="tf-wh-tab" data-lcat="hr" onclick="tfLibSetCat('hr')">👥 موظفون وHR (8)</button>
+  </div>
+  <div class="tf-lib-grid" id="tfLibGrid"></div>
 </div>
-<div class="tf-ftab-pane" id="fTabReceipt"><div class="doc" id="docReceipt"></div><p><button class="btn" onclick="printDoc('docReceipt')">🖨 طباعة / PDF — سند قبض</button> <button class="btn2" onclick="downloadDocById('docReceipt','TechFinance-receipt')">⬇ تحميل سند القبض ملفًا</button></p></div>
-<div class="tf-ftab-pane hidden" id="fTabPayment"><div class="doc" id="docPayment"></div><p><button class="btn" onclick="printDoc('docPayment')">🖨 طباعة / PDF — سند صرف</button> <button class="btn2" onclick="downloadDocById('docPayment','TechFinance-payment')">⬇ تحميل سند الصرف ملفًا</button></p></div>
-<div class="tf-ftab-pane hidden" id="fTabInvoice"><div class="doc" id="docInvoice"></div><p><button class="btn" onclick="printDoc('docInvoice')">🖨 طباعة / تحميل PDF — الفاتورة المختارة</button> <button class="btn2" onclick="downloadInvoice()">⬇ تحميل الفاتورة ملفًا</button></p></div>
-<div class="tf-ftab-pane hidden" id="fTabStatement"><div class="doc" id="docStatement"></div><p><button class="btn" onclick="printDoc('docStatement')">🖨 طباعة / PDF — كشف حساب</button> <button class="btn2" onclick="downloadDocById('docStatement','TechFinance-statement')">⬇ تحميل كشف الحساب ملفًا</button></p></div>
-<div class="tf-ftab-pane hidden" id="fTabTrial"><div class="doc" id="docTrial"></div><p><button class="btn" onclick="printDoc('docTrial')">🖨 طباعة / PDF — ميزان مراجعة</button></p></div>
+
+<div id="tfLibWorkspace" class="hidden">
+  <div class="tf-ws-sticky">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn2" onclick="tfLibCloseWorkspace()">→ العودة لمكتبة النماذج</button>
+      <div class="tf-ws-title-wrap">
+        <b id="tfWsTitle">—</b>
+        <span class="eh-no" id="tfWsCode" style="margin-right:6px">FIN-01</span>
+      </div>
+    </div>
+    <div class="tf-ws-tools">
+      <div class="tf-zoom-grp" aria-label="التكبير والتصغير">
+        <button type="button" class="btn2" onclick="tfLibZoom(-0.1)" title="تصغير">🔍−</button>
+        <span id="tfZoomLbl">100%</span>
+        <button type="button" class="btn2" onclick="tfLibZoom(0.1)" title="تكبير">🔍+</button>
+        <button type="button" class="btn2" onclick="tfLibFitWidth()" title="ملاءمة العرض">↔ ملاءمة</button>
+      </div>
+      <button type="button" class="btn" onclick="tfLibPrintActive()">🖨 طباعة / PDF</button>
+      <button type="button" class="btn2" onclick="tfLibDownloadActive()">⬇ تحميل ملف</button>
+    </div>
+  </div>
+
+  <div class="tf-ws-split">
+    <aside class="tf-ws-sidebar" id="tfWsSidebar">
+      <div class="tf-ws-mode-bar" role="tablist">
+        <button type="button" class="tf-mode-btn active" data-lmode="posted" onclick="tfLibSetMode('posted')">📂 مستند مرحّل</button>
+        <button type="button" class="tf-mode-btn" data-lmode="manual" onclick="tfLibSetMode('manual')">✏️ إدخال يدوي</button>
+        <button type="button" class="tf-mode-btn" data-lmode="blank" onclick="tfLibSetMode('blank')">📄 نموذج فارغ</button>
+      </div>
+      <div id="tfWsControls"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11.5px;color:#475569">هوية الترويسة والختم:</span>
+        <button type="button" class="btn2" style="padding:5px 10px;font-size:11.5px" onclick="show('companySec')">⚙️ تعديل الهوية</button>
+      </div>
+    </aside>
+
+    <div class="tf-ws-stage-outer" id="tfWsStageOuter">
+      <div class="tf-ws-a4-wrap" id="tfWsA4Wrap">
+        <div class="doc" id="tfWsPreview"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tf-ws-mobile-bar">
+    <button type="button" class="btn2" onclick="tfLibToggleMobileSettings()">⚙️ إعدادات النموذج</button>
+    <button type="button" class="btn" onclick="tfLibPrintActive()">🖨 طباعة / PDF</button>
+    <button type="button" class="btn2" onclick="tfLibDownloadActive()">⬇ تحميل</button>
+  </div>
+</div>
+
+<!-- Hidden legacy bridge nodes so openTrialReport/renderDocs remain 100% compatible -->
+<div class="hidden" aria-hidden="true">
+  <select id="fInvoice"></select><select id="fVoucher"></select>
+  <input id="fNo" value="1001"><input id="fDate" type="date"><input id="fParty">
+  <input id="fFrom" type="date"><input id="fTo" type="date"><input id="fAmt" type="number">
+  <select id="fMethod"><option>نقدًا</option><option>تحويل بنكي</option><option>شيك</option></select>
+  <input id="fNote">
+  <div id="docReceipt"></div><div id="docPayment"></div><div id="docInvoice"></div><div id="docStatement"></div><div id="docTrial"></div>
+</div>
 </section>
 
 <section id="reports">
@@ -1271,7 +1344,7 @@ window.TF_LAUNCH_CONFIG={
 </div></div></div>
 <div id="printArea"></div>
 <script>
-const KEY='tf_trial_session_v4';
+const KEY='tf_trial_session_v5';
 localStorage.removeItem('tf_trial_v1');localStorage.removeItem('tf_trial_start');
 let db=Object.assign({sales:[],purchases:[],returns:[],vouchers:[],items:[],customers:[],suppliers:[],employees:[],accounts:[],journals:[],assets:[],payroll:[],bankRec:{},costCenters:['عام','المبيعات','التشغيل','الإدارة','التسويق'],closedMonths:[],users:[{username:'demo',role:'مدير',active:true}],currentUser:'demo',audit:[],vatRate:15,vatInclusive:true,vatPosted:{output:0,input:0},bankPosted:{charges:0,interest:0},company:'',logo:'',currency:'SAR',seq:1000,ownData:false},
 JSON.parse(sessionStorage.getItem(KEY)||'{}'));
@@ -1508,9 +1581,9 @@ petty=sumV(['paymentPetty']),
 otherExp=db.vouchers.filter(v=>v.status==='done'&&v.type==='paymentOther'&&String(v.accountCode||'5011')==='5011').reduce((a,v)=>a+v.amt,0),
 pendIn=db.vouchers.filter(v=>v.status==='pending'&&v.type==='chequeIn').reduce((a,v)=>a+v.amt,0),
 pendOut=db.vouchers.filter(v=>v.status==='pending'&&v.type==='chequeOut').reduce((a,v)=>a+v.amt,0),
-invValue=allItemNames().reduce((a,n)=>a+itemStats(n).value,0),
-invOpen=db.items.reduce((a,i)=>a+(+i.opening||0)*(+i.cost||0),0),
-cogs=invOpen+P-PR-invValue;
+invValue=Math.round(allItemNames().reduce((a,n)=>a+itemStats(n).value,0)*100)/100,
+invOpen=Math.round(db.items.reduce((a,i)=>a+(+i.opening||0)*(+i.cost||0),0)*100)/100,
+cogs=Math.round((invOpen+P-PR-invValue)*100)/100;
 return{S,P,SR,PR,rec,pay,custody:custody+journalNet('1105'),petty,otherExp,pendIn,pendOut,invValue,invOpen,cogs,netSales:S-SR,gross:(S-SR)-cogs,
 recv:S-SR-custRec+sumV(['paymentCustomer'])+journalNet('1101'),payables:P-PR-supPay+sumV(['receiptSupplier'])-journalNet('2001'),cash:rec-pay+journalNet('1001')}}
 function partyBalance(name,kind){const t=kind==='customers';
@@ -1529,7 +1602,7 @@ const _ti=document.getElementById('trialInfo');if(_ti)_ti.textContent='نسخة 
 ['fDate','sDate','pDate','rDate','vDate','jDate'].forEach(id=>document.getElementById(id).value=today());
 ['sDue','pDue','vDue'].forEach(id=>document.getElementById(id).value=plus30());
 const navGroups=[
-{label:'لوحة التحكم والمتابعة',icon:'dash',items:[['dash','لوحة التحكم','dash'],['ratiosSec','النسب المالية ومؤشرات KPIs','reports'],['reports','التقارير','reports'],['forms','النماذج المعتمدة','forms']]},
+{label:'لوحة التحكم والمتابعة',icon:'dash',items:[['dash','لوحة التحكم','dash'],['ratiosSec','النسب المالية ومؤشرات KPIs','reports'],['reports','التقارير','reports'],['forms','مكتبة النماذج والطباعة','forms']]},
 {label:'الموديولات',icon:'masters',items:[['customers','موديول العملاء','customers'],['suppliers','موديول الموردين','suppliers'],['employees','موديول الموظفين','payroll'],['inventory','موديول المخزون','barcode'],['stocktakeSec','الجرد والتسوية المخزنية','check'],['accounts','شجرة الحسابات','accounts']]},
 {label:'العمليات',icon:'invoices',items:[['sales','فواتير البيع','invoices'],['purchases','فواتير الشراء','suppliers'],['returns','المرتجعات','returns'],['vouchers','السندات والشيكات','cheques'],['journalsSec','قيود اليومية اليدوية','journal']]},
 {label:'المحاسبة والإدارة',icon:'advanced',items:[['vatSec','ضريبة القيمة المضافة','tax'],['assetsSec','الأصول الثابتة والإهلاك','assets'],['payrollSec','الرواتب والأجور','payroll'],['bankSec','تسوية البنك','bank'],['centersSec','مراكز التكلفة','cost'],['fxSec','العملات وإعادة التقييم','advanced'],['closingSec','الإقفال والصلاحيات والتدقيق','close']]},
@@ -1715,11 +1788,12 @@ document.getElementById('jDebit').value='';document.getElementById('jCredit').va
 save();render();showPostedPreview('journal',postedId);
 alert('تم ترحيل القيد اليدوي وتحديث ميزان المراجعة والتقارير، وصُفِّرت المدخلات لقيد جديد — ويمكنك طباعته أو تحميله من المعاينة.')}
 function vatCalc(t){t=t||totals();const rate=(+db.vatRate||0)/100;
-const outBase=db.vatInclusive?t.netSales/(1+rate):t.netSales;
-const inBase=db.vatInclusive?(t.P-t.PR)/(1+rate):(t.P-t.PR);
-const output=db.vatInclusive?t.netSales-outBase:outBase*rate;
-const input=db.vatInclusive?(t.P-t.PR)-inBase:inBase*rate;
-return{rate:db.vatRate,outBase,inBase,output,input,net:output-input}}
+const r2=x=>Math.round((+x||0)*100)/100;
+const outBase=r2(db.vatInclusive?t.netSales/(1+rate):t.netSales);
+const inBase=r2(db.vatInclusive?(t.P-t.PR)/(1+rate):(t.P-t.PR));
+const output=r2(db.vatInclusive?t.netSales-outBase:outBase*rate);
+const input=r2(db.vatInclusive?(t.P-t.PR)-inBase:inBase*rate);
+return{rate:db.vatRate,outBase,inBase,output,input,net:r2(output-input)}}
 function saveVat(){if(!requireWrite())return render();db.vatRate=+document.getElementById('vatRate').value||0;
 db.vatInclusive=document.getElementById('vatInclusive').checked;logAudit('تعديل ضريبة القيمة المضافة',db.vatRate+'% '+(db.vatInclusive?'شاملة':'غير شاملة'));save();render()}
 function postVatJournal(){if(!requireWrite())return;const vfEl=document.getElementById('vatFrom'),vtEl=document.getElementById('vatTo');
@@ -2111,13 +2185,21 @@ tbl(`<tr><td class="col-item">${esc(debitLine)}</td><td class="col-num">${fmt(am
 `<div class="pdoc-sign"><div><b>أمين الصندوق</b></div><div><b>المحاسب</b></div><div><b>المراجع المالي</b></div><div><b>المستلم</b></div></div>`+
 pdocFoot(receipt?'FIN-RV-01':'FIN-PV-01')}
 function invoiceDoc(kind,x){const sale=kind==='sales';const no=(sale?'INV-':'PUR-')+(x.no||x.id);
-return pdocHead(sale?'فاتورة بيع':'فاتورة شراء',sale?'SALES INVOICE':'PURCHASE INVOICE',
-`رقم الفاتورة: <b>${no}</b><br>التاريخ: <b>${hijri(x.date)}</b><br>التاريخ: <b>${x.date||''} م</b>${barcodeHtml(no)}`,'invoices')+
-`<div class="pdoc-strip"><div>الفرع:<b>الفرع الرئيسي</b></div><div>رقم الفاتورة:<b>${no}</b></div><div>${sale?'العميل':'المورد'}:<b>${esc(x.name)}</b></div><div>الاستحقاق:<b>${x.due||'—'}</b></div></div>`+
-tbl(linesOf(x).map(l=>`<tr><td class="col-item">${esc(l.item)}</td><td class="col-num">${l.qty}</td><td class="col-num">${fmt(l.price)}</td><td class="col-num">${fmt(l.qty*l.price)}</td></tr>`).join('')+
-`<tr class="total"><td colspan="3">الإجمالي</td><td class="col-num">${fmt(x.total)}</td></tr>`,['الصنف','الكمية','السعر','الإجمالي']).replace('<table>','<table class="pdoc-tbl-inv">')+
-`<div class="pdoc-rows"><div class="r"><span class="k">المبلغ وقدره</span><span>${tafqeet(x.total)} ${curName()} فقط &nbsp; <span class="pdoc-amt">${money(x.total)}</span></span></div></div>
-<div class="pdoc-sign"><div><b>المحاسب</b></div><div><b>المدير المالي</b></div><div><b>${sale?'العميل':'المورد'}</b></div></div>`+pdocFoot(sale?'FIN-INV-01':'FIN-PUR-01')}
+const p=typeof tfGetProfile==='function'?tfGetProfile():{branch:'الفرع الرئيسي',taxNo:'',sigAcc:'المحاسب',sigCfo:'المدير المالي'};
+const ratePct=(+db.vatRate||15),rate=ratePct/100;
+const rawTot=+x.total||0;
+const subTot=db.vatInclusive?(rawTot/(1+rate)):rawTot;
+const vatAmt=db.vatInclusive?(rawTot-subTot):(rawTot*rate);
+const grandTot=db.vatInclusive?rawTot:(rawTot+vatAmt);
+return pdocHead(sale?'فاتورة مبيعات':'فاتورة مشتريات',sale?'SALES INVOICE':'PURCHASE INVOICE',
+`رقم الفاتورة: <b>${no}</b><br>التاريخ الهجري: <b>${hijri(x.date)}</b><br>التاريخ: <b>${x.date||''} م</b>${p.taxNo?'<br>الرقم الضريبي: <b>'+esc(p.taxNo)+'</b>':''}${barcodeHtml(no)}`,'invoices')+
+`<div class="pdoc-strip"><div>الفرع:<b>${esc(p.branch||'الفرع الرئيسي')}</b></div><div>رقم الفاتورة:<b>${no}</b></div><div>${sale?'العميل':'المورد'}:<b>${esc(x.name)}</b></div><div>الاستحقاق:<b>${x.due||'—'}</b></div></div>`+
+tbl(linesOf(x).map(l=>`<tr><td class="col-item">${esc(l.item)}</td><td class="col-num">${fmt(l.qty)}</td><td class="col-num">${fmt(l.price)}</td><td class="col-num">${fmt((+l.qty||0)*(+l.price||0))}</td></tr>`).join('')+
+`<tr><td colspan="3" style="text-align:left;font-weight:700">المجموع قبل ضريبة القيمة المضافة${db.vatInclusive?' (الأسعار شاملة الضريبة 15% ومطابقة لقيد 2003)':''}</td><td class="col-num">${fmt(subTot)}</td></tr>`+
+`<tr><td colspan="3" style="text-align:left;font-weight:700">ضريبة القيمة المضافة (${fmt(ratePct)}%)</td><td class="col-num">${fmt(vatAmt)}</td></tr>`+
+`<tr class="total"><td colspan="3">الإجمالي النهائي شامل الضريبة</td><td class="col-num">${fmt(grandTot)}</td></tr>`,['الصنف','الكمية','السعر','الإجمالي']).replace('<table>','<table class="pdoc-tbl-inv">')+
+`<div class="pdoc-rows"><div class="r"><span class="k">المبلغ وقدره</span><span>${tafqeet(grandTot)} ${curName()} فقط &nbsp; <span class="pdoc-amt">${money(grandTot)}</span></span></div></div>
+<div class="pdoc-sign"><div><b>${esc(p.sigAcc||'المحاسب')}</b></div><div><b>${esc(p.sigCfo||'المدير المالي')}</b></div><div><b>${sale?'العميل':'المورد'}</b></div></div>`+pdocFoot(sale?'FIN-INV-01':'FIN-PUR-01')}
 function selectedInvoice(){const v=document.getElementById('fInvoice').value;
 if(v){const[kind,id]=v.split(':');const x=db[kind].find(y=>String(y.id)===id);if(x)return{kind,x}}
 const x=db.sales[db.sales.length-1];return x?{kind:'sales',x}:null}
@@ -2146,9 +2228,17 @@ tbl((st.opening?`<tr><td>${from||''}</td><td>—</td><td>رصيد مرحل من 
 (rows||'<tr><td colspan="6">لا حركات لهذا الطرف في الفترة — رحّل فاتورة أو سندًا باسمه</td></tr>')+
 `<tr class="total"><td colspan="3">الإجمالي</td><td>${fmt(td)}</td><td>${fmt(tc)}</td><td>${fmt(bal)}</td></tr>`,
 ['التاريخ','رقم المستند','البيان','مدين ('+curSym()+')','دائن ('+curSym()+')','الرصيد ('+curSym()+')']).replace('<table>','<table class="pdoc-tbl-stmt">')+
-`<p><span class="pdoc-amt">الرصيد الختامي ${bal>0?'(مدين)':bal<0?'(دائن)':''}: ${money(Math.abs(bal))}</span></p>
-<p class="lbl">ملاحظة: هذا الكشف صادر آليًا من نظام TechFinance ولا يحتاج إلى ختم، وفي حال وجود أي ملاحظات يرجى التواصل خلال 7 أيام.</p>
-<div class="pdoc-sign"><div><b>إعداد: المحاسب</b></div><div><div class="pdoc-stamp">TechFinance<br>معتمد<br>إلكترونيًا ✓</div></div><div><b>اعتماد: المدير المالي</b></div></div>`+
+`<p><span class="pdoc-amt">الرصيد الختامي المرحّل ${bal>0?'(مدين)':bal<0?'(دائن)':''}: ${money(Math.abs(bal))}</span></p>`+
+(()=>{const pend=(db.vouchers||[]).filter(v=>v.status==='pending'&&norm(v.name)===norm(party));if(!pend.length)return '';
+const pSum=pend.reduce((a,v)=>a+(receiptTypes.includes(v.type)?-v.amt:v.amt),0);
+const proj=bal+pSum;
+return `<div style="margin:10px 0;padding:10px 12px;border:1.5px solid #c9a227;background:#fffbeb;border-radius:8px">`+
+`<b style="color:#0a1f44;display:block;margin-bottom:6px">📌 شيكات مؤجلة / قيد التحصيل أو الصرف (مذكّرة — لا تدخل بالرصيد قبل التحصيل الفعلي)</b>`+
+tbl(pend.map(v=>`<tr><td>${esc(v.date||'')}</td><td>CHQ-${v.id}</td><td style="text-align:right">${esc(vn[v.type]||v.type)} — ${esc(v.note||'')}</td><td>${esc(v.due||'—')}</td><td><b>${money(v.amt)}</b></td><td>قيد التحصيل/الصرف</td></tr>`).join(''),
+['التاريخ','المرجع','البيان','تاريخ الاستحقاق','المبلغ','الحالة'])+
+`<p style="margin:6px 0 0;font-size:12.5px;color:#0a1f44"><b>الرصيد المتوقع بعد تحصيل/صرف الشيكات المعلقة:</b> ${money(Math.abs(proj))} ${proj>0?'(مدين)':proj<0?'(دائن)':''}</p></div>`})()+
+`<p class="lbl">ملاحظة: هذا الكشف صادر آليًا وفق الحركات المرحّلة، وفي حال وجود أي ملاحظات يرجى التواصل خلال 7 أيام.</p>
+<div class="pdoc-sign"><div><b>إعداد: ${esc((typeof tfGetProfile==='function'?tfGetProfile().sigAcc:'')||'المحاسب')}</b></div><div><div class="pdoc-stamp">${esc((typeof tfGetProfile==='function'?tfGetProfile().stampText:'')||'معتمد إلكترونيًا ✓')}</div></div><div><b>اعتماد: ${esc((typeof tfGetProfile==='function'?tfGetProfile().sigCfo:'')||'المدير المالي')}</b></div></div>`+
 pdocFoot('FIN-CS-01')}
 function printHtml(inner){const pa=document.getElementById('printArea');pa.innerHTML='<div class="doc">'+inner+'</div>';pa.querySelectorAll('button,input,select,textarea,.entry-actions').forEach(e=>e.remove());
 toast('تم تجهيز المستند للطباعة — اختر طابعتك أو «حفظ كـ PDF» من نافذة الطباعة.','success');setTimeout(()=>window.print(),80)}
@@ -2277,9 +2367,10 @@ const party=document.getElementById('fParty').value.trim()||(v?v.name:'')||db.cu
 const from=document.getElementById('fFrom').value,to=document.getElementById('fTo').value||document.getElementById('fDate').value;
 document.getElementById('docStatement').innerHTML=statementDoc(party,from,to);
 const acc=trialAccounts(),td=acc.filter(r=>r[1]>0).reduce((a,r)=>a+r[1],0),tc=acc.filter(r=>r[1]<0).reduce((a,r)=>a-r[1],0);
-const tbFrom=(typeof tfCState!=='undefined'&&tfCState.from)?tfCState.from:'';
-const tbTo=(typeof tfCState!=='undefined'&&tfCState.to)?tfCState.to:(document.getElementById('fDate').value||today());
-const tbPeriodTxt=tbFrom?(tbFrom+' إلى '+tbTo):('حتى '+tbTo);
+const _allTxDates=[...(db.sales||[]),...(db.purchases||[]),...(db.vouchers||[]),...(db.journals||[])].map(x=>x.date).filter(Boolean).sort();
+const tbTo=(document.getElementById('fDate')&&document.getElementById('fDate').value)||today();
+const tbStart=_allTxDates[0]||'بداية النشاط';
+const tbPeriodTxt='أرصدة تراكمية ('+tbStart+' حتى '+tbTo+')';
 document.getElementById('docTrial').innerHTML=pdocHead('تقرير ميزان المراجعة','TRIAL BALANCE',
 `التاريخ الهجري: <b>${hijri(tbTo)}</b><br>تاريخ التقرير: <b>${tbTo} م</b><br>الفترة: <b>${esc(tbPeriodTxt)}</b><br>العملة: <b>${curName()} (${curSym()})</b>${barcodeHtml('TB-'+tbTo.slice(0,4)+'-01')}`,'trial')+
 `<p style="text-align:center"><b>${esc(db.company)||'TechFinance'} — ميزان المراجعة لأرصدة الحسابات (${esc(tbPeriodTxt)})</b></p>`+
@@ -5568,9 +5659,9 @@ function tfRenderSelectedReport() {
     var accBal = function (a) { return accountBalance(a, t); };
     var revAcc = sortedAccounts().filter(function (a) { return !a.group && a.type === 'إيراد'; });
     var expAcc = sortedAccounts().filter(function (a) { return !a.group && a.type === 'مصروف'; });
-    var totRev = revAcc.reduce(function (a, x) { return a - accBal(x); }, 0);
-    var totExp = expAcc.reduce(function (a, x) { return a + accBal(x); }, 0);
-    var netP = totRev - totExp;
+    var totRev = +(revAcc.reduce(function (a, x) { return a - accBal(x); }, 0)).toFixed(2);
+    var totExp = +(expAcc.reduce(function (a, x) { return a + accBal(x); }, 0)).toFixed(2);
+    var netP = +(totRev - totExp).toFixed(2);
     var margin = totRev ? (netP / totRev * 100) : 0;
     out = pdocHead('قائمة الدخل والأرباح والخسائر', 'INCOME STATEMENT', metaBase + barcodeHtml('IS-' + dtRep.slice(0, 7)), 'reports') +
       '<div class="tf-rep-kpis">' +
@@ -7179,10 +7270,10 @@ try { render(); } catch (e) {}
     var payBal = -balOf(findAccount('2001') || { code: '2001', system: 'payables' });
 
     // Full-period Income Statement (for Balance Sheet equity reconciliation)
-    var fullRev = leafAccs.filter(function (a) { return a.type === 'إيراد'; }).reduce(function (s, a) { return s - balOf(a); }, 0);
-    var fullExp = leafAccs.filter(function (a) { return a.type === 'مصروف'; }).reduce(function (s, a) { return s + balOf(a); }, 0);
-    var fullNetProfit = fullRev - fullExp;
-    var totalEquity = baseEquity + fullNetProfit;
+    var fullRev = +(leafAccs.filter(function (a) { return a.type === 'إيراد'; }).reduce(function (s, a) { return s - balOf(a); }, 0)).toFixed(2);
+    var fullExp = +(leafAccs.filter(function (a) { return a.type === 'مصروف'; }).reduce(function (s, a) { return s + balOf(a); }, 0)).toFixed(2);
+    var fullNetProfit = +(fullRev - fullExp).toFixed(2);
+    var totalEquity = +(baseEquity + fullNetProfit).toFixed(2);
 
     // Period-filtered P&L & Operational metrics
     var pSalesArr = (db.sales || []).filter(function (x) { return inP(x.date); });
@@ -8054,17 +8145,17 @@ try { render(); } catch (e) {}
     t = t || totals();
     var leaf = sortedAccounts().filter(function (a) { return !a.group; });
     var bal = function (a) { return accountBalance(a, t); };
-    var totRev = leaf.filter(function (a) { return a.type === 'إيراد'; }).reduce(function (s, a) { return s - bal(a); }, 0);
-    var totExp = leaf.filter(function (a) { return a.type === 'مصروف'; }).reduce(function (s, a) { return s + bal(a); }, 0);
-    var cogs = bal(findAccount('5001') || { code: '5001', system: 'cogs' });
-    var opEx = leaf.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات تشغيلية'; }).reduce(function (s, a) { return s + bal(a); }, 0);
-    var otherExp = leaf.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات أخرى'; }).reduce(function (s, a) { return s + bal(a); }, 0);
-    var otherRev = leaf.filter(function (a) { return a.type === 'إيراد' && !['4001', '4003'].includes(a.code); }).reduce(function (s, a) { return s - bal(a); }, 0);
-    var netSales = +(t.netSales || 0);
-    var grossSales = +(t.S || 0);
-    var salesRet = +(t.SR || 0);
-    var grossProfit = +(netSales - cogs);
-    var netProfit = +(totRev - totExp);
+    var totRev = +(leaf.filter(function (a) { return a.type === 'إيراد'; }).reduce(function (s, a) { return s - bal(a); }, 0)).toFixed(2);
+    var totExp = +(leaf.filter(function (a) { return a.type === 'مصروف'; }).reduce(function (s, a) { return s + bal(a); }, 0)).toFixed(2);
+    var cogs = +bal(findAccount('5001') || { code: '5001', system: 'cogs' }).toFixed(2);
+    var opEx = +(leaf.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات تشغيلية'; }).reduce(function (s, a) { return s + bal(a); }, 0)).toFixed(2);
+    var otherExp = +(leaf.filter(function (a) { return a.type === 'مصروف' && a.cls === 'مصروفات أخرى'; }).reduce(function (s, a) { return s + bal(a); }, 0)).toFixed(2);
+    var otherRev = +(leaf.filter(function (a) { return a.type === 'إيراد' && !['4001', '4003'].includes(a.code); }).reduce(function (s, a) { return s - bal(a); }, 0)).toFixed(2);
+    var netSales = +(t.netSales || 0).toFixed(2);
+    var grossSales = +(t.S || 0).toFixed(2);
+    var salesRet = +(t.SR || 0).toFixed(2);
+    var grossProfit = +(netSales - cogs).toFixed(2);
+    var netProfit = +(totRev - totExp).toFixed(2);
     return {
       grossSales: grossSales, salesRet: salesRet, netSales: netSales,
       totRev: +totRev, totExp: +totExp,
@@ -8092,7 +8183,7 @@ try { render(); } catch (e) {}
           lbl.textContent = 'صافي المبيعات';
           kpi.innerHTML = fmt(pl.netSales) + ' <small>' + sym + '</small>';
           if (sub) {
-            sub.innerHTML = '<span class="lbl">إجمالي المبيعات ' + fmt(pl.grossSales) + ' − مرتجعات ' + fmt(pl.salesRet) + '</span>';
+            sub.innerHTML = '<span class="lbl">إجمالي الفواتير ' + fmt(pl.grossSales) + ' − مرتجعات ' + fmt(pl.salesRet) + (db.vatInclusive ? ' (شامل ضريبة ' + fmt(db.vatRate || 15) + '%)' : '') + '</span>';
           }
         } else if (title === 'صافي الأرباح') {
           kpi.innerHTML = fmt(pl.netProfit) + ' <small>' + sym + '</small>';
@@ -8179,6 +8270,709 @@ try { render(); } catch (e) {}
 
   // Also ensure Home/Dash re-render cleanly with reconciled numbers right now
   try { render(); } catch (e) {}
+})();
+
+
+
+/* =====================================================================
+   TechFinance Web v9: Complete Print & Forms Library (28 Templates)
+   - Unified Company Identity across all documents
+   - Search + 5 Category Filters + Real Visual Miniature Thumbnails
+   - Single Split Workspace: 3 Modes (مستند مرحّل | إدخال يدوي | نموذج فارغ)
+   - Contextual Fields Only (Zero Contradictions!)
+   - Mobile Auto-Fit Scaling + Sticky Print/PDF Bar
+   ===================================================================== */
+(function () {
+  if (window.__tfV9FormsLib) return;
+  window.__tfV9FormsLib = true;
+
+  // 1) Unified Company Identity Profile
+  window.tfGetProfile = function () {
+    db.profile = db.profile || {};
+    return {
+      companyAr: db.company || 'TechFinance — تيك فاينانس',
+      companyEn: db.profile.companyEn || 'Smart Accounting Solutions',
+      taxNo: db.profile.taxNo || '',
+      crNo: db.profile.crNo || '',
+      branch: db.profile.branch || 'الفرع الرئيسي',
+      address: db.profile.address || '',
+      phone: db.profile.phone || '',
+      email: db.profile.email || 'www.techfinance-ar.com',
+      stampText: db.profile.stampText || 'معتمد إلكترونيًا ✓',
+      sigAcc: db.profile.sigAcc || 'المحاسب',
+      sigCfo: db.profile.sigCfo || 'المدير المالي'
+    };
+  };
+
+  // Sync #companySec profile fields on render & saveCompany
+  function syncProfileInputs() {
+    var p = tfGetProfile();
+    var map = { compEn: p.companyEn, compTaxNo: p.taxNo, compCrNo: p.crNo, compBranch: p.branch, compAddress: p.address, compPhone: p.phone, compEmail: p.email, compStamp: p.stampText, compSigAcc: p.sigAcc, compSigCfo: p.sigCfo };
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && document.activeElement !== el) el.value = map[id] || '';
+    });
+  }
+  if (typeof saveCompany === 'function' && !saveCompany.__tfV9) {
+    var _origSaveComp = saveCompany;
+    saveCompany = function () {
+      db.profile = db.profile || {};
+      var g = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+      db.profile.companyEn = g('compEn') || 'Smart Accounting Solutions';
+      db.profile.taxNo = g('compTaxNo');
+      db.profile.crNo = g('compCrNo');
+      db.profile.branch = g('compBranch') || 'الفرع الرئيسي';
+      db.profile.address = g('compAddress');
+      db.profile.phone = g('compPhone');
+      db.profile.email = g('compEmail') || 'www.techfinance-ar.com';
+      db.profile.stampText = g('compStamp') || 'معتمد إلكترونيًا ✓';
+      db.profile.sigAcc = g('compSigAcc') || 'المحاسب';
+      db.profile.sigCfo = g('compSigCfo') || 'المدير المالي';
+      _origSaveComp();
+      if (tfLibState.activeId) tfLibRenderWorkspacePreview();
+    };
+    saveCompany.__tfV9 = true;
+  }
+
+  // Upgrade pdocHead & pdocFoot to reflect Unified Company Identity everywhere!
+  window.pdocHead = function (titleAr, titleEn, metaHtml, iconName) {
+    var p = tfGetProfile();
+    var subBits = [p.companyEn, p.taxNo ? ('ضريبي: ' + p.taxNo) : '', p.crNo ? ('س.ت: ' + p.crNo) : ''].filter(Boolean).join(' | ');
+    var contactBits = [p.address, p.phone, p.email].filter(Boolean).join(' • ');
+    return '<div class="pdoc"><div class="pdoc-top"><div class="pdoc-brand"><div style="display:flex;align-items:center;gap:10px">' +
+      (db.logo ? '<img class="doc-logo" src="' + db.logo + '" alt="شعار الشركة">' : TF_MONO_SVG) +
+      '<div><div class="co">' + esc(p.companyAr) + '</div><small>' + esc(subBits) + '</small>' +
+      (contactBits ? '<small style="display:block;color:#475569;margin-top:2px">' + esc(contactBits) + '</small>' : '') +
+      '</div></div></div><div class="pdoc-meta-box">' + metaHtml + '</div></div>' +
+      '<div class="pdoc-banner"><div><h3>' + titleAr + '</h3><div class="en">' + titleEn + '</div></div><div class="doc-ico">' + icon(iconName || 'forms') + '</div></div>';
+  };
+  window.pdocFoot = function (formCode) {
+    var p = tfGetProfile();
+    return '<div class="pdoc-foot"><span>نموذج: ' + esc(formCode) + ' | الفرع: ' + esc(p.branch) + ' | صفحة 1 من 1</span>' +
+      '<span style="display:inline-flex;align-items:center;gap:6px">' + TF_MONO_SVG.replace('width="38" height="38"', 'width="20" height="20"') + '<a href="https://www.techfinance-ar.com">www.techfinance-ar.com</a></span>' +
+      '<span>' + esc(p.companyAr) + '</span></div></div>';
+  };
+
+  // 2) Styles for Print & Forms Library + Split Workspace + Mobile Responsive Scaling
+  var css = document.createElement('style');
+  css.textContent =
+    '.tf-lib-topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}' +
+    '.tf-lib-search-wrap{flex:1;min-width:240px}' +
+    '.tf-lib-search-wrap input{width:100%;padding:11px 14px;border:1.5px solid #cbd5e1;border-radius:11px;font-size:13.5px;background:#fff;box-sizing:border-box}' +
+    '.tf-lib-cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}' +
+    '.tf-lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}' +
+    '.tf-lib-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.16s;box-shadow:0 3px 10px rgba(10,31,68,.06)}' +
+    '.tf-lib-card:hover{transform:translateY(-3px);border-color:#c9a227;box-shadow:0 10px 22px rgba(10,31,68,.12)}' +
+    '.tf-lib-thumb{background:linear-gradient(135deg,#f1f5f9,#e2e8f0);padding:12px;display:flex;justify-content:center;align-items:center;position:relative;cursor:pointer}' +
+    '.tf-lib-thumb svg{width:100%;max-width:190px;height:auto;border-radius:6px;box-shadow:0 4px 12px rgba(10,31,68,.16)}' +
+    '.tf-lib-code-tag{position:absolute;top:8px;left:8px;background:#0a1f44;color:#f3d46b;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;direction:ltr}' +
+    '.tf-lib-body{padding:12px 14px;flex:1;display:flex;flex-direction:column;gap:5px}' +
+    '.tf-lib-body h4{margin:0;font-size:14.5px;color:#0a1f44;font-weight:800}' +
+    '.tf-lib-body p{margin:0;font-size:12px;color:#475569;line-height:1.5}' +
+    '.tf-lib-foot{padding:10px 14px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;gap:8px}' +
+    '.tf-lib-foot button{flex:1;padding:8px 10px;font-size:12.5px}' +
+    '.tf-ws-sticky{position:sticky;top:0;z-index:25;background:#0a1f44;color:#fff;padding:10px 14px;border-radius:12px;border-bottom:3px solid #c9a227;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;box-shadow:0 6px 18px rgba(10,31,68,.2)}' +
+    '.tf-ws-title-wrap b{font-size:15px;color:#fff}' +
+    '.tf-ws-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}' +
+    '.tf-zoom-grp{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.1);padding:3px 6px;border-radius:8px}' +
+    '.tf-zoom-grp button{padding:5px 8px;font-size:12px;margin:0}' +
+    '.tf-zoom-grp span{font-size:12px;font-weight:700;min-width:40px;text-align:center;direction:ltr}' +
+    '.tf-ws-split{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}' +
+    '.tf-ws-sidebar{background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:14px;position:sticky;top:68px;max-height:calc(100vh - 90px);overflow-y:auto}' +
+    '.tf-ws-mode-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px}' +
+    '.tf-mode-btn{padding:8px 4px;border-radius:8px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0a1f44;font-size:11.5px;font-weight:800;cursor:pointer;text-align:center}' +
+    '.tf-mode-btn.active{background:#0a1f44;color:#f3d46b;border-color:#0a1f44}' +
+    '#tfWsControls label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#0a1f44;margin-bottom:9px}' +
+    '#tfWsControls input,#tfWsControls select,#tfWsControls textarea{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;width:100%;box-sizing:border-box;background:#fff}' +
+    '.tf-ws-stage-outer{background:#e2e8f0;border-radius:12px;padding:16px;overflow-x:auto;display:flex;justify-content:center;min-height:560px}' +
+    '.tf-ws-a4-wrap{width:794px;min-width:794px;flex-shrink:0;transform-origin:top center;transition:transform .15s}' +
+    '.tf-ws-a4-wrap .doc{margin:0;box-shadow:0 12px 32px rgba(10,31,68,.18)}' +
+    '.tf-ws-mobile-bar{display:none}' +
+    '.tf-blank-line{border-bottom:1.5px dotted #64748b;display:inline-block;min-width:140px;height:18px;vertical-align:bottom}' +
+    '@media(max-width:960px){' +
+      '.tf-ws-split{grid-template-columns:1fr}' +
+      '.tf-ws-sidebar{position:static;max-height:none;order:2}' +
+      '.tf-ws-sidebar.mob-collapsed{display:none}' +
+      '.tf-ws-stage-outer{order:1;padding:8px;overflow:hidden;min-height:360px}' +
+      '.tf-ws-sticky .tf-ws-tools{display:none}' +
+      '.tf-ws-mobile-bar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;background:#0a1f44;padding:8px 10px;gap:8px;border-top:2px solid #c9a227;box-shadow:0 -4px 14px rgba(0,0,0,.25)}' +
+      '.tf-ws-mobile-bar button{flex:1;padding:9px 6px;font-size:12px}' +
+      '#forms{padding-bottom:68px}' +
+    '}';
+  document.head.appendChild(css);
+
+  // Real miniature A4 SVG thumbnail generator (color-coded & layout-accurate per template!)
+  function miniThumbSvg(code, cat, titleAr) {
+    var acc = cat === 'hr' ? '#166534' : (cat === 'trade' ? '#1d4ed8' : (cat === 'inv' ? '#9a3412' : '#0a1f44'));
+    return '<svg viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect width="180" height="120" rx="5" fill="#ffffff" stroke="#cbd5e1"/>' +
+      '<rect x="6" y="6" width="168" height="22" rx="3" fill="' + acc + '"/>' +
+      '<rect x="6" y="26" width="168" height="2.5" fill="#c9a227"/>' +
+      '<rect x="148" y="10" width="20" height="13" rx="2" fill="#c9a227" opacity="0.9"/>' +
+      '<text x="86" y="20" text-anchor="middle" fill="#ffffff" font-family="Tahoma,Arial" font-size="8.5" font-weight="bold">' + esc(titleAr.slice(0, 22)) + '</text>' +
+      '<rect x="10" y="34" width="160" height="12" rx="2" fill="#f1f5f9"/>' +
+      '<rect x="10" y="51" width="160" height="8" rx="1.5" fill="#0a1f44" opacity="0.88"/>' +
+      '<rect x="10" y="62" width="160" height="6" rx="1" fill="#e2e8f0"/>' +
+      '<rect x="10" y="71" width="160" height="6" rx="1" fill="#f8fafc"/>' +
+      '<rect x="10" y="80" width="160" height="6" rx="1" fill="#e2e8f0"/>' +
+      '<rect x="10" y="90" width="60" height="10" rx="2" fill="#0a1f44"/>' +
+      '<circle cx="148" cy="96" r="9" fill="none" stroke="#c9a227" stroke-width="1.5" stroke-dasharray="2 1"/>' +
+      '<rect x="6" y="108" width="168" height="7" rx="1.5" fill="#0a1f44"/>' +
+    '</svg>';
+  }
+
+  // 3) Complete 28-Template Catalog (Core 5 Fixed + Priority 1 [10] + Priority 2 Financial & HR [13])
+  var TF_LIBRARY = [
+    // --- Core 5 (Fixed) ---
+    { id: 'rv', code: 'FIN-RV-01', cat: 'fin', name: 'سند قبض مالي', en: 'RECEIPT VOUCHER', desc: 'إثبات تحصيل نقدي أو بنكي من عميل أو جهة مع قيد مزدوج وتفقيط' },
+    { id: 'pv', code: 'FIN-PV-01', cat: 'fin', name: 'سند صرف مالي', en: 'PAYMENT VOUCHER', desc: 'إثبات سداد لمورد أو مصروفات مع توقيعات الصرف والاعتماد' },
+    { id: 'inv', code: 'FIN-INV-01', cat: 'trade', name: 'فاتورة مبيعات ضريبية', en: 'SALES INVOICE', desc: 'فاتورة بيع متعددة الأصناف تفصّل الصافي وضريبة 15% والإجمالي' },
+    { id: 'stmt', code: 'FIN-CS-01', cat: 'rep', name: 'كشف حساب عميل / مورد', en: 'ACCOUNT STATEMENT', desc: 'حركات مدين/دائن متسلسلة مع مذكّرة الشيكات قيد التحصيل' },
+    { id: 'tb', code: 'FIN-TB-01', cat: 'rep', name: 'ميزان المراجعة', en: 'TRIAL BALANCE', desc: 'أرصدة الحسابات التراكمية مع التحقق من التوازن الكامل' },
+
+    // --- Priority 1 (10 Templates) ---
+    { id: 'jv', code: 'FIN-JV-01', cat: 'fin', name: 'سند قيد يومية', en: 'JOURNAL ENTRY', desc: 'طباعة واعتماد قيود اليومية اليدوية والتسويات المحاسبية' },
+    { id: 'pur', code: 'FIN-PUR-01', cat: 'trade', name: 'فاتورة مشتريات', en: 'PURCHASE INVOICE', desc: 'فاتورة شراء منفصلة للموردين مع الصافي والضريبة والاستحقاق' },
+    { id: 'cn', code: 'FIN-CN-01', cat: 'trade', name: 'إشعار دائن / مرتجع مبيعات', en: 'CREDIT NOTE / RETURN', desc: 'إشعار تخفيض رصيد عميل أو مرتجع مبيعات مربوط بالمرتجعات' },
+    { id: 'qt', code: 'FIN-QT-01', cat: 'trade', name: 'عرض سعر للعميل', en: 'SALES QUOTATION', desc: 'عرض سعر احترافي بصلاحية وشروط دفع وضريبة 15% وتفقيط' },
+    { id: 'prq', code: 'FIN-PRQ-01', cat: 'trade', name: 'نموذج طلب شراء داخلي', en: 'PURCHASE REQUISITION', desc: 'طلب شراء رسمي من الإدارات للمراجعة والاعتماد المالي' },
+    { id: 'bc', code: 'FIN-BC-01', cat: 'trade', name: 'مصادقة رصيد عميل أو مورد', en: 'BALANCE CONFIRMATION', desc: 'خطاب مصادقة رسمي بالرصيد الفعلي مع قسيمة رد وختم' },
+    { id: 'bkc', code: 'FIN-BK-02', cat: 'fin', name: 'طلب مصادقة بنكية', en: 'BANK CONFIRMATION REQUEST', desc: 'خطاب رسمي موجه للبنك لتأكيد الأرصدة والتسهيلات للمراجعة' },
+    { id: 'wh', code: 'FIN-WH-01', cat: 'inv', name: 'إذن تحويل / صرف واستلام مخزني', en: 'WAREHOUSE TRANSFER NOTE', desc: 'إذن رسمي لنقل أو صرف واستلام الأصناف بين المخازن' },
+    { id: 'chq', code: 'FIN-CH-01', cat: 'fin', name: 'سند استلام أو صرف شيك', en: 'CHEQUE RECEIPT / ISSUE', desc: 'مستند تسليم/استلام شيكات مؤجلة مربوط بسجل الشيكات' },
+    { id: 'cu', code: 'FIN-CU-01', cat: 'fin', name: 'سند عهدة وتسويتها', en: 'CUSTODY & SETTLEMENT', desc: 'صرف واستلام وتصفية عهد الموظفين مربوطًا بحساب 1105' },
+
+    // --- Priority 2: Financial Reports (5) ---
+    { id: 'is', code: 'FIN-IS-01', cat: 'rep', name: 'قائمة الدخل', en: 'INCOME STATEMENT', desc: 'الإيرادات وتكلفة المبيعات والمصروفات وصافي الربح للفترة' },
+    { id: 'bs', code: 'FIN-BS-01', cat: 'rep', name: 'قائمة المركز المالي (الميزانية)', en: 'BALANCE SHEET', desc: 'الأصول والالتزامات وحقوق الملكية مع فحص التوازن' },
+    { id: 'cf', code: 'FIN-CF-01', cat: 'rep', name: 'قائمة التدفقات النقدية', en: 'CASH FLOW STATEMENT', desc: 'التدفقات التشغيلية والاستثمارية والتمويلية ومطابقة النقدية' },
+    { id: 'ar', code: 'FIN-AR-01', cat: 'rep', name: 'أعمار ديون العملاء', en: 'AR AGING REPORT', desc: 'توزيع ذمم العملاء حسب فترات التأخير لدعم التحصيل' },
+    { id: 'vat', code: 'FIN-VAT-01', cat: 'rep', name: 'ملخص ضريبة القيمة المضافة', en: 'VAT SUMMARY (INTERNAL)', desc: 'ملخص تحليلي داخلي لضريبة المخرجات والمدخلات (ليس إقرارًا رسميًا)' },
+
+    // --- Priority 2: HR & Payroll Forms (8) ---
+    { id: 'pr', code: 'FIN-PR-01', cat: 'hr', name: 'مسير رواتب وقسيمة راتب', en: 'PAYROLL & PAYSLIP', desc: 'مسير الرواتب الشهري أو قسيمة راتب تفصيلية لموظف محدد' },
+    { id: 'hr_adv', code: 'HR-ADV-01', cat: 'hr', name: 'طلب سلفة موظف', en: 'EMPLOYEE ADVANCE REQUEST', desc: 'طلب سلفة بجدول استقطاع شهري وموافقة الحسابات والمدير' },
+    { id: 'hr_ded', code: 'HR-DED-01', cat: 'hr', name: 'نموذج خصم أو عقوبة إدارية', en: 'DEDUCTION / PENALTY NOTICE', desc: 'إشعار خصم أو جزاء إداري موثق للربط مع مسير الرواتب' },
+    { id: 'hr_str', code: 'HR-STR-01', cat: 'hr', name: 'نموذج مباشرة عمل', en: 'WORK COMMENCEMENT', desc: 'إثبات تاريخ مباشرة الموظف لمهامه لبدء احتساب الراتب' },
+    { id: 'hr_lve', code: 'HR-LVE-01', cat: 'hr', name: 'طلب إجازة موظف', en: 'LEAVE REQUEST FORM', desc: 'طلب إجازة (سنوية/مرضية/اضطرارية) وتحديد البديل والاعتماد' },
+    { id: 'hr_ret', code: 'HR-RET-01', cat: 'hr', name: 'نموذج العودة من إجازة', en: 'RETURN FROM LEAVE', desc: 'تأكيد استئناف العمل بعد الإجازة وتحديث سجل الحضور' },
+    { id: 'hr_ofr', code: 'HR-OFR-01', cat: 'hr', name: 'عرض عمل وظيفي', en: 'JOB OFFER LETTER', desc: 'خطاب عرض عمل رسمي بالراتب والبدلات وفترة التجربة' },
+    { id: 'hr_inc', code: 'HR-INC-01', cat: 'hr', name: 'نموذج زيادة راتب', en: 'SALARY INCREMENT FORM', desc: 'قرار تعديل راتب أو ترقية بالمقارنة بين الحالي والجديد' }
+  ];
+
+  window.tfLibState = {
+    cat: 'all',
+    activeId: null,
+    mode: 'posted', // posted | manual | blank
+    zoom: 1,
+    sel: {},        // selected posted IDs per template
+    m: {            // manual form fields
+      no: '1001', date: today(), due: plus30(), party: '', amt: 5000, method: 'تحويل بنكي',
+      note: 'سداد مستحقات / دفعة مالية', item: 'لابتوب أعمال 14 بوصة', qty: 2, price: 2500,
+      fromDate: '', toDate: today(), emp: '', dept: 'المبيعات', job: 'محاسب عام',
+      bankName: 'البنك الأهلي السعودي', bankIban: 'SA00 0000 0000 0000 0000 0000',
+      days: 10, leaveType: 'إجازة سنوية', oldSalary: 5000, newSalary: 6000, reason: 'أداء متميز وتقييم سنوي',
+      whFrom: 'المخزن الرئيسي', whTo: 'مخزن الفرع', chequeNo: 'CHQ-2026-01', validDays: 15
+    }
+  };
+
+  window.tfLibSetCat = function (c) {
+    tfLibState.cat = c || 'all';
+    document.querySelectorAll('#tfLibCats .tf-wh-tab').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-lcat') === tfLibState.cat);
+    });
+    tfLibRenderGrid();
+  };
+
+  window.tfLibRenderGrid = function () {
+    var box = document.getElementById('tfLibGrid');
+    if (!box) return;
+    var q = norm((document.getElementById('tfLibSearch') || {}).value || '');
+    var list = TF_LIBRARY.filter(function (it) {
+      if (tfLibState.cat !== 'all' && it.cat !== tfLibState.cat) return false;
+      if (q && norm(it.name + ' ' + it.code + ' ' + it.en + ' ' + it.desc).indexOf(q) < 0) return false;
+      return true;
+    });
+    box.innerHTML = list.map(function (it) {
+      return '<div class="tf-lib-card">' +
+        '<div class="tf-lib-thumb" onclick="tfLibOpen(\'' + it.id + '\',\'posted\')">' +
+          '<span class="tf-lib-code-tag">' + esc(it.code) + '</span>' +
+          miniThumbSvg(it.code, it.cat, it.name) +
+        '</div>' +
+        '<div class="tf-lib-body">' +
+          '<h4>' + esc(it.name) + '</h4>' +
+          '<p>' + esc(it.desc) + '</p>' +
+        '</div>' +
+        '<div class="tf-lib-foot">' +
+          '<button type="button" class="btn" onclick="tfLibOpen(\'' + it.id + '\',\'posted\')">👁 معاينة</button>' +
+          '<button type="button" class="btn2" onclick="tfLibOpen(\'' + it.id + '\',\'manual\')">✏️ إنشاء</button>' +
+        '</div>' +
+      '</div>';
+    }).join('') || '<p style="grid-column:1/-1;text-align:center;color:#64748b">لا توجد نماذج مطابقة للبحث.</p>';
+  };
+
+  window.tfLibOpen = function (id, mode) {
+    var tpl = TF_LIBRARY.find(function (x) { return x.id === id; });
+    if (!tpl) return;
+    tfLibState.activeId = id;
+    tfLibState.mode = mode || 'posted';
+    document.getElementById('tfLibBrowser').classList.add('hidden');
+    document.getElementById('tfLibWorkspace').classList.remove('hidden');
+    document.getElementById('tfWsTitle').textContent = tpl.name;
+    document.getElementById('tfWsCode').textContent = tpl.code;
+    document.querySelectorAll('#tfWsSidebar .tf-mode-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-lmode') === tfLibState.mode);
+    });
+    tfLibRenderControls();
+    tfLibRenderWorkspacePreview();
+    setTimeout(tfLibFitWidth, 40);
+  };
+
+  window.tfLibCloseWorkspace = function () {
+    tfLibState.activeId = null;
+    document.getElementById('tfLibWorkspace').classList.add('hidden');
+    document.getElementById('tfLibBrowser').classList.remove('hidden');
+  };
+
+  window.tfLibSetMode = function (m) {
+    tfLibState.mode = m;
+    document.querySelectorAll('#tfWsSidebar .tf-mode-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-lmode') === m);
+    });
+    tfLibRenderControls();
+    tfLibRenderWorkspacePreview();
+  };
+
+  window.tfLibSetSel = function (k, v) { tfLibState.sel[k] = v; tfLibRenderWorkspacePreview(); };
+  window.tfLibSetM = function (k, v) { tfLibState.m[k] = v; tfLibRenderWorkspacePreview(); };
+
+  window.tfLibZoom = function (delta) {
+    tfLibState.zoom = Math.max(0.35, Math.min(1.4, +(tfLibState.zoom + delta).toFixed(2)));
+    applyZoom();
+  };
+  window.tfLibFitWidth = function () {
+    var outer = document.getElementById('tfWsStageOuter');
+    if (!outer) return;
+    var avail = Math.max(260, outer.clientWidth - 24);
+    tfLibState.zoom = avail < 794 ? +(avail / 794).toFixed(2) : 1;
+    applyZoom();
+  };
+  function applyZoom() {
+    var wrap = document.getElementById('tfWsA4Wrap');
+    var lbl = document.getElementById('tfZoomLbl');
+    if (lbl) lbl.textContent = Math.round(tfLibState.zoom * 100) + '%';
+    if (wrap) {
+      wrap.style.transform = 'scale(' + tfLibState.zoom + ')';
+      var docH = wrap.scrollHeight || 950;
+      wrap.style.marginBottom = tfLibState.zoom < 1 ? (-Math.round(docH * (1 - tfLibState.zoom)) + 'px') : '0px';
+    }
+  }
+  window.addEventListener('resize', function () { if (tfLibState.activeId) tfLibFitWidth(); });
+
+  window.tfLibToggleMobileSettings = function () {
+    var sb = document.getElementById('tfWsSidebar');
+    if (sb) { sb.classList.toggle('mob-collapsed'); sb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  };
+
+  function optList(arr, val) {
+    return arr.map(function (o) {
+      return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
+    }).join('');
+  }
+
+  // Contextual Settings Controls (ONLY fields relevant to active template & mode!)
+  window.tfLibRenderControls = function () {
+    var box = document.getElementById('tfWsControls');
+    if (!box) return;
+    var id = tfLibState.activeId, mode = tfLibState.mode, m = tfLibState.m, sel = tfLibState.sel;
+    if (mode === 'blank') {
+      box.innerHTML = '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:12.5px;color:#0a1f44"><b>وضع النموذج الفارغ:</b><br>يعرض نموذجًا جاهزًا للطباعة الفورية والتعبئة اليدوية بالقلم مع هوية شركتك والختم والتوقيعات.</div>';
+      return;
+    }
+    var html = '';
+    if (mode === 'posted') {
+      if (id === 'rv') {
+        var rvs = (db.vouchers || []).filter(function (v) { return receiptTypes.includes(v.type); }).slice().reverse();
+        if (!sel.rv && rvs.length) sel.rv = String(rvs[0].id);
+        html = '<label>اختر سند قبض مرحّل<select onchange="tfLibSetSel(\'rv\',this.value)">' + optList(rvs.map(function (v) { return [v.id, 'RV-' + v.id + ' — ' + v.name + ' (' + fmt(v.amt) + ')']; }), sel.rv) + '</select></label>';
+      } else if (id === 'pv') {
+        var pvs = (db.vouchers || []).filter(function (v) { return paymentTypes.includes(v.type); }).slice().reverse();
+        if (!sel.pv && pvs.length) sel.pv = String(pvs[0].id);
+        html = '<label>اختر سند صرف مرحّل<select onchange="tfLibSetSel(\'pv\',this.value)">' + optList(pvs.map(function (v) { return [v.id, 'PV-' + v.id + ' — ' + v.name + ' (' + fmt(v.amt) + ')']; }), sel.pv) + '</select></label>';
+      } else if (id === 'inv') {
+        var ss = (db.sales || []).slice().reverse();
+        if (!sel.inv && ss.length) sel.inv = String(ss[0].id);
+        html = '<label>اختر فاتورة مبيعات مرحّلة<select onchange="tfLibSetSel(\'inv\',this.value)">' + optList(ss.map(function (x) { return [x.id, 'INV-' + (x.no || x.id) + ' — ' + x.name + ' (' + fmt(x.total) + ')']; }), sel.inv) + '</select></label>';
+      } else if (id === 'pur') {
+        var ps = (db.purchases || []).slice().reverse();
+        if (!sel.pur && ps.length) sel.pur = String(ps[0].id);
+        html = '<label>اختر فاتورة مشتريات مرحّلة<select onchange="tfLibSetSel(\'pur\',this.value)">' + optList(ps.map(function (x) { return [x.id, 'PUR-' + (x.no || x.id) + ' — ' + x.name + ' (' + fmt(x.total) + ')']; }), sel.pur) + '</select></label>';
+      } else if (id === 'cn') {
+        var rs = (db.returns || []).filter(function (x) { return x.kind === 'sales'; }).slice().reverse();
+        if (!sel.cn && rs.length) sel.cn = String(rs[0].id);
+        html = '<label>اختر مرتجع مبيعات مرحّل<select onchange="tfLibSetSel(\'cn\',this.value)">' + optList(rs.map(function (x) { return [x.id, 'CN-' + x.id + ' — ' + x.name + ' (' + fmt(x.total) + ')']; }), sel.cn) + '</select></label>';
+      } else if (id === 'jv') {
+        var js = (db.journals || []).slice().reverse();
+        if (!sel.jv && js.length) sel.jv = String(js[0].id);
+        html = '<label>اختر قيد يومية مرحّل<select onchange="tfLibSetSel(\'jv\',this.value)">' + optList(js.map(function (j) { return [j.id, 'JV-' + j.id + ' — ' + (j.note || '').slice(0, 28) + ' (' + j.date + ')']; }), sel.jv) + '</select></label>';
+      } else if (id === 'chq') {
+        var chqs = (db.vouchers || []).filter(function (v) { return v.type.startsWith('cheque'); }).slice().reverse();
+        if (!sel.chq && chqs.length) sel.chq = String(chqs[0].id);
+        html = '<label>اختر شيكًا من السجل<select onchange="tfLibSetSel(\'chq\',this.value)">' + optList(chqs.map(function (v) { return [v.id, 'CHQ-' + v.id + ' — ' + v.name + ' (' + fmt(v.amt) + ')']; }), sel.chq) + '</select></label>';
+      } else if (id === 'wh') {
+        var trs = (db.transfers || []).slice();
+        if (!sel.wh && trs.length) sel.wh = String(trs[0].id);
+        html = trs.length
+          ? '<label>اختر إذن تحويل مخزني<select onchange="tfLibSetSel(\'wh\',this.value)">' + optList(trs.map(function (t) { return [t.id, t.no + ' — ' + tfAWhName(t.from) + ' ← ' + tfAWhName(t.to)]; }), sel.wh) + '</select></label>'
+          : '<div style="font-size:12px;color:#475569">لا توجد تحويلات مسجلة بعد — يمكنك التحويل إلى «إدخال يدوي» أو إنشاء تحويل من موديول المخازن.</div>';
+      } else if (id === 'stmt' || id === 'bc') {
+        var parties = [].concat(db.customers || [], db.suppliers || []);
+        if (!sel.party && parties.length) sel.party = parties[0];
+        html = '<label>العميل / المورد<select onchange="tfLibSetSel(\'party\',this.value)">' + optList(parties.map(function (n) { return [n, n]; }), sel.party) + '</select></label>' +
+          (id === 'stmt' ? '<label>من تاريخ<input type="date" value="' + esc(m.fromDate) + '" onchange="tfLibSetM(\'fromDate\',this.value)"></label><label>إلى تاريخ<input type="date" value="' + esc(m.toDate) + '" onchange="tfLibSetM(\'toDate\',this.value)"></label>' : '');
+      } else if (id === 'cu' || id === 'pr' || id.indexOf('hr_') === 0) {
+        var emps = db.employees || ['موظف 1'];
+        if (!sel.emp && emps.length) sel.emp = emps[0];
+        html = '<label>اختر الموظف<select onchange="tfLibSetSel(\'emp\',this.value)">' + optList(emps.map(function (e) { return [e, e]; }), sel.emp) + '</select></label>' +
+          (id === 'pr' ? '<label>نوع الطباعة<select onchange="tfLibSetSel(\'prType\',this.value)">' + optList([['slip', 'قسيمة راتب للموظف المختار'], ['all', 'مسير الرواتب الكامل']], sel.prType || 'slip') + '</select></label>' : '');
+      } else if (['tb', 'is', 'bs', 'cf', 'ar', 'vat'].indexOf(id) >= 0) {
+        html = '<label>من تاريخ (اختياري للتقارير الدورية)<input type="date" value="' + esc(m.fromDate) + '" onchange="tfLibSetM(\'fromDate\',this.value)"></label>' +
+          '<label>حتى تاريخ<input type="date" value="' + esc(m.toDate) + '" onchange="tfLibSetM(\'toDate\',this.value)"></label>';
+      } else {
+        // qt, prq, bkc -> show quick party/date picker
+        var listP = id === 'prq' ? (db.suppliers || []) : (db.customers || []);
+        if (!m.party && listP.length) m.party = listP[0];
+        html = (id !== 'bkc' ? '<label>الطرف<select onchange="tfLibSetM(\'party\',this.value)">' + optList(listP.map(function (n) { return [n, n]; }), m.party) + '</select></label>' : '<label>البنك<input value="' + esc(m.bankName) + '" oninput="tfLibSetM(\'bankName\',this.value)"></label>') +
+          '<label>التاريخ<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>';
+      }
+    } else {
+      // Manual mode: ONLY fields matching the chosen template!
+      html = '<label>رقم المستند<input value="' + esc(m.no) + '" oninput="tfLibSetM(\'no\',this.value)"></label>' +
+        '<label>التاريخ<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>';
+      if (['rv', 'pv', 'chq', 'cu'].indexOf(id) >= 0) {
+        html += '<label>الطرف / المستفيد<input value="' + esc(m.party) + '" placeholder="الاسم الكامل" oninput="tfLibSetM(\'party\',this.value)"></label>' +
+          '<label>المبلغ<input type="number" value="' + (+m.amt || 0) + '" oninput="tfLibSetM(\'amt\',this.value)"></label>' +
+          '<label>طريقة الدفع<select onchange="tfLibSetM(\'method\',this.value)">' + optList([['نقدًا', 'نقدًا'], ['تحويل بنكي', 'تحويل بنكي'], ['شيك', 'شيك']], m.method) + '</select></label>' +
+          (id === 'chq' ? '<label>رقم الشيك<input value="' + esc(m.chequeNo) + '" oninput="tfLibSetM(\'chequeNo\',this.value)"></label><label>تاريخ الاستحقاق<input type="date" value="' + esc(m.due) + '" onchange="tfLibSetM(\'due\',this.value)"></label>' : '') +
+          '<label>البيان<input value="' + esc(m.note) + '" oninput="tfLibSetM(\'note\',this.value)"></label>';
+      } else if (['inv', 'pur', 'cn', 'qt', 'prq'].indexOf(id) >= 0) {
+        html += '<label>العميل / المورد<input value="' + esc(m.party) + '" placeholder="الاسم" oninput="tfLibSetM(\'party\',this.value)"></label>' +
+          '<label>الصنف / الخدمة<input value="' + esc(m.item) + '" oninput="tfLibSetM(\'item\',this.value)"></label>' +
+          '<label>الكمية<input type="number" value="' + (+m.qty || 1) + '" oninput="tfLibSetM(\'qty\',this.value)"></label>' +
+          '<label>سعر الوحدة<input type="number" value="' + (+m.price || 0) + '" oninput="tfLibSetM(\'price\',this.value)"></label>' +
+          (id === 'qt' ? '<label>صلاحية العرض (أيام)<input type="number" value="' + (+m.validDays || 15) + '" oninput="tfLibSetM(\'validDays\',this.value)"></label>' : '') +
+          '<label>ملاحظات / شروط<input value="' + esc(m.note) + '" oninput="tfLibSetM(\'note\',this.value)"></label>';
+      } else if (id === 'wh') {
+        html += '<label>من مخزن<input value="' + esc(m.whFrom) + '" oninput="tfLibSetM(\'whFrom\',this.value)"></label>' +
+          '<label>إلى مخزن<input value="' + esc(m.whTo) + '" oninput="tfLibSetM(\'whTo\',this.value)"></label>' +
+          '<label>الصنف<input value="' + esc(m.item) + '" oninput="tfLibSetM(\'item\',this.value)"></label>' +
+          '<label>الكمية<input type="number" value="' + (+m.qty || 1) + '" oninput="tfLibSetM(\'qty\',this.value)"></label>';
+      } else if (id === 'bkc') {
+        html += '<label>اسم البنك<input value="' + esc(m.bankName) + '" oninput="tfLibSetM(\'bankName\',this.value)"></label>' +
+          '<label>رقم الآيبان / الحساب<input dir="ltr" value="' + esc(m.bankIban) + '" oninput="tfLibSetM(\'bankIban\',this.value)"></label>';
+      } else if (id === 'pr' || id.indexOf('hr_') === 0) {
+        html += '<label>اسم الموظف<input value="' + esc(m.emp || (db.employees || [])[0] || '') + '" oninput="tfLibSetM(\'emp\',this.value)"></label>' +
+          '<label>المسمى الوظيفي<input value="' + esc(m.job) + '" oninput="tfLibSetM(\'job\',this.value)"></label>' +
+          '<label>القسم<input value="' + esc(m.dept) + '" oninput="tfLibSetM(\'dept\',this.value)"></label>';
+        if (['hr_adv', 'hr_ded'].indexOf(id) >= 0) html += '<label>المبلغ<input type="number" value="' + (+m.amt || 0) + '" oninput="tfLibSetM(\'amt\',this.value)"></label>';
+        if (['hr_lve', 'hr_ret'].indexOf(id) >= 0) html += '<label>نوع الإجازة<input value="' + esc(m.leaveType) + '" oninput="tfLibSetM(\'leaveType\',this.value)"></label><label>عدد الأيام<input type="number" value="' + (+m.days || 1) + '" oninput="tfLibSetM(\'days\',this.value)"></label>';
+        if (['hr_ofr', 'hr_inc', 'pr'].indexOf(id) >= 0) html += '<label>الراتب الحالي / الأساسي<input type="number" value="' + (+m.oldSalary || 5000) + '" oninput="tfLibSetM(\'oldSalary\',this.value)"></label>';
+        if (id === 'hr_inc') html += '<label>الراتب الجديد<input type="number" value="' + (+m.newSalary || 6000) + '" oninput="tfLibSetM(\'newSalary\',this.value)"></label>';
+        html += '<label>السبب / ملاحظات<input value="' + esc(m.reason) + '" oninput="tfLibSetM(\'reason\',this.value)"></label>';
+      } else {
+        html += '<label>الطرف / البيان<input value="' + esc(m.party) + '" oninput="tfLibSetM(\'party\',this.value)"></label>' +
+          '<label>المبلغ<input type="number" value="' + (+m.amt || 0) + '" oninput="tfLibSetM(\'amt\',this.value)"></label>' +
+          '<label>ملاحظات<input value="' + esc(m.note) + '" oninput="tfLibSetM(\'note\',this.value)"></label>';
+      }
+    }
+    box.innerHTML = html;
+  };
+
+  function blankSpan(w) { return '<span class="tf-blank-line" style="min-width:' + (w || 140) + 'px"></span>'; }
+
+  // 4) Unified 28-Template Document Renderer (supports Posted | Manual | Blank cleanly!)
+  window.tfLibBuildDocHtml = function () {
+    var id = tfLibState.activeId, mode = tfLibState.mode, m = tfLibState.m, sel = tfLibState.sel;
+    var tpl = TF_LIBRARY.find(function (x) { return x.id === id; });
+    if (!tpl) return '';
+    var p = tfGetProfile();
+    var isBlank = (mode === 'blank');
+    var dt = isBlank ? '____ / ____ / 202__' : (m.date || today());
+    var meta = 'رقم النموذج: <b>' + esc(isBlank ? '________' : (tpl.code + '-' + m.no)) + '</b><br>التاريخ: <b>' + dt + '</b><br>الفرع: <b>' + esc(p.branch) + '</b>' + barcodeHtml(tpl.code);
+    var signStd = '<div class="pdoc-sign"><div><b>إعداد: ' + esc(p.sigAcc) + '</b></div><div><div class="pdoc-stamp">' + esc(p.stampText) + '</div></div><div><b>اعتماد: ' + esc(p.sigCfo) + '</b></div></div>';
+
+    // Core 5 + Posted Linked Documents
+    if (id === 'rv' || id === 'pv') {
+      var isR = id === 'rv';
+      if (mode === 'posted') {
+        var arr = (db.vouchers || []).filter(function (v) { return isR ? receiptTypes.includes(v.type) : paymentTypes.includes(v.type); });
+        var v = arr.find(function (x) { return String(x.id) === String(sel[id]); }) || arr[arr.length - 1] || null;
+        if (v) return voucherDoc(isR ? 'سند قبض' : 'سند صرف', isR ? 'استلمنا من السيد / الشركة' : 'اصرفوا للسيد / الشركة', v);
+      }
+      var amt = isBlank ? 0 : (+m.amt || 0);
+      var vObj = isBlank ? null : { id: m.no, date: m.date, name: m.party || '—', amt: amt, method: m.method, note: m.note, type: isR ? 'receipt' : 'payment', costCenter: 'عام' };
+      if (!isBlank) return voucherDoc(isR ? 'سند قبض' : 'سند صرف', isR ? 'استلمنا من السيد / الشركة' : 'اصرفوا للسيد / الشركة', vObj);
+      return pdocHead(isR ? 'سند قبض' : 'سند صرف', tpl.en, meta, 'vouchers') +
+        '<div class="pdoc-rows">' +
+          '<div class="r"><span class="k">' + (isR ? 'استلمنا من السيد / الشركة' : 'اصرفوا للسيد / الشركة') + '</span><span>' + blankSpan(260) + '</span></div>' +
+          '<div class="r"><span class="k">المبلغ وقدره (أرقامًا وحروفًا)</span><span>' + blankSpan(120) + ' ' + curSym() + ' &nbsp; / &nbsp; ' + blankSpan(220) + '</span></div>' +
+          '<div class="r"><span class="k">طريقة الدفع</span><span>☐ نقدًا &nbsp;&nbsp; ☐ تحويل بنكي &nbsp;&nbsp; ☐ شيك رقم: ' + blankSpan(100) + '</span></div>' +
+          '<div class="r"><span class="k">وذلك عن</span><span>' + blankSpan(320) + '</span></div>' +
+        '</div>' + signStd + pdocFoot(tpl.code);
+    }
+
+    if (id === 'inv' || id === 'pur') {
+      var kind = id === 'inv' ? 'sales' : 'purchases';
+      if (mode === 'posted') {
+        var list = db[kind] || [];
+        var rec = list.find(function (x) { return String(x.id) === String(sel[id]); }) || list[list.length - 1];
+        if (rec) return invoiceDoc(kind, rec);
+      }
+      if (!isBlank) {
+        var tot = (+m.qty || 1) * (+m.price || 0);
+        return invoiceDoc(kind, { id: m.no, no: m.no, name: m.party || (id === 'inv' ? 'عميل نقدي' : 'مورد عام'), date: m.date, due: m.due, lines: [{ item: m.item, qty: +m.qty || 1, price: +m.price || 0 }], total: tot });
+      }
+      return pdocHead(tpl.name, tpl.en, meta, 'invoices') +
+        '<div class="pdoc-strip"><div>الطرف: ' + blankSpan(150) + '</div><div>الاستحقاق: ' + blankSpan(90) + '</div></div>' +
+        tbl('<tr><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td><td></td></tr><tr><td colspan="4">المجموع قبل الضريبة</td><td></td></tr><tr><td colspan="4">ضريبة القيمة المضافة (' + fmt(db.vatRate || 15) + '%)</td><td></td></tr><tr class="total"><td colspan="4">الإجمالي شامل الضريبة</td><td></td></tr>', ['#', 'الصنف والبيان', 'الكمية', 'السعر', 'الإجمالي']) +
+        signStd + pdocFoot(tpl.code);
+    }
+
+    if (id === 'stmt') {
+      if (isBlank) {
+        return pdocHead('كشف حساب', 'ACCOUNT STATEMENT', meta, 'customers') +
+          '<div class="pdoc-strip"><div>اسم العميل / المورد: ' + blankSpan(180) + '</div><div>الفترة: من ' + blankSpan(80) + ' إلى ' + blankSpan(80) + '</div></div>' +
+          tbl('<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(6), ['التاريخ', 'المستند', 'البيان', 'مدين', 'دائن', 'الرصيد']) + signStd + pdocFoot(tpl.code);
+      }
+      var party = mode === 'posted' ? (sel.party || (db.customers || [])[0] || '') : (m.party || (db.customers || [])[0] || '');
+      return statementDoc(party, m.fromDate, m.toDate || today());
+    }
+
+    if (id === 'tb' || id === 'is' || id === 'bs' || id === 'cf' || id === 'ar' || id === 'vat') {
+      if (isBlank) {
+        return pdocHead(tpl.name, tpl.en, meta, 'reports') +
+          tbl('<tr><td></td><td></td><td></td><td></td></tr>'.repeat(8), ['الكود / البند', 'البيان', 'مدين / الفترة', 'دائن / الرصيد']) + signStd + pdocFoot(tpl.code);
+      }
+      // Reuse the live verified Reports Center renderers cleanly!
+      var mapRep = { tb: 'trial', is: 'income', bs: 'balance', cf: 'cashflow', ar: 'aging', vat: 'vat' };
+      var oldType = tfRepState.type, oldF = tfRepState.from, oldT = tfRepState.to;
+      tfRepState.type = mapRep[id]; tfRepState.from = m.fromDate || ''; tfRepState.to = m.toDate || '';
+      var tmpStage = document.getElementById('tfReportStage');
+      var savedStage = tmpStage ? tmpStage.innerHTML : '';
+      tfRenderSelectedReport();
+      var out = tmpStage ? tmpStage.innerHTML : '';
+      if (tmpStage) tmpStage.innerHTML = savedStage;
+      tfRepState.type = oldType; tfRepState.from = oldF; tfRepState.to = oldT;
+      if (id === 'vat') {
+        out = out.replace('</div></div>', '<p style="margin:8px 0;font-size:11.5px;color:#b45309;font-weight:700">⚠ تنبيه: هذا ملخص تحليلي داخلي لضريبة القيمة المضافة لأغراض المراجعة، ولا يُعد إقرارًا ضريبيًا رسميًا.</p></div></div>');
+      }
+      return out;
+    }
+
+    if (id === 'jv') {
+      if (mode === 'posted') {
+        var j = (db.journals || []).find(function (x) { return String(x.id) === String(sel.jv); }) || (db.journals || [])[db.journals.length - 1];
+        if (j) return journalDoc(j);
+      }
+      if (!isBlank) {
+        var a = +m.amt || 0;
+        return journalDoc({ id: m.no, date: m.date, costCenter: 'عام', note: m.note || 'قيد يومية يدوي', lines: [{ accountCode: '1001', debit: a, credit: 0 }, { accountCode: '4005', debit: 0, credit: a }] });
+      }
+      return pdocHead('سند قيد يومية', 'JOURNAL ENTRY', meta, 'journal') +
+        tbl('<tr><td></td><td></td><td></td><td></td></tr>'.repeat(6), ['رقم الحساب', 'اسم الحساب', 'مدين', 'دائن']) + signStd + pdocFoot('FIN-JV-01');
+    }
+
+    if (id === 'cn') {
+      var ret = mode === 'posted' ? ((db.returns || []).find(function (x) { return String(x.id) === String(sel.cn); }) || (db.returns || []).find(function (x) { return x.kind === 'sales'; })) : null;
+      var cParty = isBlank ? blankSpan(180) : esc(ret ? ret.name : (m.party || 'عميل'));
+      var cAmt = isBlank ? 0 : (ret ? ret.total : (+m.qty || 1) * (+m.price || 0));
+      var rPct = +db.vatRate || 15, subC = cAmt / (1 + rPct / 100), vC = cAmt - subC;
+      return pdocHead('إشعار دائن / مرتجع مبيعات', 'CREDIT NOTE', meta, 'returns') +
+        '<div class="pdoc-strip"><div>العميل: <b>' + cParty + '</b></div><div>التاريخ: <b>' + (ret ? ret.date : dt) + '</b></div></div>' +
+        tbl(isBlank ? '<tr><td></td><td></td><td></td><td></td></tr>'.repeat(3) :
+          '<tr><td style="text-align:right">' + esc(ret ? linesOf(ret).map(function (l) { return l.item + ' × ' + l.qty; }).join('، ') : (m.item + ' — ' + m.note)) + '</td><td>' + fmt(subC) + '</td><td>' + fmt(vC) + '</td><td><b>' + fmt(cAmt) + '</b></td></tr>' +
+          '<tr class="total"><td colspan="3">الإجمالي بالحروف: ' + esc(tafqeet(cAmt)) + ' ' + curName() + '</td><td>' + money(cAmt) + '</td></tr>',
+        ['البيان / الأصناف المرتجعة', 'الصافي', 'الضريبة (' + fmt(rPct) + '%)', 'الإجمالي']) + signStd + pdocFoot('FIN-CN-01');
+    }
+
+    if (id === 'qt' || id === 'prq') {
+      var isQt = id === 'qt';
+      var qTot = isBlank ? 0 : (+m.qty || 1) * (+m.price || 0);
+      var rPct = +db.vatRate || 15, qSub = qTot / (1 + rPct / 100), qVat = qTot - qSub;
+      return pdocHead(tpl.name, tpl.en, meta, 'invoices') +
+        '<div class="pdoc-strip"><div>' + (isQt ? 'السادة العميل' : 'الإدارة الطالبة / المورد') + ': <b>' + (isBlank ? blankSpan(160) : esc(m.party || (db.customers || [])[0] || '—')) + '</b></div>' +
+        '<div>' + (isQt ? 'صلاحية العرض: <b>' + (isBlank ? '___ يوم' : (+m.validDays || 15) + ' يوم') + '</b>' : 'الأولوية: <b>عادي / عاجل</b>') + '</div></div>' +
+        tbl(isBlank ? '<tr><td>1</td><td></td><td></td><td></td><td></td></tr>'.repeat(4) :
+          '<tr><td>1</td><td style="text-align:right"><b>' + esc(m.item) + '</b></td><td>' + fmt(m.qty) + '</td><td>' + fmt(m.price) + '</td><td>' + fmt(qTot) + '</td></tr>' +
+          '<tr><td colspan="4" style="text-align:left">المجموع قبل الضريبة</td><td>' + fmt(qSub) + '</td></tr>' +
+          '<tr><td colspan="4" style="text-align:left">ضريبة القيمة المضافة (' + fmt(rPct) + '%)</td><td>' + fmt(qVat) + '</td></tr>' +
+          '<tr class="total"><td colspan="4">الإجمالي النهائي (' + esc(tafqeet(qTot)) + ' ' + curName() + ')</td><td>' + money(qTot) + '</td></tr>',
+        ['#', 'الصنف / الخدمة', 'الكمية', 'السعر', 'الإجمالي']) +
+        '<p style="font-size:12.5px"><b>الشروط والملاحظات:</b> ' + (isBlank ? blankSpan(320) : esc(m.note)) + '</p>' + signStd + pdocFoot(tpl.code);
+    }
+
+    if (id === 'bc') {
+      var bp = isBlank ? '' : (mode === 'posted' ? (sel.party || (db.customers || [])[0] || '') : (m.party || ''));
+      var isC = (db.customers || []).some(function (n) { return norm(n) === norm(bp); });
+      var bVal = isBlank ? 0 : (bp ? partyBalance(bp, isC ? 'customers' : 'suppliers') : (+m.amt || 0));
+      return pdocHead('خطاب مصادقة رصيد', 'BALANCE CONFIRMATION LETTER', meta, 'forms') +
+        '<div style="line-height:1.9;font-size:13.5px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px">' +
+          '<p><b>السادة / ' + (isBlank ? blankSpan(220) : esc(bp)) + ' المحترمين،</b></p>' +
+          '<p>نرجو التكرم بتأكيد صحة رصيد حسابكم بدفاتر <b>' + esc(p.companyAr) + '</b> كما في تاريخ <b>' + dt + '</b> البالغ: <b>' + (isBlank ? blankSpan(140) : money(Math.abs(bVal)) + ' (' + esc(tafqeet(Math.abs(bVal))) + ')') + '</b>.</p>' +
+          '<div style="margin-top:10px;padding:10px;border:1.5px dashed #0a1f44;border-radius:8px;background:#fff">☐ نؤكد مطابقة الرصيد بالكامل.<br>☐ لا نؤكد المطابقة، والرصيد الصحيح لدينا: ' + blankSpan(140) + '<br><br>التوقيع والختم الرسمي للطرف: ' + blankSpan(180) + '</div>' +
+        '</div>' + signStd + pdocFoot('FIN-BC-01');
+    }
+
+    if (id === 'bkc') {
+      var bankBal = accountBalance(findAccount('1001') || { code: '1001', system: 'cash' }, totals());
+      return pdocHead('خطاب طلب مصادقة بنكية', 'BANK CONFIRMATION REQUEST', meta, 'bank') +
+        '<div style="line-height:1.95;font-size:13.5px;padding:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px">' +
+          '<p><b>السادة / إدارة ' + (isBlank ? blankSpan(200) : esc(m.bankName)) + ' المحترمين،</b></p>' +
+          '<p>نرجو منكم التكرم بموافاة مراجع حساباتنا بشهادة مصادقة رسمية توضح أرصدة جميع حساباتنا الجارية والودائع والضمانات والتسهيلات الائتمانية المفتوحة لديكم باسم <b>' + esc(p.companyAr) + '</b>' + (p.crNo ? ' (س.ت: ' + esc(p.crNo) + ')' : '') + ' كما في تاريخ <b>' + dt + '</b>.</p>' +
+          tbl('<tr><td style="text-align:right">رقم الحساب / الآيبان</td><td dir="ltr">' + (isBlank ? blankSpan(200) : esc(m.bankIban)) + '</td></tr><tr><td style="text-align:right">الرصيد الدفتري المرجعي</td><td>' + (isBlank ? blankSpan(140) : money(bankBal)) + '</td></tr>', ['البيان', 'التفاصيل']) +
+          '<p style="margin-top:10px">تُرسل المصادقة مباشرةً لمدير الحسابات / المراجع الخارجي مختومة بختم البنك الرسمي.</p>' +
+        '</div>' + signStd + pdocFoot('FIN-BK-02');
+    }
+
+    if (id === 'wh') {
+      var tr = mode === 'posted' ? ((db.transfers || []).find(function (x) { return String(x.id) === String(sel.wh); }) || (db.transfers || [])[0]) : null;
+      var wRows = isBlank ? '<tr><td>1</td><td></td><td></td><td></td></tr>'.repeat(4)
+        : (tr ? tr.lines.map(function (l, i) { return '<tr><td>' + (i + 1) + '</td><td style="text-align:right"><b>' + esc(l.item) + '</b></td><td>' + fmt(l.qty) + '</td><td>' + fmt(l.received || 0) + '</td></tr>'; }).join('')
+          : '<tr><td>1</td><td style="text-align:right"><b>' + esc(m.item) + '</b></td><td>' + fmt(m.qty) + '</td><td>' + fmt(m.qty) + '</td></tr>');
+      return pdocHead('إذن تحويل / صرف واستلام مخزني', 'WAREHOUSE TRANSFER / DISPATCH NOTE', meta, 'barcode') +
+        '<div class="pdoc-strip"><div>من مخزن: <b>' + (isBlank ? blankSpan(120) : esc(tr ? tfAWhName(tr.from) : m.whFrom)) + '</b></div><div>إلى مخزن: <b>' + (isBlank ? blankSpan(120) : esc(tr ? tfAWhName(tr.to) : m.whTo)) + '</b></div></div>' +
+        tbl(wRows, ['#', 'الصنف', 'الكمية المصروفة', 'الكمية المستلمة']) +
+        '<div class="pdoc-sign"><div><b>أمين مخزن المصدر</b></div><div><b>المستلم / الناقل</b></div><div><b>أمين مخزن الوجهة</b></div></div>' + pdocFoot('FIN-WH-01');
+    }
+
+    if (id === 'chq') {
+      var ch = mode === 'posted' ? ((db.vouchers || []).find(function (v) { return String(v.id) === String(sel.chq); }) || (db.vouchers || []).find(function (v) { return v.type.startsWith('cheque'); })) : null;
+      var isIn = ch ? ch.type === 'chequeIn' : true;
+      var chAmt = isBlank ? 0 : (ch ? ch.amt : (+m.amt || 0));
+      return pdocHead(isIn ? 'سند استلام شيك' : 'سند صرف شيك', 'CHEQUE VOUCHER', meta, 'cheques') +
+        tbl(
+          '<tr><td style="text-align:right">نوع الشيك</td><td><b>' + (isBlank ? '☐ وارد &nbsp; ☐ صادر' : (isIn ? 'شيك وارد من عميل' : 'شيك صادر لمورد')) + '</b></td></tr>' +
+          '<tr><td style="text-align:right">الطرف</td><td>' + (isBlank ? blankSpan(200) : esc(ch ? ch.name : m.party)) + '</td></tr>' +
+          '<tr><td style="text-align:right">رقم الشيك وتاريخ الاستحقاق</td><td>' + (isBlank ? blankSpan(120) + ' / ' + blankSpan(100) : esc((ch ? 'CHQ-' + ch.id : m.chequeNo) + ' — استحقاق: ' + (ch ? ch.due : m.due))) + '</td></tr>' +
+          '<tr class="total"><td style="text-align:right">قيمة الشيك</td><td>' + (isBlank ? blankSpan(150) : money(chAmt) + ' (' + esc(tafqeet(chAmt)) + ')') + '</td></tr>',
+          ['البيان', 'التفاصيل']
+        ) + signStd + pdocFoot('FIN-CH-01');
+    }
+
+    if (id === 'cu') {
+      var ce = isBlank ? '' : (mode === 'posted' ? (sel.emp || (db.employees || [])[0] || '') : (m.party || m.emp || ''));
+      var cBal = isBlank ? 0 : (mode === 'posted' && ce ? employeeCustody(ce) : (+m.amt || 0));
+      return pdocHead('سند عهدة مالية وتسويتها', 'CUSTODY & SETTLEMENT VOUCHER', meta, 'payroll') +
+        tbl(
+          '<tr><td style="text-align:right">اسم الموظف / صاحب العهدة</td><td><b>' + (isBlank ? blankSpan(200) : esc(ce)) + '</b></td></tr>' +
+          '<tr><td style="text-align:right">رصيد / مبلغ العهدة (حساب 1105)</td><td><b>' + (isBlank ? blankSpan(150) : money(cBal) + ' (' + esc(tafqeet(cBal)) + ')') + '</b></td></tr>' +
+          '<tr><td style="text-align:right">الغرض / بيان التسوية</td><td>' + (isBlank ? blankSpan(260) : esc(m.note)) + '</td></tr>',
+          ['البيان', 'التفاصيل']
+        ) + '<div class="pdoc-sign"><div><b>المستلم / صاحب العهدة</b></div><div><b>' + esc(p.sigAcc) + '</b></div><div><b>' + esc(p.sigCfo) + '</b></div></div>' + pdocFoot('FIN-CU-01');
+    }
+
+    if (id === 'pr') {
+      var prEmp = isBlank ? '' : (mode === 'posted' ? (sel.emp || (db.employees || [])[0] || '') : (m.emp || ''));
+      var prRec = (db.payroll || []).slice().reverse().find(function (x) { return norm(x.employee) === norm(prEmp); });
+      if (!isBlank && mode === 'posted' && sel.prType === 'all') {
+        var rowsAll = (db.payroll || []).slice(-18).map(function (x) { return '<tr><td style="text-align:right">' + esc(x.employee) + '</td><td>' + esc(x.month) + '</td><td>' + fmt(x.gross) + '</td><td>' + fmt(x.insurance) + '</td><td>' + fmt(x.deductions) + '</td><td><b>' + fmt(x.net) + '</b></td></tr>'; }).join('');
+        return pdocHead('مسير الرواتب والأجور', 'MONTHLY PAYROLL SHEET', meta, 'payroll') +
+          tbl(rowsAll || '<tr><td colspan="6">لا توجد رواتب مسجلة</td></tr>', ['الموظف', 'الشهر', 'الاستحقاق', 'التأمينات', 'الخصومات', 'الصافي']) + signStd + pdocFoot('FIN-PR-01');
+      }
+      var bas = isBlank ? 0 : (prRec ? prRec.basic : (+m.oldSalary || 5000));
+      var alw = isBlank ? 0 : (prRec ? prRec.allow : 500);
+      var ins = isBlank ? 0 : (prRec ? prRec.insurance : Math.round(bas * 0.0975));
+      var ded = isBlank ? 0 : (prRec ? prRec.deductions : 0);
+      var netP = bas + alw - ins - ded;
+      return pdocHead('قسيمة راتب شهرية (Payslip)', 'EMPLOYEE PAYSLIP', meta, 'payroll') +
+        '<div class="pdoc-strip"><div>الموظف: <b>' + (isBlank ? blankSpan(160) : esc(prEmp)) + '</b></div><div>الشهر: <b>' + (isBlank ? blankSpan(90) : esc(prRec ? prRec.month : monthOf(today()))) + '</b></div></div>' +
+        tbl(
+          '<tr><td style="text-align:right">الراتب الأساسي</td><td>' + (isBlank ? blankSpan(100) : fmt(bas)) + '</td></tr>' +
+          '<tr><td style="text-align:right">البدلات والإضافي</td><td>' + (isBlank ? blankSpan(100) : fmt(alw)) + '</td></tr>' +
+          '<tr><td style="text-align:right">يخصم: التأمينات الاجتماعية</td><td>' + (isBlank ? blankSpan(100) : '(' + fmt(ins) + ')') + '</td></tr>' +
+          '<tr><td style="text-align:right">يخصم: الغياب والجزاءات والسلف</td><td>' + (isBlank ? blankSpan(100) : '(' + fmt(ded) + ')') + '</td></tr>' +
+          '<tr class="total"><td style="text-align:right">صافي الراتب المستحق</td><td>' + (isBlank ? blankSpan(130) : money(netP)) + '</td></tr>',
+          ['مكونات الراتب', 'المبلغ (' + curSym() + ')']
+        ) + '<div class="pdoc-sign"><div><b>توقيع الموظف بالاستلام</b></div><div><b>' + esc(p.sigAcc) + '</b></div><div><b>' + esc(p.sigCfo) + '</b></div></div>' + pdocFoot('FIN-PR-01');
+    }
+
+    // --- 7 HR Executive Forms (HR-ADV-01 .. HR-INC-01) ---
+    var hEmp = isBlank ? blankSpan(190) : esc(mode === 'posted' ? (sel.emp || (db.employees || [])[0] || '—') : (m.emp || (db.employees || [])[0] || '—'));
+    var hJob = isBlank ? blankSpan(140) : esc(m.job);
+    var hDept = isBlank ? blankSpan(130) : esc(m.dept);
+    var hrBody = '';
+    if (id === 'hr_adv') {
+      hrBody = tbl('<tr><td style="text-align:right">اسم الموظف / القسم</td><td><b>' + hEmp + '</b> — ' + hDept + '</td></tr>' +
+        '<tr><td style="text-align:right">مبلغ السلفة المطلوب</td><td><b>' + (isBlank ? blankSpan(150) : money(+m.amt || 0) + ' (' + esc(tafqeet(+m.amt || 0)) + ')') + '</b></td></tr>' +
+        '<tr><td style="text-align:right">طريقة الاستقطاع</td><td>' + (isBlank ? 'أقساط شهرية لمدة _____ أشهر بواقع _____ شهريًا' : 'استقطاع شهري ميسّر من الراتب') + '</td></tr>' +
+        '<tr><td style="text-align:right">السبب</td><td>' + (isBlank ? blankSpan(240) : esc(m.reason)) + '</td></tr>', ['البند', 'التفاصيل']);
+    } else if (id === 'hr_ded') {
+      hrBody = tbl('<tr><td style="text-align:right">اسم الموظف / الوظيفة</td><td><b>' + hEmp + '</b> — ' + hJob + '</td></tr>' +
+        '<tr><td style="text-align:right">نوع الإجراء</td><td>☐ إنذار خطي &nbsp;&nbsp; ☐ خصم مالي &nbsp;&nbsp; ☐ لفت نظر</td></tr>' +
+        '<tr><td style="text-align:right">قيمة الخصم (إن وجد)</td><td><b>' + (isBlank ? blankSpan(140) : money(+m.amt || 0)) + '</b></td></tr>' +
+        '<tr><td style="text-align:right">سبب المخالفة / الخصم</td><td>' + (isBlank ? blankSpan(260) : esc(m.reason)) + '</td></tr>', ['البند', 'التفاصيل']);
+    } else if (id === 'hr_str') {
+      hrBody = '<p style="line-height:1.9;font-size:13.5px">نشهد بأن الموظف <b>' + hEmp + '</b> المعين بوظيفة <b>' + hJob + '</b> بإدارة <b>' + hDept + '</b> قد باشر مهام عمله رسميًا بتاريخ <b>' + dt + '</b>، وعليه يُعتمد إدراجه في مسير الرواتب اعتبارًا من هذا التاريخ.</p>';
+    } else if (id === 'hr_lve') {
+      hrBody = tbl('<tr><td style="text-align:right">اسم الموظف / القسم</td><td><b>' + hEmp + '</b> — ' + hDept + '</td></tr>' +
+        '<tr><td style="text-align:right">نوع الإجازة</td><td>' + (isBlank ? '☐ سنوية &nbsp; ☐ مرضية &nbsp; ☐ اضطرارية &nbsp; ☐ بدون راتب' : esc(m.leaveType)) + '</td></tr>' +
+        '<tr><td style="text-align:right">المدة وتاريخ البدء</td><td>' + (isBlank ? '_____ يومًا — تبدأ من ___/___/202__' : (+m.days || 10) + ' أيام اعتبارًا من ' + dt) + '</td></tr>' +
+        '<tr><td style="text-align:right">الموظف البديل أثناء الإجازة</td><td>' + blankSpan(180) + '</td></tr>', ['بيان الإجازة', 'التفاصيل']);
+    } else if (id === 'hr_ret') {
+      hrBody = '<p style="line-height:1.9;font-size:13.5px">نؤكد بأن الموظف <b>' + hEmp + '</b> (إدارة <b>' + hDept + '</b>) قد عاد واستأنف عمله فعليًا بعد انتهاء إجازته (<b>' + (isBlank ? blankSpan(110) : esc(m.leaveType)) + '</b>) بتاريخ <b>' + dt + '</b>.</p>';
+    } else if (id === 'hr_ofr') {
+      hrBody = '<p style="line-height:1.9;font-size:13.5px">يسر إدارة <b>' + esc(p.companyAr) + '</b> أن تتقدم لكم بعرض عمل رسمي وفق الشروط التالية:</p>' +
+        tbl('<tr><td style="text-align:right">اسم المرشح</td><td><b>' + hEmp + '</b></td></tr>' +
+          '<tr><td style="text-align:right">المسمى الوظيفي والإدارة</td><td>' + hJob + ' — ' + hDept + '</td></tr>' +
+          '<tr><td style="text-align:right">الراتب الشهري الإجمالي</td><td><b>' + (isBlank ? blankSpan(140) : money(+m.oldSalary || 5000)) + '</b></td></tr>' +
+          '<tr><td style="text-align:right">فترة التجربة وتاريخ الالتحاق</td><td>90 يومًا — الالتحاق بتاريخ ' + dt + '</td></tr>', ['بنود عرض العمل', 'التفاصيل']);
+    } else if (id === 'hr_inc') {
+      var os = +m.oldSalary || 5000, ns = +m.newSalary || 6000, inc = ns - os;
+      hrBody = tbl('<tr><td style="text-align:right">اسم الموظف / الوظيفة</td><td><b>' + hEmp + '</b> — ' + hJob + '</td></tr>' +
+        '<tr><td style="text-align:right">الراتب الحالي</td><td>' + (isBlank ? blankSpan(120) : money(os)) + '</td></tr>' +
+        '<tr><td style="text-align:right">الراتب الجديد المعتمد</td><td><b>' + (isBlank ? blankSpan(120) : money(ns)) + '</b></td></tr>' +
+        '<tr class="total"><td style="text-align:right">مقدار الزيادة الشهرية</td><td>' + (isBlank ? blankSpan(120) : money(inc) + ' (' + (os ? fmt(inc * 100 / os) + '%' : '—') + ')') + '</td></tr>' +
+        '<tr><td style="text-align:right">مبرر التعديل وتاريخ السريان</td><td>' + (isBlank ? blankSpan(220) : esc(m.reason) + ' — اعتبارًا من ' + dt) + '</td></tr>', ['بند التعديل', 'التفاصيل']);
+    }
+    return pdocHead(tpl.name, tpl.en, meta, 'payroll') + hrBody +
+      '<div class="pdoc-sign"><div><b>توقيع الموظف</b></div><div><b>المدير المباشر / الموارد البشرية</b></div><div><b>' + esc(p.sigCfo) + '</b></div></div>' +
+      pdocFoot(tpl.code);
+  };
+
+  window.tfLibRenderWorkspacePreview = function () {
+    var box = document.getElementById('tfWsPreview');
+    if (!box || !tfLibState.activeId) return;
+    box.innerHTML = tfLibBuildDocHtml();
+    setTimeout(applyZoom, 20);
+  };
+
+  window.tfLibPrintActive = function () {
+    if (!tfLibState.activeId) return;
+    printHtml(tfLibBuildDocHtml());
+  };
+
+  window.tfLibDownloadActive = function () {
+    if (!tfLibState.activeId) return;
+    var tpl = TF_LIBRARY.find(function (x) { return x.id === tfLibState.activeId; });
+    downloadDocHtml(tpl ? tpl.name : 'نموذج TechFinance', tfLibBuildDocHtml(), 'TechFinance-' + (tpl ? tpl.code : 'form'));
+  };
+
+  // Hook into render() so library & unified company identity always stay in sync
+  if (typeof render === 'function' && !render.__tfV9Lib) {
+    var _origRenderV9 = render;
+    render = function () {
+      var res = _origRenderV9.apply(this, arguments);
+      try {
+        syncProfileInputs();
+        tfLibRenderGrid();
+        if (tfLibState.activeId) tfLibRenderWorkspacePreview();
+      } catch (e) {}
+      return res;
+    };
+    render.__tfV9Lib = true;
+  }
+
+  try { syncProfileInputs(); tfLibRenderGrid(); } catch (e) {}
 })();
 
 </script></body></html>
