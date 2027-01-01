@@ -1,0 +1,273 @@
+{
+  "currency": "ر.س",
+  "invoices": [
+    {
+      "correct": {
+        "amountWords": "ألف وثلاثمائة وثمانون ريالًا فقط",
+        "subtotal": 1200,
+        "tax": 180,
+        "taxable": 1200,
+        "total": 1380
+      },
+      "customer": "شركة النور التجارية",
+      "difficulty": "سهلة",
+      "discount": 0,
+      "displayed": {
+        "amountWords": "ألف وثلاثمائة وثمانون ريالًا فقط",
+        "subtotal": 1200,
+        "tax": 180,
+        "taxable": 1200,
+        "total": 1380
+      },
+      "errors": [
+        {
+          "explanation": "4 × 250 = 1,000 ر.س، لا 900 ر.س. لذلك مجموع البنود المعروضة (1,100) لا يطابق المجموع قبل الخصم (1,200).",
+          "hint": "راجع بند خدمة إعداد التقارير.",
+          "target": "item-0",
+          "type": "quantity_price"
+        }
+      ],
+      "id": "INV-GAME-001",
+      "items": [
+        {
+          "correctLineTotal": 1000,
+          "displayedLineTotal": 900,
+          "name": "خدمة إعداد تقارير",
+          "qty": 4,
+          "unitPrice": 250
+        },
+        {
+          "correctLineTotal": 200,
+          "displayedLineTotal": 200,
+          "name": "دعم فني",
+          "qty": 2,
+          "unitPrice": 100
+        }
+      ]
+    },
+    {
+      "correct": {
+        "amountWords": "ألف وخمسة وثلاثون ريالًا فقط",
+        "subtotal": 1000,
+        "tax": 135,
+        "taxable": 900,
+        "total": 1035
+      },
+      "customer": "مؤسسة الأفق",
+      "difficulty": "متوسطة",
+      "discount": 100,
+      "displayed": {
+        "amountWords": "ألف وخمسون ريالًا فقط",
+        "subtotal": 1000,
+        "tax": 150,
+        "taxable": 1000,
+        "total": 1050
+      },
+      "errors": [
+        {
+          "explanation": "الخصم يُطرح قبل الضريبة: 1,000 − 100 = 900 ر.س خاضعة للضريبة.",
+          "hint": "انظر إلى ترتيب الخصم والضريبة.",
+          "target": "taxable",
+          "type": "discount_after_tax"
+        },
+        {
+          "explanation": "900 × 15% = 135 ر.س، لا 150 ر.س.",
+          "hint": "احسب الضريبة بعد الخصم.",
+          "target": "tax",
+          "type": "discount_after_tax"
+        },
+        {
+          "explanation": "900 + 135 = 1,035 ر.س، لا 1,050 ر.س.",
+          "hint": "اجمع الخاضع للضريبة مع الضريبة الصحيحة.",
+          "target": "total",
+          "type": "discount_after_tax"
+        },
+        {
+          "explanation": "المبلغ الصحيح 1,035 ر.س: ألف وخمسة وثلاثون ريالًا فقط.",
+          "hint": "قارن المبلغ بالحروف بالإجمالي الصحيح.",
+          "target": "amountWords",
+          "type": "amount_words"
+        }
+      ],
+      "id": "INV-GAME-002",
+      "items": [
+        {
+          "correctLineTotal": 1000,
+          "displayedLineTotal": 1000,
+          "name": "اشتراك برنامج",
+          "qty": 1,
+          "unitPrice": 1000
+        }
+      ]
+    },
+    {
+      "correct": {
+        "amountWords": "ألفان وثلاثمائة ريال فقط",
+        "subtotal": 2000,
+        "tax": 300,
+        "taxable": 2000,
+        "total": 2300
+      },
+      "customer": "متجر الرياض",
+      "difficulty": "متوسطة",
+      "discount": 0,
+      "displayed": {
+        "amountWords": "ألفان ومائتا ريال فقط",
+        "subtotal": 2000,
+        "tax": 200,
+        "taxable": 2000,
+        "total": 2200
+      },
+      "errors": [
+        {
+          "explanation": "2,000 × 15% = 300 ر.س، لا 200 ر.س.",
+          "hint": "تحقق من نسبة الضريبة المستخدمة.",
+          "target": "tax",
+          "type": "vat_rate"
+        },
+        {
+          "explanation": "2,000 + 300 = 2,300 ر.س.",
+          "hint": "أعد جمع الإجمالي بعد تصحيح الضريبة.",
+          "target": "total",
+          "type": "vat_rate"
+        },
+        {
+          "explanation": "المبلغ الصحيح 2,300 ر.س: ألفان وثلاثمائة ريال فقط.",
+          "hint": "المبلغ بالحروف يتبع الإجمالي الصحيح.",
+          "target": "amountWords",
+          "type": "amount_words"
+        }
+      ],
+      "id": "INV-GAME-003",
+      "items": [
+        {
+          "correctLineTotal": 2000,
+          "displayedLineTotal": 2000,
+          "name": "أجهزة نقاط بيع",
+          "qty": 2,
+          "unitPrice": 1000
+        }
+      ]
+    },
+    {
+      "correct": {
+        "amountWords": "ألف وسبعمائة وخمسة وعشرون ريالًا فقط",
+        "subtotal": 1500,
+        "tax": 225,
+        "taxable": 1500,
+        "total": 1725
+      },
+      "customer": "شركة البناء الحديث",
+      "difficulty": "صعبة",
+      "discount": 0,
+      "displayed": {
+        "amountWords": "ألف وثمانمائة وخمسة وعشرون ريالًا فقط",
+        "subtotal": 1500,
+        "tax": 225,
+        "taxable": 1500,
+        "total": 1825
+      },
+      "errors": [
+        {
+          "explanation": "2 × 150 = 300 ر.س، لا 250 ر.س.",
+          "hint": "راجع بند النقل والتوصيل.",
+          "target": "item-1",
+          "type": "quantity_price"
+        },
+        {
+          "explanation": "1,500 + 225 = 1,725 ر.س، لا 1,825 ر.س.",
+          "hint": "اجمع الخاضع للضريبة والضريبة.",
+          "target": "total",
+          "type": "final_total"
+        },
+        {
+          "explanation": "المبلغ الصحيح 1,725 ر.س: ألف وسبعمائة وخمسة وعشرون ريالًا فقط.",
+          "hint": "قارن الحروف بالإجمالي الصحيح.",
+          "target": "amountWords",
+          "type": "amount_words"
+        }
+      ],
+      "id": "INV-GAME-004",
+      "items": [
+        {
+          "correctLineTotal": 1200,
+          "displayedLineTotal": 1200,
+          "name": "مواد تشطيب",
+          "qty": 3,
+          "unitPrice": 400
+        },
+        {
+          "correctLineTotal": 300,
+          "displayedLineTotal": 250,
+          "name": "نقل وتوصيل",
+          "qty": 2,
+          "unitPrice": 150
+        }
+      ]
+    },
+    {
+      "correct": {
+        "amountWords": "ألفان وسبعون ريالًا فقط",
+        "subtotal": 2000,
+        "tax": 270,
+        "taxable": 1800,
+        "total": 2070
+      },
+      "customer": "مجموعة الخليج للخدمات",
+      "difficulty": "الأصعب",
+      "discount": 200,
+      "displayed": {
+        "amountWords": "ألفان ومائة ريال فقط",
+        "subtotal": 2000,
+        "tax": 300,
+        "taxable": 2000,
+        "total": 2100
+      },
+      "errors": [
+        {
+          "explanation": "2,000 − 200 = 1,800 ر.س خاضعة للضريبة.",
+          "hint": "الخصم قبل الضريبة أم بعدها؟",
+          "target": "taxable",
+          "type": "discount_after_tax"
+        },
+        {
+          "explanation": "1,800 × 15% = 270 ر.س، لا 300 ر.س.",
+          "hint": "احسب 15% من المبلغ بعد الخصم.",
+          "target": "tax",
+          "type": "discount_after_tax"
+        },
+        {
+          "explanation": "1,800 + 270 = 2,070 ر.س، لا 2,100 ر.س.",
+          "hint": "اجمع 1,800 مع الضريبة الصحيحة.",
+          "target": "total",
+          "type": "discount_after_tax"
+        },
+        {
+          "explanation": "المبلغ الصحيح 2,070 ر.س: ألفان وسبعون ريالًا فقط.",
+          "hint": "المبلغ بالحروف لا يطابق الإجمالي الصحيح.",
+          "target": "amountWords",
+          "type": "amount_words"
+        }
+      ],
+      "id": "INV-GAME-005",
+      "items": [
+        {
+          "correctLineTotal": 1500,
+          "displayedLineTotal": 1500,
+          "name": "استشارات محاسبية",
+          "qty": 5,
+          "unitPrice": 300
+        },
+        {
+          "correctLineTotal": 500,
+          "displayedLineTotal": 500,
+          "name": "تدريب فريق",
+          "qty": 2,
+          "unitPrice": 250
+        }
+      ]
+    }
+  ],
+  "taxRate": 0.15,
+  "taxReference": "https://zatca.gov.sa — هيئة الزكاة والضريبة والجمارك، نسبة ضريبة القيمة المضافة الأساسية 15% المعمول بها منذ 1 يوليو 2020م."
+}
