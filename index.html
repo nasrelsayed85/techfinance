@@ -684,7 +684,7 @@ window.TF_LAUNCH_CONFIG={
 <section id="companySec"><h2><span class="h-ico"><svg class="tf-ico" aria-hidden="true"><use href="#i-company"></use></svg></span>هوية الشركة الموحدة واللوجو والعملة</h2>
 <div class="tf-exec-card">
   <div class="tf-exec-head">
-    <div><div class="eh-title">🏢 إعدادات الهوية الموحدة لجميع النماذج والتقارير (28 نموذجًا)</div><div class="eh-en">UNIFIED COMPANY IDENTITY, STAMP &amp; SIGNATURES</div></div>
+    <div><div class="eh-title">🏢 إعدادات الهوية الموحدة لجميع النماذج والتقارير (30 نموذجًا)</div><div class="eh-en">UNIFIED COMPANY IDENTITY, STAMP &amp; SIGNATURES</div></div>
   </div>
   <div class="tf-exec-body">
     <div class="tf-exec-grid">
@@ -1173,15 +1173,15 @@ window.TF_LAUNCH_CONFIG={
 <div id="tfLibBrowser">
   <div class="tf-lib-topbar">
     <div class="tf-lib-search-wrap">
-      <input id="tfLibSearch" placeholder="🔍 ابحث باسم النموذج أو الكود (مثال: FIN-QT-01، عرض سعر، فاتورة، سلفة، إجازة)..." oninput="tfLibRenderGrid()">
+      <input id="tfLibSearch" placeholder="🔍 ابحث باسم النموذج أو الكود (مثال: أعمار موردين، صاحب العمل، تقرير شهري، FIN-AP-01، FIN-MP-01)..." oninput="tfLibRenderGrid()">
     </div>
     <button type="button" class="btn2" onclick="show('companySec')">⚙️ هوية الشركة والختم</button>
   </div>
   <div class="tf-lib-cats" id="tfLibCats" role="tablist">
-    <button type="button" class="tf-wh-tab active" data-lcat="all" onclick="tfLibSetCat('all')">📚 الكل (28)</button>
+    <button type="button" class="tf-wh-tab active" data-lcat="all" onclick="tfLibSetCat('all')">📚 الكل (30)</button>
     <button type="button" class="tf-wh-tab" data-lcat="fin" onclick="tfLibSetCat('fin')">💰 مستندات مالية (6)</button>
     <button type="button" class="tf-wh-tab" data-lcat="trade" onclick="tfLibSetCat('trade')">🧾 مبيعات ومشتريات (6)</button>
-    <button type="button" class="tf-wh-tab" data-lcat="rep" onclick="tfLibSetCat('rep')">📊 تقارير مالية (7)</button>
+    <button type="button" class="tf-wh-tab" data-lcat="rep" onclick="tfLibSetCat('rep')">📊 تقارير مالية (9)</button>
     <button type="button" class="tf-wh-tab" data-lcat="inv" onclick="tfLibSetCat('inv')">📦 مخزون (1)</button>
     <button type="button" class="tf-wh-tab" data-lcat="hr" onclick="tfLibSetCat('hr')">👥 موظفون وHR (8)</button>
   </div>
@@ -1700,7 +1700,7 @@ document.getElementById(u!=='0'?'loginUser':'loginPass').focus();return}
 err.classList.remove('show');
 sessionStorage.setItem('tf_logged','1');logAudit('تسجيل دخول تجريبي','0 / 0');save();enter();
 if(!sessionStorage.getItem('tf_welcomed')){sessionStorage.setItem('tf_welcomed','1');
-toast('أهلًا بك في TechFinance — جميع الموديولات و29 تقريرًا تحليليًا و28 نموذج طباعة و28 مؤشر أداء جاهزة مجانًا، ويمكنك حفظ نسخة احتياطية JSON أو تصدير تقاريرك PDF/Excel في أي وقت.','success')}}
+toast('أهلًا بك في TechFinance — جميع الموديولات و29 تقريرًا تحليليًا و30 نموذج طباعة و28 مؤشر أداء جاهزة مجانًا، ويمكنك حفظ نسخة احتياطية JSON أو تصدير تقاريرك PDF/Excel في أي وقت.','success')}}
 let tfLeaving=false;
 function logout(){document.getElementById('logoutModal').classList.remove('hidden')}
 function closeLogout(){document.getElementById('logoutModal').classList.add('hidden')}
@@ -8618,8 +8618,10 @@ try { render(); } catch (e) {}
     { id: 'is', code: 'FIN-IS-01', cat: 'rep', name: 'قائمة الدخل', en: 'INCOME STATEMENT', desc: 'الإيرادات وتكلفة المبيعات والمصروفات وصافي الربح للفترة' },
     { id: 'bs', code: 'FIN-BS-01', cat: 'rep', name: 'قائمة المركز المالي (الميزانية)', en: 'BALANCE SHEET', desc: 'الأصول والالتزامات وحقوق الملكية مع فحص التوازن' },
     { id: 'cf', code: 'FIN-CF-01', cat: 'rep', name: 'قائمة التدفقات النقدية', en: 'CASH FLOW STATEMENT', desc: 'التدفقات التشغيلية والاستثمارية والتمويلية ومطابقة النقدية' },
-    { id: 'ar', code: 'FIN-AR-01', cat: 'rep', name: 'أعمار ديون العملاء', en: 'AR AGING REPORT', desc: 'توزيع ذمم العملاء حسب فترات التأخير لدعم التحصيل' },
-    { id: 'vat', code: 'FIN-VAT-01', cat: 'rep', name: 'ملخص ضريبة القيمة المضافة', en: 'VAT SUMMARY (INTERNAL)', desc: 'ملخص تحليلي داخلي لضريبة المخرجات والمدخلات (ليس إقرارًا رسميًا)' },
+    { id: 'ar', code: 'FIN-AR-01', cat: 'rep', name: 'أعمار ديون العملاء', en: 'AR AGING REPORT', desc: 'توزيع ذمم العملاء حسب فترات التأخير ومطابقة حساب 1101 لدعم التحصيل', keywords: 'عملاء أعمار عملاء ذمم مدينة تحصيل متأخرين' },
+    { id: 'ap', code: 'FIN-AP-01', cat: 'rep', name: 'أعمار ديون الموردين والتزامات الشهر القادم', en: 'AP AGING & NEXT-MONTH OBLIGATIONS', desc: 'توزيع ذمم الموردين بفترات الاستحقاق والإشعارات الدائنة والتزامات الشهر القادم ومطابقة حساب 2001', keywords: 'موردين أعمار موردين التزامات ذمم دائنة سداد رواتب ضريبة إيجار أقساط' },
+    { id: 'mp', code: 'FIN-MP-01', cat: 'rep', name: 'تقرير صاحب العمل الشهري — صفحة واحدة', en: 'MONTHLY OWNER EXECUTIVE PACK', desc: 'ملخص تنفيذي من صفحة A4 واحدة: الربح، العملاء، التزامات الشهر القادم، الكاش، 3 مؤشرات، والقرارات المطلوبة', keywords: 'صاحب العمل تقرير شهري حزمة شهري تنفيذي المالك الإدارة كاش قرارات' },
+    { id: 'vat', code: 'FIN-VAT-01', cat: 'rep', name: 'ملخص ضريبة القيمة المضافة', en: 'VAT SUMMARY (INTERNAL)', desc: 'ملخص تحليلي داخلي لضريبة المخرجات والمدخلات (ليس إقرارًا رسميًا)', keywords: 'ضريبة قيمة مضافة vat' },
 
     // --- Priority 2: HR & Payroll Forms (8) ---
     { id: 'pr', code: 'FIN-PR-01', cat: 'hr', name: 'مسير رواتب وقسيمة راتب', en: 'PAYROLL & PAYSLIP', desc: 'مسير الرواتب الشهري أو قسيمة راتب تفصيلية لموظف محدد' },
@@ -8664,7 +8666,7 @@ try { render(); } catch (e) {}
     var q = norm((document.getElementById('tfLibSearch') || {}).value || '');
     var list = TF_LIBRARY.filter(function (it) {
       if (tfLibState.cat !== 'all' && it.cat !== tfLibState.cat) return false;
-      if (q && norm(it.name + ' ' + it.code + ' ' + it.en + ' ' + it.desc).indexOf(q) < 0) return false;
+      if (q && norm(it.name + ' ' + it.code + ' ' + it.en + ' ' + it.desc + ' ' + (it.keywords || '')).indexOf(q) < 0) return false;
       return true;
     });
     box.innerHTML = list.map(function (it) {
@@ -10594,6 +10596,828 @@ try { render(); } catch (e) {}
   };
 
   try { if (tfLibState.activeId) tfLibRenderWorkspacePreview(); } catch (e) {}
+})();
+
+
+/* =====================================================================
+   TechFinance Web v11: Independent FIN-AP-01 (Supplier Aging & Next-Month
+   Obligations), Customer-Only FIN-AR-01 Separation, & FIN-MP-01 (Monthly
+   Owner Executive Pack — One-Page A4 + Optional Numbered Appendix)
+   ===================================================================== */
+(function () {
+  if (window.__tfV11ApAndOwnerPack) return;
+  window.__tfV11ApAndOwnerPack = true;
+
+  var css11 = document.createElement('style');
+  css11.textContent =
+    '.tf-mp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:6px 0}' +
+    '.tf-mp-card{min-width:0;overflow:hidden;border:1px solid #cbd5e1;border-top:3px solid #0a1f44;border-radius:7px;padding:6px 8px;background:#fff;display:flex;flex-direction:column;gap:4px}' +
+    '.tf-mp-card.gold{border-top-color:#c9a227}' +
+    '.tf-mp-card h5{margin:0;color:#0a1f44;font-size:11.5px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:3px}' +
+    '.tf-mp-card h5 small{color:#64748b;font-weight:700;font-size:9.5px;direction:ltr}' +
+    '.tf-mp-card table{margin-top:2px!important}' +
+    '.tf-mp-card th,.tf-mp-card td{padding:3.5px 4px!important;font-size:10.3px!important;line-height:1.35!important}' +
+    '.tf-mp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}' +
+    '.tf-mp-kpi{border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;background:linear-gradient(180deg,#f8fafc,#fff);display:flex;justify-content:space-between;align-items:center;gap:6px}' +
+    '.tf-mp-kpi .kl{font-size:10.5px;color:#475569;font-weight:700}' +
+    '.tf-mp-kpi .kv{font-size:15px;font-weight:900;color:#0a1f44;direction:ltr}' +
+    '.tf-mp-kpi .kt{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}' +
+    '.tf-mp-kpi .kt.up{background:#dcfce7;color:#166534}' +
+    '.tf-mp-kpi .kt.dn{background:#fee2e2;color:#991b1b}' +
+    '.tf-mp-kpi .kt.eq{background:#e2e8f0;color:#334155}' +
+    '.tf-mp-dec{border:1.5px solid #c9a227;border-radius:8px;padding:6px 8px;background:#fffdf5;margin:6px 0}' +
+    '.tf-mp-dec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}' +
+    '.tf-mp-dec-hd b{color:#0a1f44;font-size:11.5px}' +
+    '.tf-manual-tag{background:#0a1f44;color:#f3d46b;font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:999px}' +
+    '.tf-mp-dec table{margin-top:2px!important}' +
+    '.tf-mp-dec th,.tf-mp-dec td{padding:3.5px 5px!important;font-size:10.5px!important}' +
+    '.tf-recon-row td{background:#fefce8!important;color:#0a1f44;font-weight:700;border-top:1.5px solid #c9a227}' +
+    '.tf-recon-row.diff td{background:#fef2f2!important;color:#991b1b;border-top:1.5px solid #ef4444}' +
+    '.tf-ap-tbl th,.tf-ap-tbl td{font-size:10.8px!important;padding:5px 4px!important}' +
+    '.tf-mp-page .pdoc{padding:12px 16px 0!important}' +
+    '.tf-mp-page .pdoc-banner{padding:8px 16px!important;margin:6px -16px 0!important}' +
+    '.tf-mp-page .pdoc-banner h3{font-size:18px!important}' +
+    '.tf-mp-page .pdoc-banner .en{font-size:10.5px!important}' +
+    '.tf-mp-page .pdoc-banner .doc-ico{width:40px!important;height:40px!important}' +
+    '.tf-mp-page .pdoc-top{gap:8px!important}' +
+    '.tf-mp-page .pdoc-meta-box{padding:4px 8px!important;font-size:10.5px!important;line-height:1.45!important;min-width:165px!important}' +
+    '.tf-mp-page .barcode-svg{height:22px!important;margin:3px auto 1px!important}' +
+    '.tf-mp-page .tf-sig-grid{margin:6px 0 4px!important;gap:6px!important;grid-template-columns:repeat(4,1fr)!important}' +
+    '.tf-mp-page .tf-sig-box{padding:4px 6px!important;font-size:9.8px!important;line-height:1.4!important}' +
+    '.tf-mp-page .tf-sig-box b.sig-role{font-size:10.5px!important;margin-bottom:3px!important;padding-bottom:2px!important}' +
+    '.tf-mp-page .pdoc-stamp,.tf-mp-page .tf-stamp-empty{width:56px!important;height:56px!important;font-size:8.5px!important;margin-top:2px!important}' +
+    '.tf-mp-page .pdoc-foot{padding:7px 16px!important;font-size:10.5px!important}' +
+    '.tf-print-root .tf-mp-page .pdoc{padding:0!important}' +
+    '.tf-print-root .tf-mp-page .pdoc-banner{padding:8px 14px!important;margin:6px 0 0!important}' +
+    '.tf-print-root .tf-mp-page .pdoc-banner h3{font-size:18px!important}' +
+    '.tf-print-root .tf-mp-page .pdoc-banner .doc-ico{width:38px!important;height:38px!important}' +
+    '.tf-print-root .tf-mp-page .tf-mp-card th,.tf-print-root .tf-mp-page .tf-mp-card td,.tf-print-root .tf-mp-page .tf-mp-dec th,.tf-print-root .tf-mp-page .tf-mp-dec td{padding:3px 4px!important;font-size:9.8px!important;line-height:1.3!important}' +
+    '.tf-print-root .tf-mp-page .pdoc-foot{margin:auto 0 0!important;padding:6px 14px!important;font-size:10px!important}';
+  document.head.appendChild(css11);
+
+  function r2(n) { return Math.round((+n || 0) * 100) / 100; }
+  function addDaysStr(iso, days) {
+    var d = new Date((iso || today()) + 'T00:00:00');
+    if (isNaN(d.getTime())) return today();
+    d.setDate(d.getDate() + (+days || 0));
+    return d.toISOString().slice(0, 10);
+  }
+  function bFull11() { return '<span class="tf-blank-full"></span>'; }
+
+  // =========================================================================
+  // 1) Shared Single-Source-of-Truth Engines (AR Aging, AP Aging, Obligations,
+  //    Monthly Cash Movement, and Monthly vs Previous Month P&L / KPIs)
+  // =========================================================================
+  // Exact FIFO open-invoice allocation helper (applies actual posted payments & returns oldest-first per party!)
+  function tfFifoPartyInvoices(kind) {
+    var isCust = (kind === 'sales');
+    var docs = (db[kind] || []).filter(function (d) { return d.status !== 'cancelled' && d.status !== 'draft'; });
+    var byParty = {};
+    docs.forEach(function (d) {
+      var nm = String(d.name || '—').trim(), k = norm(nm);
+      if (!byParty[k]) byParty[k] = { name: nm, docs: [] };
+      byParty[k].docs.push({ doc: d, total: r2(+d.total || 0), date: String(d.date || '').slice(0, 10), due: String(d.due || d.date || '').slice(0, 10) });
+    });
+    var result = {};
+    Object.keys(byParty).forEach(function (k) {
+      var entry = byParty[k];
+      entry.docs.sort(function (a, b) { return (a.date || '').localeCompare(b.date || '') || (+a.doc.id || 0) - (+b.doc.id || 0); });
+      var paid = (db.vouchers || []).filter(function (v) { return v.status === 'done' && norm(v.name) === k; }).reduce(function (s, v) {
+        if (isCust) {
+          if (v.type === 'receipt' || v.type === 'chequeIn') return s + (+v.amt || 0);
+          if (v.type === 'paymentCustomer') return s - (+v.amt || 0);
+        } else {
+          if (v.type === 'payment' || v.type === 'chequeOut') return s + (+v.amt || 0);
+          if (v.type === 'receiptSupplier') return s - (+v.amt || 0);
+        }
+        return s;
+      }, 0);
+      var retTotal = r2((db.returns || []).filter(function (r) { return r.kind === kind && norm(r.name) === k && r.status !== 'cancelled'; }).reduce(function (s, r) { return s + (+r.total || 0); }, 0));
+      var remPay = Math.max(0, r2(paid));
+      var openDocs = [];
+      entry.docs.forEach(function (item) {
+        var applied = Math.min(item.total, remPay);
+        remPay = r2(remPay - applied);
+        var rem = r2(item.total - applied);
+        if (rem > 0.005) openDocs.push({ doc: item.doc, total: item.total, rem: rem, date: item.date, due: item.due });
+      });
+      // For customers, returns reduce open invoices oldest-first too; for suppliers, returns stay explicit in "إشعارات دائنة معلقة"
+      if (isCust && retTotal > 0.005) {
+        var remRet = retTotal;
+        openDocs.forEach(function (od) {
+          var app = Math.min(od.rem, remRet);
+          od.rem = r2(od.rem - app);
+          remRet = r2(remRet - app);
+        });
+        openDocs = openDocs.filter(function (od) { return od.rem > 0.005; });
+      }
+      result[k] = { name: entry.name, openDocs: openDocs, paidTotal: r2(paid), retTotal: retTotal, unappliedPay: remPay };
+    });
+    return result;
+  }
+
+  window.tfComputeArAgingData = function (asOf) {
+    asOf = asOf || today();
+    var asOfMs = Date.parse(asOf + 'T00:00:00');
+    var fifo = tfFifoPartyInvoices('sales');
+    var rows = [];
+    Object.keys(fifo).forEach(function (k) {
+      var pf = fifo[k];
+      var rec = { name: pf.name, buckets: [0, 0, 0, 0, 0], total: 0, overdueAmt: 0, maxDelay: 0, nearestDue: '' };
+      pf.openDocs.forEach(function (od) {
+        var ov = od.due ? Math.floor((asOfMs - Date.parse(od.due + 'T00:00:00')) / 86400000) : 0;
+        var bi = ov <= 0 ? 0 : ov <= 30 ? 1 : ov <= 60 ? 2 : ov <= 90 ? 3 : 4;
+        rec.buckets[bi] = r2(rec.buckets[bi] + od.rem);
+        rec.total = r2(rec.total + od.rem);
+        if (ov > 0) {
+          rec.overdueAmt = r2(rec.overdueAmt + od.rem);
+          if (ov > rec.maxDelay) rec.maxDelay = ov;
+        }
+        if (od.due && (!rec.nearestDue || od.due < rec.nearestDue)) rec.nearestDue = od.due;
+      });
+      if (rec.total > 0.005) rows.push(rec);
+    });
+    rows.sort(function (a, b) { return b.total - a.total; });
+    var totalsB = [0, 0, 0, 0, 0], grand = 0, totalOverdue = 0;
+    rows.forEach(function (r) {
+      r.buckets.forEach(function (v, i) { totalsB[i] = r2(totalsB[i] + v); });
+      grand = r2(grand + r.total);
+      totalOverdue = r2(totalOverdue + r.overdueAmt);
+    });
+    var ctrl1101 = r2(accountBalance(findAccount('1101') || { code: '1101', system: 'recv' }, totals()));
+    // Exact customer advance / credit balances (where customer receipts + returns exceed invoices)
+    var custAdvances = 0;
+    (typeof tfCPartyNames === 'function' ? tfCPartyNames('customers') : (db.customers || [])).forEach(function (cn) {
+      var pb = r2(partyBalance(cn, 'customers'));
+      if (pb < -0.005) custAdvances = r2(custAdvances + Math.abs(pb));
+    });
+    var diff1101 = r2(grand - ctrl1101);
+    var unexplained1101 = r2((grand - custAdvances) - ctrl1101);
+    var top3Overdue = rows.slice().filter(function (r) { return r.overdueAmt > 0.005; })
+      .sort(function (a, b) { return b.overdueAmt - a.overdueAmt || b.maxDelay - a.maxDelay; }).slice(0, 3);
+    return { asOf: asOf, rows: rows, buckets: totalsB, total: grand, totalOverdue: totalOverdue, ctrl1101: ctrl1101, custAdvances: custAdvances, diff1101: diff1101, unexplained1101: unexplained1101, top3Overdue: top3Overdue };
+  };
+
+  window.tfComputeApAgingData = function (asOf) {
+    asOf = asOf || today();
+    var asOfMs = Date.parse(asOf + 'T00:00:00');
+    var fifo = tfFifoPartyInvoices('purchases');
+    var rows = [];
+    var seen = {};
+    Object.keys(fifo).forEach(function (k) {
+      seen[k] = 1;
+      var pf = fifo[k];
+      var rec = { name: pf.name, buckets: [0, 0, 0, 0, 0], grossDue: 0, nearestDue: '', pendingCredits: r2(pf.retTotal + pf.unappliedPay), netDue: 0, openDocs: pf.openDocs };
+      pf.openDocs.forEach(function (od) {
+        var ov = od.due ? Math.floor((asOfMs - Date.parse(od.due + 'T00:00:00')) / 86400000) : 0;
+        var bi = ov <= 0 ? 0 : ov <= 30 ? 1 : ov <= 60 ? 2 : ov <= 90 ? 3 : 4;
+        rec.buckets[bi] = r2(rec.buckets[bi] + od.rem);
+        rec.grossDue = r2(rec.grossDue + od.rem);
+        if (od.due && (!rec.nearestDue || od.due < rec.nearestDue)) rec.nearestDue = od.due;
+      });
+      rec.netDue = r2(rec.grossDue - rec.pendingCredits);
+      if (Math.abs(rec.grossDue) > 0.005 || Math.abs(rec.pendingCredits) > 0.005 || Math.abs(rec.netDue) > 0.005) rows.push(rec);
+    });
+    rows.sort(function (a, b) { return b.netDue - a.netDue || b.grossDue - a.grossDue; });
+
+    var sumB = [0, 0, 0, 0, 0], sumGross = 0, sumCred = 0, sumNet = 0;
+    rows.forEach(function (r) {
+      r.buckets.forEach(function (v, i) { sumB[i] = r2(sumB[i] + v); });
+      sumGross = r2(sumGross + r.grossDue);
+      sumCred = r2(sumCred + r.pendingCredits);
+      sumNet = r2(sumNet + r.netDue);
+    });
+    var ctrl2001 = r2(-accountBalance(findAccount('2001') || { code: '2001', system: 'payables' }, totals()));
+    var diff2001 = r2(sumNet - ctrl2001);
+    return { asOf: asOf, rows: rows, buckets: sumB, sumGross: sumGross, sumCred: sumCred, sumNet: sumNet, ctrl2001: ctrl2001, diff2001: diff2001 };
+  };
+
+  window.tfComputeNextMonthObligations = function (asOf) {
+    asOf = asOf || today();
+    var end30 = addDaysStr(asOf, 30);
+    var items = [];
+    var apData = tfComputeApAgingData(asOf);
+
+    // 1) Suppliers split clearly: (a) Overdue due immediately, (b) Due within next 30 days, and (c) Beyond 30 days (EXCLUDED from 30-day cash obligation!)
+    var supOverdueSum = 0, supOverdueNearest = '', supNext30Sum = 0, supNext30Nearest = '', supBeyond30Sum = 0;
+    var supOverdueCnt = 0, supNext30Cnt = 0, supBeyond30Cnt = 0;
+    var supDueInvoices = [];
+    apData.rows.forEach(function (r) {
+      var credLeft = r.pendingCredits;
+      (r.openDocs || []).forEach(function (od) {
+        var netInv = r2(Math.max(0, od.rem - credLeft));
+        credLeft = r2(Math.max(0, credLeft - od.rem));
+        if (!(netInv > 0.005)) return;
+        var due = od.due || asOf;
+        if (due < asOf) {
+          supOverdueSum = r2(supOverdueSum + netInv); supOverdueCnt++;
+          if (!supOverdueNearest || due < supOverdueNearest) supOverdueNearest = due;
+          supDueInvoices.push({ ref: 'PUR-' + (od.doc.no || od.doc.id), party: r.name, due: due, amount: netInv, overdue: true });
+        } else if (due <= end30) {
+          supNext30Sum = r2(supNext30Sum + netInv); supNext30Cnt++;
+          if (!supNext30Nearest || due < supNext30Nearest) supNext30Nearest = due;
+          supDueInvoices.push({ ref: 'PUR-' + (od.doc.no || od.doc.id), party: r.name, due: due, amount: netInv, overdue: false });
+        } else {
+          supBeyond30Sum = r2(supBeyond30Sum + netInv); supBeyond30Cnt++;
+        }
+      });
+    });
+    var chqOutSum = r2((db.vouchers || []).filter(function (v) { return v.status === 'pending' && v.type === 'chequeOut' && (!v.due || v.due <= end30); }).reduce(function (a, v) { return a + (+v.amt || 0); }, 0));
+    if (supOverdueSum > 0.005) {
+      items.push({
+        cat: 'موردون — فواتير متأخرة (واجبة السداد فورًا)',
+        dueDate: supOverdueNearest || asOf,
+        amount: supOverdueSum,
+        source: supOverdueCnt + ' فاتورة فات استحقاقها قبل ' + asOf
+      });
+    }
+    items.push({
+      cat: 'موردون — فواتير تستحق خلال 30 يومًا',
+      dueDate: supNext30Nearest || end30,
+      amount: supNext30Sum,
+      source: supNext30Cnt
+        ? (supNext30Cnt + ' فاتورة تستحق بين ' + asOf + ' و' + end30 + (chqOutSum > 0 ? (' — شيكات معلقة: ' + fmt(chqOutSum)) : ''))
+        : ('لا فواتير جديدة تستحق خلال 30 يومًا' + (supBeyond30Sum > 0 ? (' | بعد >30 يومًا (مستبعدة): ' + money(supBeyond30Sum)) : ''))
+    });
+
+    // 2) Monthly Payroll (from latest payroll cycle in db.payroll)
+    var payMonths = uniq((db.payroll || []).map(function (x) { return x.month; }).filter(Boolean)).sort();
+    var lastPayM = payMonths.length ? payMonths[payMonths.length - 1] : '';
+    var nextPayAmt = lastPayM ? r2((db.payroll || []).filter(function (x) { return x.month === lastPayM; }).reduce(function (a, x) { return a + (+x.net || 0); }, 0)) : 0;
+    var nextPayDate = asOf.slice(0, 7) + '-28';
+    if (nextPayDate < asOf) nextPayDate = addDaysStr(asOf, 28);
+    items.push({
+      cat: 'الرواتب والأجور الشهرية',
+      dueDate: nextPayDate,
+      amount: nextPayAmt,
+      source: lastPayM ? ('وفق آخر مسير رواتب مرحّل (' + lastPayM + ')') : 'لا يوجد مسير رواتب مسجل'
+    });
+
+    // 3) Rent & Recurring Fixed Expenses (from rent vouchers/journals if recorded)
+    var rentEntries = [];
+    (db.vouchers || []).filter(function (v) { return v.status === 'done' && /ايجار|إيجار|rent/i.test((v.note || '') + ' ' + (v.name || '')); }).forEach(function (v) {
+      rentEntries.push({ date: v.date || '', amt: +v.amt || 0 });
+    });
+    (db.journals || []).forEach(function (j) {
+      if (/ايجار|إيجار|rent/i.test(j.note || '')) {
+        var s = (j.lines || []).reduce(function (a, l) { return a + (+l.debit || 0); }, 0);
+        if (s > 0) rentEntries.push({ date: j.date || '', amt: s });
+      }
+    });
+    rentEntries.sort(function (a, b) { return b.date.localeCompare(a.date); });
+    var rentAmt = rentEntries.length ? r2(rentEntries[0].amt) : 0;
+    items.push({
+      cat: 'الإيجار والمصروفات الثابتة',
+      dueDate: addDaysStr(asOf, 15),
+      amount: rentAmt,
+      source: rentEntries.length ? ('وفق آخر قيد/سند إيجار (' + rentEntries[0].date + ')') : 'لا توجد قيود إيجار مسجلة بالجلسة'
+    });
+
+    // 4) Net VAT Payable (2003 credit - 1104 debit)
+    var t = totals();
+    var vatOut = r2(-accountBalance(findAccount('2003') || { code: '2003' }, t));
+    var vatIn = r2(accountBalance(findAccount('1104') || { code: '1104' }, t));
+    var vatDue = r2(Math.max(0, vatOut - vatIn));
+    var vatDate = asOf.slice(0, 7) + '-31';
+    if (vatDate > end30) vatDate = end30;
+    items.push({
+      cat: 'ضريبة القيمة المضافة المستحقة (2003 − 1104)',
+      dueDate: vatDate,
+      amount: vatDue,
+      source: vatDue > 0 ? ('مخرجات ' + fmt(vatOut) + ' − مدخلات ' + fmt(vatIn)) : 'لا رصيد ضريبي مستحق حاليًا'
+    });
+
+    // 5) Installments & Other Short-Term Liabilities (20xx excluding 2001 & 2003)
+    var otherLiabAccs = sortedAccounts().filter(function (a) { return !a.group && a.type === 'التزام' && a.code !== '2001' && a.code !== '2003'; });
+    var instAmt = r2(otherLiabAccs.reduce(function (s, a) { var b = -accountBalance(a, t); return s + (b > 0 ? b : 0); }, 0));
+    items.push({
+      cat: 'أقساط والتزامات قصيرة الأجل أخرى',
+      dueDate: end30,
+      amount: instAmt,
+      source: instAmt > 0 ? ('حسابات التزامات أخرى (' + otherLiabAccs.map(function (a) { return a.code; }).join('، ') + ')') : 'لا توجد أقساط أو التزامات تمويلية أخرى'
+    });
+
+    var totalObl = r2(items.reduce(function (s, it) { return s + (+it.amount || 0); }, 0));
+    var totalDueOnlyNext30 = r2(totalObl - supOverdueSum);
+    return { asOf: asOf, end30: end30, items: items, total: totalObl, supOverdueSum: supOverdueSum, supNext30Sum: supNext30Sum, supBeyond30Sum: supBeyond30Sum, totalDueOnlyNext30: totalDueOnlyNext30, supDueInvoices: supDueInvoices };
+  };
+
+  window.tfComputeMonthlyOwnerPack = function (selectedMonth) {
+    var t = totals();
+    var plAuth = typeof tfAuthoritativePL === 'function' ? tfAuthoritativePL(t) : { totRev: 0, totExp: 0, cogs: 0, netProfit: 0 };
+    var kpiAll = typeof tfComputeFinancialRatios === 'function' ? tfComputeFinancialRatios('', '') : {};
+    var ar = tfComputeArAgingData(today());
+    var ap = tfComputeApAgingData(today());
+    var obl = tfComputeNextMonthObligations(today());
+
+    // Build chronological active months from sales/purchases/vouchers/journals
+    var mSet = new Set();
+    [].concat(db.sales || [], db.purchases || [], db.returns || [], db.vouchers || [], db.journals || []).forEach(function (x) {
+      if (x.date && x.date.length >= 7) mSet.add(x.date.slice(0, 7));
+    });
+    var months = Array.from(mSet).sort();
+    // Pick latest month that has sales (or latest active month)
+    var activeSalesMonths = uniq((db.sales || []).map(function (x) { return (x.date || '').slice(0, 7); }).filter(Boolean)).sort();
+    var curM = selectedMonth && months.indexOf(selectedMonth) >= 0 ? selectedMonth : (activeSalesMonths.length ? activeSalesMonths[activeSalesMonths.length - 1] : (months[months.length - 1] || today().slice(0, 7)));
+    var idxM = months.indexOf(curM);
+    var prevM = idxM > 0 ? months[idxM - 1] : '';
+
+    var vatRate = (+db.vatRate || 15) / 100;
+    var incVat = (db.vatInclusive !== false);
+    var stripVat = function (v) { return incVat ? r2(v / (1 + vatRate)) : r2(v); };
+
+    function monthPL(ym) {
+      if (!ym) return { rev: 0, cogs: 0, opex: 0, net: 0, margin: 0, salesInc: 0, rec: 0, pay: 0 };
+      var sInc = 0, srInc = 0, cogsRaw = 0, opex = 0, otherRev = 0, rec = 0, pay = 0;
+      (db.sales || []).filter(function (x) { return x.status !== 'cancelled' && (x.date || '').slice(0, 7) === ym; }).forEach(function (x) {
+        sInc += (+x.total || 0);
+        linesOf(x).forEach(function (l) { cogsRaw += (+l.qty || 0) * itemStats(l.item).avg; });
+      });
+      (db.returns || []).filter(function (x) { return x.kind === 'sales' && (x.date || '').slice(0, 7) === ym; }).forEach(function (x) {
+        srInc += (+x.total || 0);
+        linesOf(x).forEach(function (l) { cogsRaw -= (+l.qty || 0) * itemStats(l.item).avg; });
+      });
+      (db.vouchers || []).filter(function (v) { return v.status === 'done' && (v.date || '').slice(0, 7) === ym; }).forEach(function (v) {
+        if (v.type === 'paymentPetty' || v.type === 'paymentOther') opex += (+v.amt || 0);
+        if (v.type === 'receiptOther') otherRev += (+v.amt || 0);
+        if (receiptTypes.includes(v.type)) rec += (+v.amt || 0);
+        if (paymentTypes.includes(v.type)) pay += (+v.amt || 0);
+      });
+      (db.journals || []).filter(function (j) { return (j.date || '').slice(0, 7) === ym; }).forEach(function (j) {
+        (j.lines || []).forEach(function (l) {
+          var a = findAccount(l.accountCode);
+          if (!a) return;
+          if (a.type === 'مصروف' && a.code !== '5001') opex += ((+l.debit || 0) - (+l.credit || 0));
+          if (a.type === 'إيراد' && a.code !== '4001' && a.code !== '4003') otherRev += ((+l.credit || 0) - (+l.debit || 0));
+          if (a.code === '1001') { rec += (+l.debit || 0); pay += (+l.credit || 0); }
+        });
+      });
+      var netSalesInc = r2(sInc - srInc);
+      var revExVat = r2(stripVat(netSalesInc) + otherRev);
+      var cogsExVat = stripVat(cogsRaw);
+      var opexR = r2(opex);
+      var netP = r2(revExVat - cogsExVat - opexR);
+      var margin = revExVat > 0 ? r2(netP * 100 / revExVat) : 0;
+      return { rev: revExVat, cogs: cogsExVat, opex: opexR, net: netP, margin: margin, salesInc: netSalesInc, rec: r2(rec), pay: r2(pay) };
+    }
+
+    var curPL = monthPL(curM);
+    var prevPL = monthPL(prevM);
+
+    // Exact Cash Account 1001 movement for selected month + closing reconciliation
+    var cashAcc = findAccount('1001') || { code: '1001', openD: 0, openC: 0 };
+    var openCashAll = r2((+cashAcc.openD || 0) - (+cashAcc.openC || 0));
+    var cashBefore = openCashAll, cashInM = 0, cashOutM = 0, cashAfterM = 0;
+    (db.vouchers || []).filter(function (v) { return v.status === 'done'; }).forEach(function (v) {
+      var ym = (v.date || '').slice(0, 7);
+      var delta = receiptTypes.includes(v.type) ? (+v.amt || 0) : (paymentTypes.includes(v.type) ? -(+v.amt || 0) : 0);
+      if (ym < curM) cashBefore = r2(cashBefore + delta);
+      else if (ym === curM) {
+        if (delta > 0) cashInM = r2(cashInM + delta);
+        else if (delta < 0) cashOutM = r2(cashOutM + Math.abs(delta));
+      } else {
+        cashAfterM = r2(cashAfterM + delta);
+      }
+    });
+    (db.journals || []).forEach(function (j) {
+      var ym = (j.date || '').slice(0, 7);
+      (j.lines || []).forEach(function (l) {
+        if (String(l.accountCode) !== '1001') return;
+        var delta = (+l.debit || 0) - (+l.credit || 0);
+        if (ym < curM) cashBefore = r2(cashBefore + delta);
+        else if (ym === curM) {
+          if (delta > 0) cashInM = r2(cashInM + delta);
+          else if (delta < 0) cashOutM = r2(cashOutM + Math.abs(delta));
+        } else {
+          cashAfterM = r2(cashAfterM + delta);
+        }
+      });
+    });
+    var cashEndMonth = r2(cashBefore + cashInM - cashOutM);
+    var cashLedgerNow = r2(accountBalance(cashAcc, t));
+    var cashDiff = r2((cashEndMonth + cashAfterM) - cashLedgerNow);
+    var cashAfterObl = r2(cashLedgerNow - obl.total);
+
+    // KPI comparisons (Current Cumulative vs Previous Month End snapshot)
+    var prevEndDate = prevM ? (prevM + '-31') : '';
+    var kpiPrev = (prevEndDate && typeof tfComputeFinancialRatios === 'function') ? tfComputeFinancialRatios('', prevEndDate) : null;
+    var collEff = null;
+    (kpiAll.categories || []).forEach(function (c) {
+      (c.items || []).forEach(function (it) { if (it.en === 'Collection Efficiency') collEff = it.raw; });
+    });
+
+    // Exact Income Statement Reconciliation check (FIN-IS-01 === Home === KPIs)
+    var isNetProfit = r2(plAuth.totRev - plAuth.totExp);
+    var kpiNetProfit = r2(kpiAll.netProfit != null ? kpiAll.netProfit : isNetProfit);
+    var plReconDiff = r2(kpiNetProfit - isNetProfit);
+
+    return {
+      months: months, curM: curM, prevM: prevM,
+      curPL: curPL, prevPL: prevPL,
+      ytd: { rev: r2(plAuth.totRev), cogs: r2(plAuth.cogs), opex: r2(plAuth.totExp - plAuth.cogs), net: isNetProfit, margin: plAuth.totRev ? r2(isNetProfit * 100 / plAuth.totRev) : 0, reconDiff: plReconDiff },
+      ar: ar, ap: ap, obl: obl, collEff: collEff,
+      cash: { openM: cashBefore, inM: cashInM, outM: cashOutM, endM: cashEndMonth, afterM: cashAfterM, now: cashLedgerNow, diff: cashDiff, afterObl: cashAfterObl },
+      kpi: {
+        netMargin: kpiAll.netMargin != null ? r2(kpiAll.netMargin) : 0,
+        prevNetMargin: prevPL.rev > 0 ? prevPL.margin : (kpiPrev && kpiPrev.netMargin != null ? r2(kpiPrev.netMargin) : null),
+        curMonthMargin: curPL.margin,
+        dso: kpiAll.dso != null ? r2(kpiAll.dso) : null,
+        prevDso: kpiPrev && kpiPrev.dso != null ? r2(kpiPrev.dso) : null,
+        ccc: kpiAll.ccc != null ? r2(kpiAll.ccc) : null,
+        prevCcc: kpiPrev && kpiPrev.ccc != null ? r2(kpiPrev.ccc) : null
+      }
+    };
+  };
+
+  // =========================================================================
+  // 2) Extend tfLibState.m with Manual Fields for FIN-AP-01 & FIN-MP-01
+  // =========================================================================
+  Object.assign(tfLibState.m, {
+    apSupName: 'شركة المورد المتقدم',
+    apNotDue: 18500, apB1: 12000, apB2: 4500, apB3: 0, apB4: 0, apCred: 1500,
+    apOblPay: 22000, apOblRent: 8000, apOblVat: 11200, apOblInst: 4500,
+    mpMonth: '',
+    mpAppendix: false,
+    mpRevCur: 145000, mpRevPrev: 128000, mpNetCur: 24500, mpNetPrev: 19200,
+    mpCashOpen: 380000, mpCashIn: 110000, mpCashOut: 85000,
+    mpDec1: 'تكثيف متابعة تحصيل أكبر 3 عملاء متأخرين بعرض خصم تعجيل سداد 2%',
+    mpDec1Amt: 95000, mpDec1Due: addDaysStr(today(), 10), mpDec1Owner: 'مدير التحصيل والمبيعات',
+    mpDec2: 'جدولة سداد فواتير الموردين القريبة بما يوازن السيولة والرواتب',
+    mpDec2Amt: 60000, mpDec2Due: addDaysStr(today(), 14), mpDec2Owner: 'المدير المالي',
+    mpDec3: 'إطلاق حملة تصفية للأصناف بطيئة الحركة لخفض أيام المخزون',
+    mpDec3Amt: 45000, mpDec3Due: addDaysStr(today(), 21), mpDec3Owner: 'مدير المبيعات والمخزون'
+  });
+
+  // =========================================================================
+  // 3) Add Sidebar Controls for FIN-AP-01 & FIN-MP-01
+  // =========================================================================
+  var _origControlsV10 = window.tfLibRenderControls;
+  window.tfLibRenderControls = function () {
+    var id = tfLibState.activeId, mode = tfLibState.mode, m = tfLibState.m;
+    var box = document.getElementById('tfWsControls');
+    if (id !== 'ap' && id !== 'mp') return _origControlsV10();
+    if (!box) return;
+    if (mode === 'blank') {
+      box.innerHTML = '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:12.5px;color:#0a1f44;line-height:1.75"><b>وضع النموذج الفارغ:</b><br>• جداول كاملة العرض وجاهزة للتعبئة اليدوية بالقلم.<br>• بدون ختم اعتماد إلكتروني مسبق.<br>• خانات اسم وتوقيع وتاريخ لكل مسؤول.</div>';
+      return;
+    }
+    if (id === 'ap') {
+      if (mode === 'posted') {
+        box.innerHTML = '<label>تاريخ الأعمار (كما في)<input type="date" value="' + esc(m.toDate || today()) + '" onchange="tfLibSetM(\'toDate\',this.value)"></label>' +
+          '<div style="font-size:11.5px;color:#475569;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:9px;line-height:1.65">يُحسب تلقائيًا من فواتير المشتريات ومرتجعات الموردين والرواتب والضريبة والالتزامات المسجلة، مع مطابقة حساب الموردين <b>2001</b>.</div>';
+      } else {
+        box.innerHTML = '<label>تاريخ التقرير<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>' +
+          '<label>اسم المورد<input value="' + esc(m.apSupName) + '" oninput="tfLibSetM(\'apSupName\',this.value)"></label>' +
+          '<label>غير مستحق بعد<input type="number" value="' + (+m.apNotDue || 0) + '" oninput="tfLibSetM(\'apNotDue\',this.value)"></label>' +
+          '<label>متأخر 1-30 يومًا<input type="number" value="' + (+m.apB1 || 0) + '" oninput="tfLibSetM(\'apB1\',this.value)"></label>' +
+          '<label>متأخر 31-60 يومًا<input type="number" value="' + (+m.apB2 || 0) + '" oninput="tfLibSetM(\'apB2\',this.value)"></label>' +
+          '<label>إشعارات دائنة معلقة<input type="number" value="' + (+m.apCred || 0) + '" oninput="tfLibSetM(\'apCred\',this.value)"></label>' +
+          '<label>رواتب الشهر القادم<input type="number" value="' + (+m.apOblPay || 0) + '" oninput="tfLibSetM(\'apOblPay\',this.value)"></label>' +
+          '<label>إيجار الشهر القادم<input type="number" value="' + (+m.apOblRent || 0) + '" oninput="tfLibSetM(\'apOblRent\',this.value)"></label>' +
+          '<label>ضريبة VAT مستحقة<input type="number" value="' + (+m.apOblVat || 0) + '" oninput="tfLibSetM(\'apOblVat\',this.value)"></label>';
+      }
+      return;
+    }
+    if (id === 'mp') {
+      var pack = tfComputeMonthlyOwnerPack(m.mpMonth);
+      var mOpts = pack.months.slice().reverse().map(function (ym) {
+        return '<option value="' + esc(ym) + '"' + (ym === pack.curM ? ' selected' : '') + '>' + esc(ym) + '</option>';
+      }).join('');
+      var html = (mode === 'posted'
+        ? '<label>شهر المقارنة التنفيذي<select onchange="tfLibSetM(\'mpMonth\',this.value)">' + mOpts + '</select></label>'
+        : '<label>تاريخ التقرير<input type="date" value="' + esc(m.date) + '" onchange="tfLibSetM(\'date\',this.value)"></label>' +
+          '<label>إيراد الشهر الحالي (بدون ضريبة)<input type="number" value="' + (+m.mpRevCur || 0) + '" oninput="tfLibSetM(\'mpRevCur\',this.value)"></label>' +
+          '<label>صافي ربح الشهر الحالي<input type="number" value="' + (+m.mpNetCur || 0) + '" oninput="tfLibSetM(\'mpNetCur\',this.value)"></label>' +
+          '<label>رصيد الكاش أول الشهر<input type="number" value="' + (+m.mpCashOpen || 0) + '" oninput="tfLibSetM(\'mpCashOpen\',this.value)"></label>') +
+        '<label style="flex-direction:row;align-items:center;gap:6px;background:#eef4ff;padding:8px;border-radius:8px;cursor:pointer"><input type="checkbox" style="width:auto"' + (m.mpAppendix ? ' checked' : '') + ' onchange="tfLibSetM(\'mpAppendix\',this.checked)"><span>تضمين الملحق التفصيلي المرقّم (صفحة 2)</span></label>' +
+        '<div style="margin:8px 0 4px;font-size:11.5px;font-weight:800;color:#0a1f44;border-top:1px dashed #cbd5e1;padding-top:8px">قرارات صاحب العمل (إدخال يدوي):</div>' +
+        '<label>قرار 1<input value="' + esc(m.mpDec1) + '" oninput="tfLibSetM(\'mpDec1\',this.value)"></label>' +
+        '<label>أثر قرار 1 (ر.س)<input type="number" value="' + (+m.mpDec1Amt || 0) + '" oninput="tfLibSetM(\'mpDec1Amt\',this.value)"></label>' +
+        '<label>قرار 2<input value="' + esc(m.mpDec2) + '" oninput="tfLibSetM(\'mpDec2\',this.value)"></label>' +
+        '<label>أثر قرار 2 (ر.س)<input type="number" value="' + (+m.mpDec2Amt || 0) + '" oninput="tfLibSetM(\'mpDec2Amt\',this.value)"></label>' +
+        '<label>قرار 3<input value="' + esc(m.mpDec3) + '" oninput="tfLibSetM(\'mpDec3\',this.value)"></label>' +
+        '<label>أثر قرار 3 (ر.س)<input type="number" value="' + (+m.mpDec3Amt || 0) + '" oninput="tfLibSetM(\'mpDec3Amt\',this.value)"></label>';
+      box.innerHTML = html;
+    }
+  };
+
+  // =========================================================================
+  // 4) Wrap tfLibBuildDocHtml: Clean FIN-AR-01 Separation + FIN-AP-01 + FIN-MP-01
+  // =========================================================================
+  var _origBuildV10 = window.tfLibBuildDocHtml;
+  window.tfLibBuildDocHtml = function () {
+    var id = tfLibState.activeId, mode = tfLibState.mode, m = tfLibState.m;
+    var p = tfGetProfile();
+    var isBlank = (mode === 'blank');
+    var dt = isBlank ? '____ / ____ / 202__' : (m.toDate || m.date || today());
+    var sigStd = tfSignBlock([
+      { role: 'إعداد / المحاسب', name: p.sigAcc },
+      { role: 'مراجعة / مدير الحسابات', name: '' },
+      { role: 'اعتماد / المدير المالي', name: p.sigCfo }
+    ], { isBlank: isBlank, date: dt, showStamp: true });
+
+    // -----------------------------------------------------------------------
+    // A) Clean Customer-Only FIN-AR-01 (No duplicate Supplier Aging table!)
+    // -----------------------------------------------------------------------
+    if (id === 'ar' && !isBlank) {
+      var ar = tfComputeArAgingData(dt);
+      var metaAr = 'تاريخ الأعمار: <b>' + dt + ' م</b><br>التاريخ الهجري: <b>' + hijri(dt) + '</b><br>العملة: <b>' + curName() + ' (' + curSym() + ')</b>' + barcodeHtml('AR-' + dt.slice(0, 7));
+      var topAr = '<div class="tf-rep-kpis">' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي أعمار العملاء</div><div class="k-val">' + money(ar.total) + '</div></div>' +
+        '<div class="tf-rep-kpi neg"><div class="k-lbl">المتأخر عن الاستحقاق</div><div class="k-val">' + money(ar.totalOverdue) + '</div></div>' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">حساب التحكم (1101)</div><div class="k-val">' + money(ar.ctrl1101) + '</div></div>' +
+        '<div class="tf-rep-kpi ' + (Math.abs(ar.diff1101) < 0.01 ? 'pos' : 'neg') + '"><div class="k-lbl">فرق المطابقة مع 1101</div><div class="k-val">' + (Math.abs(ar.diff1101) < 0.01 ? '0 (مطابق ✓)' : money(ar.diff1101)) + '</div></div></div>' +
+        '<div class="tf-note-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<span>📌 هذا النموذج مخصّص لـ<b>أعمار ديون العملاء (1101)</b> فقط؛ وتتوفر أعمار الموردين والتزامات الشهر القادم في نموذج مستقل بعنوان <b>«أعمار ديون الموردين (FIN-AP-01)»</b>.</span>' +
+          '<button type="button" class="btn2 no-print" style="padding:4px 10px;font-size:11.5px;min-height:30px" onclick="tfLibOpen(\'ap\',\'posted\')">فتح FIN-AP-01 ←</button>' +
+        '</div>';
+      var arRowObjs = ar.rows.map(function (r, idx) {
+        return {
+          html: '<tr><td class="col-num">' + (idx + 1) + '</td><td class="col-item"><b>' + esc(r.name) + '</b></td>' +
+            r.buckets.map(function (v) { return '<td class="col-num">' + (v > 0.005 ? fmt(v) : '—') + '</td>'; }).join('') +
+            '<td class="col-num"><b>' + fmt(r.total) + '</b></td></tr>',
+          vals: r.buckets.concat([r.total])
+        };
+      });
+      var reconRowAr = '<tr class="tf-recon-row' + (Math.abs(ar.unexplained1101) >= 0.01 ? ' diff' : '') + '"><td colspan="7" style="text-align:right">مطابقة مع حساب العملاء (1101 = ' + money(ar.ctrl1101) + '): أعمار الفواتير المفتوحة ' + fmt(ar.total) + (ar.custAdvances > 0.005 ? (' − دفعات مقدمة/أرصدة دائنة للعملاء (' + fmt(ar.custAdvances) + ')') : '') + ' | الفرق غير المفسّر</td><td class="col-num">' + (Math.abs(ar.unexplained1101) < 0.01 ? '0.00 ✓' : money(ar.unexplained1101)) + '</td></tr>';
+      return tfPaginateDoc({
+        titleAr: 'تقرير أعمار ديون العملاء (الذمم المدينة)',
+        titleEn: 'ACCOUNTS RECEIVABLE AGING REPORT',
+        iconName: 'customers',
+        formCode: 'FIN-AR-01',
+        metaHtml: metaAr,
+        topHtml: topAr,
+        heads: ['#', 'العميل', 'غير مستحق', '1-30 يوم', '31-60 يوم', '61-90 يوم', 'فوق 90 يومًا', 'الإجمالي'],
+        rows: arRowObjs,
+        rowsPerPageFirst: 14,
+        rowsPerPageNext: 22,
+        carryForward: { mode: 'sum_cols', labelColspan: 2, sumCount: 6 },
+        finalTotalRowHtml: '<tr class="total"><td colspan="2">إجمالي أعمار ديون العملاء</td>' + ar.buckets.map(function (v) { return '<td class="col-num">' + fmt(v) + '</td>'; }).join('') + '<td class="col-num">' + money(ar.total) + '</td></tr>' + reconRowAr,
+        bottomHtml: sigStd
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // B) NEW FIN-AP-01: Independent Supplier Aging & Next-Month Obligations
+    // -----------------------------------------------------------------------
+    if (id === 'ap') {
+      var apHeads = ['المورد', 'إجمالي المستحق', 'غير مستحق بعد', '1-30', '31-60', '61-90', 'فوق 90 يومًا', 'أقرب استحقاق', 'إشعارات دائنة معلقة', 'صافي مستحق'];
+      var metaAp = 'تاريخ الأعمار: <b>' + dt + '</b><br>العملة: <b>' + curName() + ' (' + curSym() + ')</b><br>حساب التحكم: <b>2001 — الموردون</b>' + barcodeHtml('FIN-AP-01');
+
+      if (isBlank) {
+        return pdocHead('أعمار ديون الموردين والتزامات الشهر القادم', 'AP AGING & NEXT-MONTH OBLIGATIONS', metaAp, 'suppliers') +
+          '<div class="pdoc-strip"><div>الفرع: <b>' + esc(p.branch) + '</b></div><div>كما في تاريخ: <b>____ / ____ / 202__</b></div><div>رصيد حساب الموردين (2001): ' + bFull11() + '</div></div>' +
+          tbl(tfBlankRows(14, 10, false) +
+            '<tr class="total"><td>الإجمالي</td><td></td><td></td><td></td><td></td><td></td><td></td><td>—</td><td></td><td></td></tr>' +
+            '<tr class="tf-recon-row"><td colspan="9" style="text-align:right">مطابقة مع حساب الموردين (2001) في الأستاذ/ميزان المراجعة — الفرق (إن وجد)</td><td></td></tr>', apHeads).replace('<table>', '<table class="tf-ap-tbl">') +
+          '<h4 style="margin:10px 0 4px;color:#0a1f44;font-size:12.5px">ثانيًا: التزامات الشهر القادم المجدولة (خلال 30 يومًا)</h4>' +
+          tbl(
+            '<tr><td style="text-align:right">1) موردون (فواتير وشيكات صادرة مستحقة)</td><td>____/____/202__</td><td></td><td></td></tr>' +
+            '<tr><td style="text-align:right">2) الرواتب والأجور الشهرية</td><td>____/____/202__</td><td></td><td></td></tr>' +
+            '<tr><td style="text-align:right">3) الإيجار والمصروفات الثابتة</td><td>____/____/202__</td><td></td><td></td></tr>' +
+            '<tr><td style="text-align:right">4) ضريبة القيمة المضافة المستحقة</td><td>____/____/202__</td><td></td><td></td></tr>' +
+            '<tr><td style="text-align:right">5) أقساط والتزامات تمويلية أخرى</td><td>____/____/202__</td><td></td><td></td></tr>' +
+            '<tr class="total"><td colspan="2">إجمالي التزامات الشهر القادم (' + curSym() + ')</td><td></td><td>—</td></tr>',
+            ['بند الالتزام', 'تاريخ الاستحقاق', 'المبلغ (' + curSym() + ')', 'الملاحظات / المصدر']) +
+          sigStd + pdocFoot('FIN-AP-01', 1, 1);
+      }
+
+      var apData, oblData;
+      if (mode === 'manual') {
+        var b0 = +m.apNotDue || 0, b1 = +m.apB1 || 0, b2 = +m.apB2 || 0, b3 = +m.apB3 || 0, b4 = +m.apB4 || 0, cr = +m.apCred || 0;
+        var gr = r2(b0 + b1 + b2 + b3 + b4), nt = r2(gr - cr);
+        apData = {
+          asOf: dt,
+          rows: [{ name: m.apSupName || 'مورد', buckets: [b0, b1, b2, b3, b4], grossDue: gr, nearestDue: addDaysStr(dt, 10), pendingCredits: cr, netDue: nt }],
+          buckets: [b0, b1, b2, b3, b4], sumGross: gr, sumCred: cr, sumNet: nt, ctrl2001: nt, diff2001: 0
+        };
+        var oItems = [
+          { cat: 'موردون (فواتير مستحقة)', dueDate: addDaysStr(dt, 10), amount: nt, source: 'إدخال يدوي' },
+          { cat: 'الرواتب والأجور الشهرية', dueDate: addDaysStr(dt, 25), amount: +m.apOblPay || 0, source: 'إدخال يدوي' },
+          { cat: 'الإيجار والمصروفات الثابتة', dueDate: addDaysStr(dt, 15), amount: +m.apOblRent || 0, source: 'إدخال يدوي' },
+          { cat: 'ضريبة القيمة المضافة المستحقة', dueDate: addDaysStr(dt, 30), amount: +m.apOblVat || 0, source: 'إدخال يدوي' },
+          { cat: 'أقساط والتزامات أخرى', dueDate: addDaysStr(dt, 28), amount: +m.apOblInst || 0, source: 'إدخال يدوي' }
+        ];
+        oblData = { asOf: dt, end30: addDaysStr(dt, 30), items: oItems, total: r2(oItems.reduce(function (s, x) { return s + x.amount; }, 0)) };
+      } else {
+        apData = tfComputeApAgingData(dt);
+        oblData = tfComputeNextMonthObligations(dt);
+      }
+
+      var apTop = '<div class="tf-rep-kpis">' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">إجمالي صافي الموردين</div><div class="k-val">' + money(apData.sumNet) + '</div></div>' +
+        '<div class="tf-rep-kpi"><div class="k-lbl">رصيد حساب الموردين (2001)</div><div class="k-val">' + money(apData.ctrl2001) + '</div></div>' +
+        '<div class="tf-rep-kpi ' + (Math.abs(apData.diff2001) < 0.01 ? 'pos' : 'neg') + '"><div class="k-lbl">فرق المطابقة مع 2001</div><div class="k-val">' + (Math.abs(apData.diff2001) < 0.01 ? '0 (مطابق ✓)' : money(apData.diff2001)) + '</div></div>' +
+        '<div class="tf-rep-kpi neg"><div class="k-lbl">التزامات الشهر القادم (30 يومًا)</div><div class="k-val">' + money(oblData.total) + '</div></div></div>';
+
+      var apRowObjs = apData.rows.map(function (r) {
+        return {
+          html: '<tr><td class="col-item"><b>' + esc(r.name) + '</b></td>' +
+            '<td class="col-num">' + fmt(r.grossDue) + '</td>' +
+            r.buckets.map(function (v) { return '<td class="col-num">' + (v > 0.005 ? fmt(v) : '—') + '</td>'; }).join('') +
+            '<td class="col-num">' + esc(r.nearestDue || '—') + '</td>' +
+            '<td class="col-num">' + (r.pendingCredits > 0.005 ? ('(' + fmt(r.pendingCredits) + ')') : '—') + '</td>' +
+            '<td class="col-num"><b>' + fmt(r.netDue) + '</b></td></tr>',
+          vals: [r.grossDue, r.buckets[0], r.buckets[1], r.buckets[2], r.buckets[3], r.buckets[4]]
+        };
+      });
+
+      var apTotRow = '<tr class="total"><td>الإجمالي</td>' +
+        '<td class="col-num">' + fmt(apData.sumGross) + '</td>' +
+        apData.buckets.map(function (v) { return '<td class="col-num">' + fmt(v) + '</td>'; }).join('') +
+        '<td>—</td><td class="col-num">' + (apData.sumCred > 0.005 ? ('(' + fmt(apData.sumCred) + ')') : '0') + '</td>' +
+        '<td class="col-num">' + money(apData.sumNet) + '</td></tr>' +
+        '<tr class="tf-recon-row' + (Math.abs(apData.diff2001) >= 0.01 ? ' diff' : '') + '">' +
+        '<td colspan="9" style="text-align:right">مطابقة مع حساب الموردين (2001) في الأستاذ وميزان المراجعة: رصيد 2001 = ' + money(apData.ctrl2001) + ' | فرق المطابقة (يُعرض مستقلًا دون إخفاء)</td>' +
+        '<td class="col-num">' + (Math.abs(apData.diff2001) < 0.01 ? '0.00 ✓' : money(apData.diff2001)) + '</td></tr>';
+
+      var oblHtml = '<h4 style="margin:12px 0 5px;color:#0a1f44;font-size:13px">ثانيًا: جدول التزامات الشهر القادم (من ' + esc(oblData.asOf) + ' حتى ' + esc(oblData.end30) + ')</h4>' +
+        tbl(oblData.items.map(function (it, i) {
+          return '<tr><td class="col-num">' + (i + 1) + '</td><td class="col-item"><b>' + esc(it.cat) + '</b></td><td class="col-num">' + esc(it.dueDate) + '</td><td class="col-num"><b>' + fmt(it.amount) + '</b></td><td class="col-item" style="font-size:11px;color:#475569">' + esc(it.source) + '</td></tr>';
+        }).join('') +
+        '<tr class="total"><td colspan="3">إجمالي الالتزامات القريبة (المتأخر الواجب السداد فورًا + المستحق خلال 30 يومًا)</td><td class="col-num">' + money(oblData.total) + '</td><td class="col-item" style="font-size:10.5px">فواتير موردين بعد &gt;30 يومًا (مستبعدة): <b>' + money(oblData.supBeyond30Sum || 0) + '</b></td></tr>',
+        ['#', 'بند الالتزام', 'تاريخ الاستحقاق', 'المبلغ (' + curSym() + ')', 'المصدر / الملاحظات']);
+
+      return tfPaginateDoc({
+        titleAr: 'أعمار ديون الموردين والتزامات الشهر القادم',
+        titleEn: 'AP AGING & NEXT-MONTH OBLIGATIONS',
+        iconName: 'suppliers',
+        formCode: 'FIN-AP-01',
+        metaHtml: metaAp,
+        topHtml: apTop,
+        heads: apHeads,
+        tableClass: 'tf-ap-tbl',
+        rows: apRowObjs.length ? apRowObjs : [{ html: '<tr><td colspan="10">لا توجد ذمم موردين قائمة حاليًا</td></tr>', vals: [0, 0, 0, 0, 0, 0] }],
+        rowsPerPageFirst: 12,
+        rowsPerPageNext: 18,
+        carryForward: { mode: 'sum_cols', labelColspan: 1, sumCount: 6, trailCols: 3 },
+        finalTotalRowHtml: apTotRow,
+        bottomHtml: oblHtml + sigStd
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // C) NEW FIN-MP-01: Monthly Owner Executive Pack — One-Page A4 + Appendix
+    // -----------------------------------------------------------------------
+    if (id === 'mp') {
+      var metaMp = 'تاريخ الإصدار: <b>' + dt + '</b><br>العملة: <b>' + curName() + ' (' + curSym() + ')</b>' + barcodeHtml('FIN-MP-01');
+      if (isBlank) {
+        return '<div class="tf-mp-page">' +
+          pdocHead('تقرير صاحب العمل الشهري — صفحة واحدة', 'MONTHLY OWNER EXECUTIVE PACK', metaMp, 'reports') +
+          '<div class="tf-mp-grid">' +
+            '<div class="tf-mp-card"><h5>1) الربح مقارنة بالشهر السابق <small>FIN-IS-01</small></h5>' +
+              tbl('<tr><td style="text-align:right">الإيرادات (بدون ضريبة)</td><td></td><td></td><td></td></tr><tr><td style="text-align:right">التكاليف والمصروفات</td><td></td><td></td><td></td></tr><tr class="total"><td style="text-align:right">صافي الربح</td><td></td><td></td><td></td></tr>', ['البند', 'الشهر الحالي', 'السابق', 'التغير%']) + '</div>' +
+            '<div class="tf-mp-card gold"><h5>2) فلوس عند العملاء وأكبر 3 متأخرين <small>FIN-AR-01</small></h5>' +
+              tbl('<tr><td style="text-align:right">إجمالي الذمم / نسبة التحصيل / DSO</td><td colspan="2"></td></tr><tr><td>1) ' + bFull11() + '</td><td></td><td></td></tr><tr><td>2) ' + bFull11() + '</td><td></td><td></td></tr><tr><td>3) ' + bFull11() + '</td><td></td><td></td></tr>', ['العميل المتأخر', 'المتأخر', 'أيام']) + '</div>' +
+            '<div class="tf-mp-card gold"><h5>3) التزامات موردين ومصاريف الشهر القادم <small>FIN-AP-01</small></h5>' +
+              tbl('<tr><td style="text-align:right">موردون مستحقون</td><td></td><td></td></tr><tr><td style="text-align:right">رواتب وإيجار</td><td></td><td></td></tr><tr><td style="text-align:right">ضريبة VAT وأقساط</td><td></td><td></td></tr><tr class="total"><td style="text-align:right">إجمالي التزامات 30 يومًا</td><td>—</td><td></td></tr>', ['البند', 'التاريخ', 'المبلغ']) + '</div>' +
+            '<div class="tf-mp-card"><h5>4) حركة الكاش والنقد بعد الالتزامات <small>FIN-CF-01</small></h5>' +
+              tbl('<tr><td style="text-align:right">رصيد النقدية أول الشهر</td><td></td></tr><tr><td style="text-align:right">+ المقبوضات / − المدفوعات</td><td></td></tr><tr><td style="text-align:right">رصيد النقدية آخر الشهر (1001)</td><td></td></tr><tr class="total"><td style="text-align:right">النقد المتاح بعد الالتزامات</td><td></td></tr>', ['حركة النقدية', 'المبلغ']) + '</div>' +
+          '</div>' +
+          '<div class="tf-mp-kpis">' +
+            '<div class="tf-mp-kpi"><div><div class="kl">هامش صافي الربح</div><div class="kv">____ %</div></div><span class="kt eq">☐ تحسّن / ☐ تدهور</span></div>' +
+            '<div class="tf-mp-kpi"><div><div class="kl">أيام التحصيل (DSO)</div><div class="kv">____ يوم</div></div><span class="kt eq">☐ تحسّن / ☐ تدهور</span></div>' +
+            '<div class="tf-mp-kpi"><div><div class="kl">دورة النقد (CCC)</div><div class="kv">____ يوم</div></div><span class="kt eq">☐ تحسّن / ☐ تدهور</span></div>' +
+          '</div>' +
+          '<div class="tf-mp-dec"><div class="tf-mp-dec-hd"><b>قرارات مطلوبة من صاحب العمل</b><span class="tf-manual-tag">إدخال يدوي — قرارات الإدارة</span></div>' +
+            tbl(tfBlankRows(3, 5, true), ['#', 'القرار المطلوب', 'الأثر المتوقع (ر.س)', 'موعد الحسم', 'مسؤول التنفيذ']) + '</div>' +
+          tfSignBlock(['إعداد / المحاسب', 'مراجعة / المدير المالي', 'اعتماد صاحب العمل / المدير العام'], { isBlank: true, showStamp: true }) +
+          pdocFoot('FIN-MP-01', 1, 1) + '</div>';
+      }
+
+      var pk = tfComputeMonthlyOwnerPack(m.mpMonth);
+      var pctChg = function (cur, prev) {
+        if (!prev || Math.abs(prev) < 0.01) return '—';
+        var d = (cur - prev) * 100 / Math.abs(prev);
+        return (d >= 0 ? '+' : '') + fmt(d) + '%';
+      };
+      var trendPill = function (cur, prev, higherIsBetter) {
+        if (cur == null || prev == null) return '<span class="kt eq">مقارنة شهرية</span>';
+        var diff = r2(cur - prev);
+        if (Math.abs(diff) < 0.01) return '<span class="kt eq">مستقر عن السابق</span>';
+        var good = higherIsBetter ? (diff > 0) : (diff < 0);
+        return '<span class="kt ' + (good ? 'up' : 'dn') + '">' + (good ? '▲ تحسّن' : '▼ تدهور') + ' (' + (diff > 0 ? '+' : '') + fmt(diff) + ')</span>';
+      };
+
+      var revC = mode === 'manual' ? (+m.mpRevCur || 0) : pk.curPL.rev;
+      var revP = mode === 'manual' ? (+m.mpRevPrev || 0) : pk.prevPL.rev;
+      var netC = mode === 'manual' ? (+m.mpNetCur || 0) : pk.curPL.net;
+      var netP = mode === 'manual' ? (+m.mpNetPrev || 0) : pk.prevPL.net;
+      var cOpen = mode === 'manual' ? (+m.mpCashOpen || 0) : pk.cash.openM;
+      var cIn = mode === 'manual' ? (+m.mpCashIn || 0) : pk.cash.inM;
+      var cOut = mode === 'manual' ? (+m.mpCashOut || 0) : pk.cash.outM;
+      var cEnd = mode === 'manual' ? r2(cOpen + cIn - cOut) : pk.cash.endM;
+      var cNow = mode === 'manual' ? cEnd : pk.cash.now;
+      var cAfterObl = r2(cNow - pk.obl.total);
+
+      var t1Html = '<div class="tf-mp-card"><h5>1) الربح مقارنة بالشهر السابق (بدون ضريبة) <small>FIN-IS-01</small></h5>' +
+        tbl(
+          '<tr><td style="text-align:right">الإيرادات (بدون ضريبة)</td><td class="col-num">' + fmt(revC) + '</td><td class="col-num">' + fmt(revP) + '</td><td class="col-num">' + pctChg(revC, revP) + '</td><td class="col-num"><b>' + fmt(pk.ytd.rev) + '</b></td></tr>' +
+          '<tr><td style="text-align:right">تكلفة المبيعات (5001)</td><td class="col-num">' + fmt(pk.curPL.cogs) + '</td><td class="col-num">' + fmt(pk.prevPL.cogs) + '</td><td class="col-num">' + pctChg(pk.curPL.cogs, pk.prevPL.cogs) + '</td><td class="col-num">' + fmt(pk.ytd.cogs) + '</td></tr>' +
+          '<tr><td style="text-align:right">المصروفات التشغيلية</td><td class="col-num">' + fmt(pk.curPL.opex) + '</td><td class="col-num">' + fmt(pk.prevPL.opex) + '</td><td class="col-num">' + pctChg(pk.curPL.opex, pk.prevPL.opex) + '</td><td class="col-num">' + fmt(pk.ytd.opex) + '</td></tr>' +
+          '<tr class="total"><td style="text-align:right">صافي الربح</td><td class="col-num">' + fmt(netC) + '</td><td class="col-num">' + fmt(netP) + '</td><td class="col-num">' + pctChg(netC, netP) + '</td><td class="col-num">' + fmt(pk.ytd.net) + '</td></tr>' +
+          '<tr class="tf-recon-row' + (Math.abs(pk.ytd.reconDiff) >= 0.01 ? ' diff' : '') + '"><td colspan="4" style="text-align:right">فرق مطابقة صافي الربح مع قائمة الدخل والرئيسية والمؤشرات</td><td class="col-num">' + (Math.abs(pk.ytd.reconDiff) < 0.01 ? '0.00 ✓' : fmt(pk.ytd.reconDiff)) + '</td></tr>',
+          ['البند', esc(pk.curM), esc(pk.prevM || 'السابق'), 'التغير', 'الفترة (IS)']) + '</div>';
+
+      var top3Rows = pk.ar.top3Overdue.map(function (c, i) {
+        return '<tr><td class="col-num">' + (i + 1) + '</td><td class="col-item">' + esc(c.name) + '</td><td class="col-num"><b>' + fmt(c.overdueAmt) + '</b></td><td class="col-num">' + c.maxDelay + ' يوم</td></tr>';
+      }).join('') || '<tr><td colspan="4">لا يوجد عملاء متأخرون حاليًا ✓</td></tr>';
+      var t2Html = '<div class="tf-mp-card gold"><h5>2) فلوس عند العملاء وأكبر 3 متأخرين <small>FIN-AR-01</small></h5>' +
+        '<div style="display:flex;justify-content:space-between;font-size:10.5px;background:#f8fafc;padding:4px 6px;border-radius:5px;border:1px solid #e2e8f0">' +
+          '<span>ذمم 1101: <b>' + money(pk.ar.ctrl1101) + '</b></span>' +
+          '<span>تحصيل: <b>' + (pk.collEff != null ? fmt(pk.collEff) + '%' : '—') + '</b></span>' +
+          '<span>DSO: <b>' + (pk.kpi.dso != null ? fmt(pk.kpi.dso) + ' ي' : '—') + '</b></span>' +
+        '</div>' +
+        tbl(top3Rows +
+          '<tr class="tf-recon-row' + (Math.abs(pk.ar.unexplained1101) >= 0.01 ? ' diff' : '') + '"><td colspan="3" style="text-align:right">مطابقة 1101: فواتير ' + fmt(pk.ar.total) + (pk.ar.custAdvances > 0.005 ? (' − دفعات دائنة (' + fmt(pk.ar.custAdvances) + ')') : '') + ' | فرق غير مفسّر</td><td class="col-num">' + (Math.abs(pk.ar.unexplained1101) < 0.01 ? '0.00 ✓' : fmt(pk.ar.unexplained1101)) + '</td></tr>',
+          ['#', 'أكبر 3 عملاء متأخرين', 'المتأخر', 'التأخير']) + '</div>';
+
+      var t3Html = '<div class="tf-mp-card gold"><h5>3) التزامات موردين ومصاريف الشهر القادم <small>FIN-AP-01</small></h5>' +
+        tbl(pk.obl.items.map(function (it) {
+          return '<tr><td class="col-item">' + esc(it.cat.replace(/\s*\(.*?\)/g, '')) + '</td><td class="col-num">' + esc(it.dueDate) + '</td><td class="col-num"><b>' + fmt(it.amount) + '</b></td></tr>';
+        }).join('') +
+        '<tr class="total"><td colspan="2" style="text-align:right">إجمالي الالتزامات القريبة (30 يومًا)</td><td class="col-num">' + money(pk.obl.total) + '</td></tr>' +
+        '<tr class="tf-recon-row' + (Math.abs(pk.ap.diff2001) >= 0.01 ? ' diff' : '') + '"><td colspan="2" style="text-align:right">ذمم 2001: ' + fmt(pk.ap.ctrl2001) + ' | فرق مطابقة AP</td><td class="col-num">' + (Math.abs(pk.ap.diff2001) < 0.01 ? '0.00 ✓' : fmt(pk.ap.diff2001)) + '</td></tr>',
+        ['الالتزام', 'الاستحقاق', 'المبلغ']) + '</div>';
+
+      var t4Html = '<div class="tf-mp-card"><h5>4) حركة الكاش والنقد بعد الالتزامات <small>FIN-CF-01 / 1001</small></h5>' +
+        tbl(
+          '<tr><td style="text-align:right">رصيد النقدية والبنوك أول ' + esc(pk.curM) + '</td><td class="col-num">' + fmt(cOpen) + '</td></tr>' +
+          '<tr><td style="text-align:right">+ المقبوضات خلال ' + esc(pk.curM) + '</td><td class="col-num" style="color:#166534">+' + fmt(cIn) + '</td></tr>' +
+          '<tr><td style="text-align:right">− المدفوعات خلال ' + esc(pk.curM) + '</td><td class="col-num" style="color:#991b1b">(' + fmt(cOut) + ')</td></tr>' +
+          '<tr><td style="text-align:right"><b>= رصيد النقدية آخر ' + esc(pk.curM) + (Math.abs(pk.cash.afterM) > 0.01 ? (' (الحالي: ' + fmt(cNow) + ')') : '') + '</b></td><td class="col-num"><b>' + fmt(cEnd) + '</b></td></tr>' +
+          '<tr><td style="text-align:right">− التزامات الشهر القادم (من FIN-AP-01)</td><td class="col-num" style="color:#991b1b">(' + fmt(pk.obl.total) + ')</td></tr>' +
+          '<tr class="total"><td style="text-align:right">النقد المتاح بعد الالتزامات القريبة (' + (cAfterObl >= 0 ? 'فائض ✓' : 'عجز ⚠') + ')</td><td class="col-num">' + money(cAfterObl) + '</td></tr>' +
+          (Math.abs(pk.cash.diff) >= 0.01 ? '<tr class="tf-recon-row diff"><td style="text-align:right">فرق مطابقة حركة الكاش مع حساب 1001</td><td class="col-num">' + money(pk.cash.diff) + '</td></tr>' : ''),
+          ['بند حركة الكاش', 'المبلغ (' + curSym() + ')']) + '</div>';
+
+      var kpiStrip = '<div class="tf-mp-kpis">' +
+        '<div class="tf-mp-kpi"><div><div class="kl">هامش صافي الربح (FIN-IS-01)</div><div class="kv">' + fmt(pk.kpi.netMargin) + '%</div></div>' + trendPill(pk.kpi.curMonthMargin, pk.kpi.prevNetMargin, true) + '</div>' +
+        '<div class="tf-mp-kpi"><div><div class="kl">أيام تحصيل العملاء (DSO)</div><div class="kv">' + (pk.kpi.dso != null ? fmt(pk.kpi.dso) + ' يوم' : '—') + '</div></div>' + trendPill(pk.kpi.dso, pk.kpi.prevDso, false) + '</div>' +
+        '<div class="tf-mp-kpi"><div><div class="kl">دورة التحويل النقدي (CCC)</div><div class="kv">' + (pk.kpi.ccc != null ? fmt(pk.kpi.ccc) + ' يوم' : '—') + '</div></div>' + trendPill(pk.kpi.ccc, pk.kpi.prevCcc, false) + '</div>' +
+      '</div>';
+
+      var decRows = [
+        [1, m.mpDec1, m.mpDec1Amt, m.mpDec1Due, m.mpDec1Owner],
+        [2, m.mpDec2, m.mpDec2Amt, m.mpDec2Due, m.mpDec2Owner],
+        [3, m.mpDec3, m.mpDec3Amt, m.mpDec3Due, m.mpDec3Owner]
+      ].filter(function (d) { return String(d[1] || '').trim(); }).map(function (d) {
+        return '<tr><td class="col-num">' + d[0] + '</td><td class="col-item"><b>' + esc(d[1]) + '</b></td><td class="col-num">' + money(+d[2] || 0) + '</td><td class="col-num">' + esc(d[3] || '—') + '</td><td>' + esc(d[4] || '—') + '</td></tr>';
+      }).join('');
+
+      var decBox = '<div class="tf-mp-dec"><div class="tf-mp-dec-hd"><b>قرارات مطلوبة من صاحب العمل (تأثير مباشر على السيولة والربح)</b><span class="tf-manual-tag">إدخال يدوي — قابل للتعديل</span></div>' +
+        tbl(decRows || '<tr><td colspan="5">أدخل القرارات المطلوبة من قائمة الإعدادات الجانبية</td></tr>',
+          ['#', 'القرار المطلوب', 'الأثر المتوقع', 'موعد الحسم', 'مسؤول التنفيذ']) + '</div>';
+
+      var hasApp = !!m.mpAppendix;
+      var totPgs = hasApp ? 2 : 1;
+      var metaPg1 = 'الشهر التنفيذي: <b>' + esc(pk.curM) + '</b><br>مقارنة مع: <b>' + esc(pk.prevM || '—') + '</b><br>الصفحة: <b>1 من ' + totPgs + '</b>' + barcodeHtml('MP-' + pk.curM);
+      var page1Inner = pdocHead('تقرير صاحب العمل الشهري — صفحة واحدة', 'MONTHLY OWNER EXECUTIVE PACK', metaPg1, 'reports') +
+        '<div class="tf-mp-grid">' + t1Html + t2Html + t3Html + t4Html + '</div>' +
+        kpiStrip + decBox +
+        tfSignBlock([
+          { role: 'إعداد / المحاسب', name: p.sigAcc },
+          { role: 'مراجعة / المدير المالي', name: p.sigCfo },
+          { role: 'اعتماد وتوجيه صاحب العمل', name: '' }
+        ], { isBlank: false, date: dt, showStamp: true }) +
+        pdocFoot('FIN-MP-01', 1, totPgs);
+
+      if (!hasApp) return '<div class="tf-mp-page">' + page1Inner + '</div>';
+
+      // Page 2: Numbered Detailed Appendix (Full Customer & Supplier Aging Breakdown)
+      var metaPg2 = 'الشهر التنفيذي: <b>' + esc(pk.curM) + '</b><br>ملحق تفصيلي<br>الصفحة: <b>2 من 2</b>';
+      var appBody = '<h4 style="margin:8px 0 4px;color:#0a1f44;font-size:12.5px">ملحق (أ): تفصيل أعمار ديون العملاء (المصدر: FIN-AR-01 — 1101)</h4>' +
+        tbl(pk.ar.rows.map(function (r, i) {
+          return '<tr><td class="col-num">' + (i + 1) + '</td><td class="col-item">' + esc(r.name) + '</td><td class="col-num">' + fmt(r.buckets[0]) + '</td><td class="col-num">' + fmt(r.buckets[1] + r.buckets[2]) + '</td><td class="col-num">' + fmt(r.buckets[3] + r.buckets[4]) + '</td><td class="col-num"><b>' + fmt(r.total) + '</b></td></tr>';
+        }).join('') + '<tr class="total"><td colspan="5">إجمالي أعمار العملاء (حساب 1101: ' + money(pk.ar.ctrl1101) + ')</td><td class="col-num">' + money(pk.ar.total) + '</td></tr>',
+        ['#', 'العميل', 'غير مستحق', '1-60 يوم', 'فوق 60 يومًا', 'الإجمالي']) +
+        '<h4 style="margin:10px 0 4px;color:#0a1f44;font-size:12.5px">ملحق (ب): تفصيل أعمار ديون الموردين (المصدر: FIN-AP-01 — 2001)</h4>' +
+        tbl(pk.ap.rows.map(function (r, i) {
+          return '<tr><td class="col-num">' + (i + 1) + '</td><td class="col-item">' + esc(r.name) + '</td><td class="col-num">' + fmt(r.grossDue) + '</td><td class="col-num">' + esc(r.nearestDue || '—') + '</td><td class="col-num">' + fmt(r.pendingCredits) + '</td><td class="col-num"><b>' + fmt(r.netDue) + '</b></td></tr>';
+        }).join('') + '<tr class="total"><td colspan="5">إجمالي صافي الموردين (حساب 2001: ' + money(pk.ap.ctrl2001) + ')</td><td class="col-num">' + money(pk.ap.sumNet) + '</td></tr>',
+        ['#', 'المورد', 'إجمالي المستحق', 'أقرب استحقاق', 'إشعارات دائنة', 'صافي مستحق']);
+
+      return '<div class="tf-a4-pages">' +
+        '<div class="tf-a4-page tf-mp-page">' + page1Inner + '</div>' +
+        '<div class="tf-a4-page">' + pdocHead('ملحق تقرير صاحب العمل الشهري — التفاصيل', 'OWNER PACK — DETAILED APPENDIX', metaPg2, 'reports') + appBody + pdocFoot('FIN-MP-01', 2, 2) + '</div>' +
+      '</div>';
+    }
+
+    return _origBuildV10();
+  };
+
+  // Ensure FIN-MP-01 (without appendix) always uses exact 1-page A4 fit on preview badge & print!
+  var _origPrepV11 = window.tfPreparePrintFit;
+  window.tfPreparePrintFit = function (inner, opts) {
+    opts = Object.assign({}, opts || {});
+    if (String(inner || '').indexOf('tf-mp-page') >= 0 && String(inner || '').indexOf('tf-a4-pages') < 0 && (!opts.fit || opts.fit === 'auto')) {
+      opts.fit = 'onepage';
+      opts.multiPage = false;
+    }
+    return _origPrepV11(inner, opts);
+  };
+
+  try { tfLibRenderGrid(); if (tfLibState.activeId) tfLibRenderWorkspacePreview(); } catch (e) {}
 })();
 
 </script></body></html>
